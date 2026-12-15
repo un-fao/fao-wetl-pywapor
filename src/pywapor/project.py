@@ -24,7 +24,7 @@ from typing import Any, Mapping, Sequence
 
 from . import grids, pins
 from . import recipe as _recipe
-from .plan import RUN_OPTIONS, BoundPlan, Plan, PlanError
+from .plan import RUN_OPTIONS, Plan, PlanError, ProjectPlan
 
 log = logging.getLogger(__name__)
 
@@ -51,7 +51,7 @@ class RunResult(dict):
         for stage_id, result in self.stages.items():
             for what in ("failed", "skipped", "pending"):
                 for label, reason in getattr(result, what, {}).items():
-                    getattr(self, what)[BoundPlan._slot_id(stage_id, label)] = reason
+                    getattr(self, what)[ProjectPlan._slot_id(stage_id, label)] = reason
 
     @property
     def ok(self) -> bool:
@@ -130,7 +130,7 @@ class Project:
                 f"Plan.from_recipes(..., params=...)"
             )
         self.options = dict(options or {})
-        self._plan: BoundPlan | None = None
+        self._plan: ProjectPlan | None = None
 
     def __repr__(self) -> str:
         return (f"Project({self.folder!r}, bb={list(self.bb)}, period={list(self.period)})"
@@ -139,7 +139,7 @@ class Project:
     # -- the plan ----------------------------------------------------------------
 
     def load_plan(self, plan: Plan | str | os.PathLike | None = None, *, name: str | None = None,
-                  json: str | os.PathLike | None = None) -> BoundPlan:
+                  json: str | os.PathLike | None = None) -> ProjectPlan:
         """Load a plan: a :class:`pywapor.Plan`, a named plan (``name=``) or a plan file (``json=``).
 
         Replaces the plan that was loaded. Each recipe is taken at the
@@ -158,11 +158,11 @@ class Project:
             plan = Plan.from_json(text) if text.endswith(".json") else Plan.from_name(text)
         if not isinstance(plan, Plan):
             raise TypeError(f"load_plan: expected a pywapor.Plan, got {type(plan).__name__}")
-        self._plan = BoundPlan(plan, self)
+        self._plan = ProjectPlan(plan, self)
         return self._plan
 
     @property
-    def plan(self) -> BoundPlan:
+    def plan(self) -> ProjectPlan:
         """The loaded plan, over this project's box and period."""
         if self._plan is None:
             raise PlanError("no plan is loaded: project.load_plan(name='WaPOR-L3'), or a pywapor.Plan")
@@ -208,10 +208,10 @@ class Project:
         """
         import lazy_dino
 
-        for provider, status in self.plan.credentials().items():
+        for provider, status in self.plan._credentials().items():
             if again or not status.get("resolved"):
                 lazy_dino.login(provider)
-        return self.plan.credentials()
+        return self.plan._credentials()
 
     def live(self, **kwargs) -> Any:
         """A page that follows this project's run of the loaded plan.
@@ -234,7 +234,7 @@ class Project:
         built and what is not, and why.
         """
         plan = self.plan
-        made = plan.run(*layers)
+        made = plan._run(*layers)
         wanted = [layer for layer in (layers or plan.layers)]
         result = RunResult({layer: self._where(layer)[0].is_cached(self._where(layer)[1])
                             for layer in self._layers_of(wanted)}, made)

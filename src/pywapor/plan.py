@@ -23,9 +23,9 @@ Either makes the recipe custom: labelled ``L3-AETI-D@1+custom.<hash>``, with
 stores of its own. Removing a recipe or a slot does not: what is left has
 the values it had.
 
-A plan loaded into a project (``project.load_plan(plan)``, then
-``project.plan``) is **bound**: it has the project's box and period, and so
-every slot (:attr:`BoundPlan.slots`) and what is on disk.
+A plan has no box or period, so one plan can be loaded into any number of
+projects. Loaded into one (``project.load_plan(plan)``) it is ``project.plan``,
+a :class:`ProjectPlan`.
 """
 
 from __future__ import annotations
@@ -188,7 +188,7 @@ class Plan:
     def remove(self, slot: str) -> list[str]:
         """Leave a slot unbuilt, and everything made from it.
 
-        ``slot`` is ``<recipe>/<stage>/<label>``, as :attr:`BoundPlan.slots`
+        ``slot`` is ``<recipe>/<stage>/<label>``, as :attr:`ProjectPlan.slots`
         lists them: ``"L3-AETI-D/dekads/derived:stored"``. On a plan that is
         not loaded into a project the name is kept and checked at loading.
         """
@@ -432,15 +432,18 @@ class _Binding:
     rules: dict[str, list[str]]
 
 
-class BoundPlan(Plan):
-    """A plan loaded into a project: over its box and period, in its folder.
+class ProjectPlan(Plan):
+    """The plan of a project, ``project.plan``: made by ``project.load_plan``, not by hand.
 
-    Everything a :class:`Plan` is, with its slots and what is on disk.
-    Changing it (``add_recipe``, ``remove_recipe``, ``remove``) changes what
-    the project runs.
+    Everything a :class:`Plan` is, over the project's box and period and in
+    its folder: so it has slots, and knows which are on disk. Printed, it
+    says what is there and what a run builds. Changing it (``add_recipe``,
+    ``remove_recipe``, ``remove``) changes what the project runs, and leaves
+    the plan that was loaded as it was.
     """
 
-    def __init__(self, plan: Plan, project: Any) -> None:
+    # No annotations: the API page would list them as parameters to give, and nobody makes one by hand.
+    def __init__(self, plan, project):
         super().__init__()
         self._entries = copy.deepcopy(plan._entries)
         self._removed = list(plan._removed)
@@ -667,11 +670,11 @@ class BoundPlan(Plan):
         return tuple(kind for kind in self._binding().recipes[name].stage(stage).get("write", ())
                      if kind in there)
 
-    def run(self, *layers: str) -> dict[str, Any]:
+    def _run(self, *layers: str) -> dict[str, Any]:
         """Build what the plan asks for; ``{"<recipe>.<stage>": result}``.
 
         Every stage, or with ``layers`` those the layers are in and what
-        they read. Use :meth:`pywapor.Project.run`, which is this.
+        they read. For :meth:`pywapor.Project.run`.
         """
         plans = self._binding().plans
         wanted = self._stages_of(layers)
@@ -712,7 +715,7 @@ class BoundPlan(Plan):
                 results[stage_id] = plan.materialize(*labels, upstream=False)
         return results
 
-    def credentials(self) -> dict[str, dict]:
+    def _credentials(self) -> dict[str, dict]:
         """The logins a run would read with: ``{provider: {"slots", "resolved", ...}}``.
 
         Only those of the stores that are not on disk yet.

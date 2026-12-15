@@ -222,7 +222,7 @@ def test_set_passwords_asks_for_what_is_missing(project, monkeypatch):
     import lazy_dino
 
     plan = project.load_plan(name="WaPOR-L3")
-    plan.credentials = lambda: {"cds": {"resolved": True}, "lsasaf": {"resolved": False}}
+    plan._credentials = lambda: {"cds": {"resolved": True}, "lsasaf": {"resolved": False}}
     asked = []
     monkeypatch.setattr(lazy_dino, "login", asked.append)
     project.set_passwords()
@@ -232,7 +232,7 @@ def test_set_passwords_asks_for_what_is_missing(project, monkeypatch):
 
 
 def test_the_logins_of_a_plan(project):
-    needed = project.load_plan(name="WaPOR-L3").credentials()
+    needed = project.load_plan(name="WaPOR-L3")._credentials()
     assert {"cds", "cdse_s3", "laads_https", "lsasaf"} <= set(needed)
     assert "L3-RSM-D/overpasses/raw:viirs.snpp" in needed["laads_https"]["slots"]
 

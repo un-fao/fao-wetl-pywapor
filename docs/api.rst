@@ -34,10 +34,13 @@ Plan
 .. autoclass:: pywapor.Plan
    :members:
 
-.. autoclass:: pywapor.plan.BoundPlan
-   :members:
-
 .. autoexception:: pywapor.PlanError
+
+The plan of a project (``project.plan``)
+----------------------------------------
+
+.. autoclass:: pywapor.plan.ProjectPlan()
+   :members:
 
 Recipe
 ------

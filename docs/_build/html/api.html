@@ -331,14 +331,14 @@ from here on. Nothing is built: <a class="reference internal" href="#pywapor.Pro
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference internal" href="#pywapor.plan.BoundPlan" title="pywapor.plan.BoundPlan"><em>BoundPlan</em></a></p>
+<dd class="field-even"><p><a class="reference internal" href="#pywapor.plan.ProjectPlan" title="pywapor.plan.ProjectPlan"><em>ProjectPlan</em></a></p>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="pywapor.Project.plan">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">plan</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#pywapor.plan.BoundPlan" title="pywapor.plan.BoundPlan"><span class="pre">BoundPlan</span></a></span><a class="headerlink" href="#pywapor.Project.plan" title="Link to this definition">¶</a></dt>
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">plan</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#pywapor.plan.ProjectPlan" title="pywapor.plan.ProjectPlan"><span class="pre">ProjectPlan</span></a></span><a class="headerlink" href="#pywapor.Project.plan" title="Link to this definition">¶</a></dt>
 <dd><p>The loaded plan, over this project’s box and period.</p>
 </dd></dl>
 
@@ -496,9 +496,9 @@ written with <code class="docutils literal notranslate"><span class="pre">to_jso
 Either makes the recipe custom: labelled <code class="docutils literal notranslate"><span class="pre">L3-AETI-D&#64;1+custom.&lt;hash&gt;</span></code>, with
 stores of its own. Removing a recipe or a slot does not: what is left has
 the values it had.</p>
-<p>A plan loaded into a project (<code class="docutils literal notranslate"><span class="pre">project.load_plan(plan)</span></code>, then
-<code class="docutils literal notranslate"><span class="pre">project.plan</span></code>) is <strong>bound</strong>: it has the project’s box and period, and so
-every slot (<a class="reference internal" href="#pywapor.plan.BoundPlan.slots" title="pywapor.plan.BoundPlan.slots"><code class="xref py py-attr docutils literal notranslate"><span class="pre">BoundPlan.slots</span></code></a>) and what is on disk.</p>
+<p>A plan has no box or period, so one plan can be loaded into any number of
+projects. Loaded into one (<code class="docutils literal notranslate"><span class="pre">project.load_plan(plan)</span></code>) it is <code class="docutils literal notranslate"><span class="pre">project.plan</span></code>,
+a <a class="reference internal" href="#pywapor.plan.ProjectPlan" title="pywapor.plan.ProjectPlan"><code class="xref py py-class docutils literal notranslate"><span class="pre">ProjectPlan</span></code></a>.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="pywapor.Plan">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pywapor.</span></span><span class="sig-name descname"><span class="pre">Plan</span></span><a class="headerlink" href="#pywapor.Plan" title="Link to this definition">¶</a></dt>
@@ -598,7 +598,7 @@ anew. <code class="docutils literal notranslate"><span class="pre">params</span>
 <dt class="sig sig-object py" id="pywapor.Plan.remove">
 <span class="sig-name descname"><span class="pre">remove</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">slot</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pywapor.Plan.remove" title="Link to this definition">¶</a></dt>
 <dd><p>Leave a slot unbuilt, and everything made from it.</p>
-<p><code class="docutils literal notranslate"><span class="pre">slot</span></code> is <code class="docutils literal notranslate"><span class="pre">&lt;recipe&gt;/&lt;stage&gt;/&lt;label&gt;</span></code>, as <code class="xref py py-attr docutils literal notranslate"><span class="pre">BoundPlan.slots</span></code>
+<p><code class="docutils literal notranslate"><span class="pre">slot</span></code> is <code class="docutils literal notranslate"><span class="pre">&lt;recipe&gt;/&lt;stage&gt;/&lt;label&gt;</span></code>, as <code class="xref py py-attr docutils literal notranslate"><span class="pre">ProjectPlan.slots</span></code>
 lists them: <code class="docutils literal notranslate"><span class="pre">&quot;L3-AETI-D/dekads/derived:stored&quot;</span></code>. On a plan that is
 not loaded into a project the name is kept and checked at loading.</p>
 <dl class="field-list simple">
@@ -646,30 +646,33 @@ custom recipe, read back by <a class="reference internal" href="#pywapor.Plan.fr
 
 </dd></dl>
 
+<dl class="py exception">
+<dt class="sig sig-object py" id="pywapor.PlanError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pywapor.</span></span><span class="sig-name descname"><span class="pre">PlanError</span></span><a class="headerlink" href="#pywapor.PlanError" title="Link to this definition">¶</a></dt>
+<dd><p>A plan that does not hold together, or a name it does not have.</p>
+</dd></dl>
+
+</section>
+<section id="the-plan-of-a-project-project-plan">
+<h2>The plan of a project (<code class="docutils literal notranslate"><span class="pre">project.plan</span></code>)<a class="headerlink" href="#the-plan-of-a-project-project-plan" title="Link to this heading">¶</a></h2>
 <dl class="py class">
-<dt class="sig sig-object py" id="pywapor.plan.BoundPlan">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pywapor.plan.</span></span><span class="sig-name descname"><span class="pre">BoundPlan</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">plan</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">project</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pywapor.plan.BoundPlan" title="Link to this definition">¶</a></dt>
-<dd><p>A plan loaded into a project: over its box and period, in its folder.</p>
-<p>Everything a <a class="reference internal" href="#pywapor.Plan" title="pywapor.plan.Plan"><code class="xref py py-class docutils literal notranslate"><span class="pre">Plan</span></code></a> is, with its slots and what is on disk.
-Changing it (<code class="docutils literal notranslate"><span class="pre">add_recipe</span></code>, <code class="docutils literal notranslate"><span class="pre">remove_recipe</span></code>, <code class="docutils literal notranslate"><span class="pre">remove</span></code>) changes what
-the project runs.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>plan</strong> (<a class="reference internal" href="#pywapor.Plan" title="pywapor.plan.Plan"><em>Plan</em></a>)</p></li>
-<li><p><strong>project</strong> (<em>Any</em>)</p></li>
-</ul>
-</dd>
-</dl>
+<dt class="sig sig-object py" id="pywapor.plan.ProjectPlan">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pywapor.plan.</span></span><span class="sig-name descname"><span class="pre">ProjectPlan</span></span><a class="headerlink" href="#pywapor.plan.ProjectPlan" title="Link to this definition">¶</a></dt>
+<dd><p>The plan of a project, <code class="docutils literal notranslate"><span class="pre">project.plan</span></code>: made by <code class="docutils literal notranslate"><span class="pre">project.load_plan</span></code>, not by hand.</p>
+<p>Everything a <a class="reference internal" href="#pywapor.Plan" title="pywapor.plan.Plan"><code class="xref py py-class docutils literal notranslate"><span class="pre">Plan</span></code></a> is, over the project’s box and period and in
+its folder: so it has slots, and knows which are on disk. Printed, it
+says what is there and what a run builds. Changing it (<code class="docutils literal notranslate"><span class="pre">add_recipe</span></code>,
+<code class="docutils literal notranslate"><span class="pre">remove_recipe</span></code>, <code class="docutils literal notranslate"><span class="pre">remove</span></code>) changes what the project runs, and leaves
+the plan that was loaded as it was.</p>
 <dl class="py property">
-<dt class="sig sig-object py" id="pywapor.plan.BoundPlan.rules">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">rules</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#pywapor.plan.BoundPlan.rules" title="Link to this definition">¶</a></dt>
+<dt class="sig sig-object py" id="pywapor.plan.ProjectPlan.rules">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">rules</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#pywapor.plan.ProjectPlan.rules" title="Link to this definition">¶</a></dt>
 <dd><p><code class="docutils literal notranslate"><span class="pre">{recipe:</span> <span class="pre">[rule,</span> <span class="pre">...]}</span></code>: the choices its recipes made for this box.</p>
 </dd></dl>
 
 <dl class="py property">
-<dt class="sig sig-object py" id="pywapor.plan.BoundPlan.slots">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">slots</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#pywapor.plan.BoundPlan.slots" title="Link to this definition">¶</a></dt>
+<dt class="sig sig-object py" id="pywapor.plan.ProjectPlan.slots">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">slots</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#pywapor.plan.ProjectPlan.slots" title="Link to this definition">¶</a></dt>
 <dd><p>Every slot, <code class="docutils literal notranslate"><span class="pre">&lt;recipe&gt;/&lt;stage&gt;/&lt;label&gt;</span></code>, in the order they are built.</p>
 <p><code class="docutils literal notranslate"><span class="pre">raw:</span></code> is a source as downloaded, <code class="docutils literal notranslate"><span class="pre">aligned:</span></code> a variable on the
 recipe’s grid and time steps, <code class="docutils literal notranslate"><span class="pre">cube</span></code> those together and
@@ -677,16 +680,16 @@ recipe’s grid and time steps, <code class="docutils literal notranslate"><span
 </dd></dl>
 
 <dl class="py property">
-<dt class="sig sig-object py" id="pywapor.plan.BoundPlan.removed">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">removed</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#pywapor.plan.BoundPlan.removed" title="Link to this definition">¶</a></dt>
+<dt class="sig sig-object py" id="pywapor.plan.ProjectPlan.removed">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">removed</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#pywapor.plan.ProjectPlan.removed" title="Link to this definition">¶</a></dt>
 <dd><p>The slots left unbuilt: those removed and everything made from them.</p>
 </dd></dl>
 
 <dl class="py method">
-<dt class="sig sig-object py" id="pywapor.plan.BoundPlan.remove">
-<span class="sig-name descname"><span class="pre">remove</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">slot</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pywapor.plan.BoundPlan.remove" title="Link to this definition">¶</a></dt>
+<dt class="sig sig-object py" id="pywapor.plan.ProjectPlan.remove">
+<span class="sig-name descname"><span class="pre">remove</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">slot</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pywapor.plan.ProjectPlan.remove" title="Link to this definition">¶</a></dt>
 <dd><p>Leave a slot unbuilt, and everything made from it; the slots that go.</p>
-<p><code class="docutils literal notranslate"><span class="pre">slot</span></code> is one of <a class="reference internal" href="#pywapor.plan.BoundPlan.slots" title="pywapor.plan.BoundPlan.slots"><code class="xref py py-attr docutils literal notranslate"><span class="pre">slots</span></code></a>. Nothing is deleted: a store that
+<p><code class="docutils literal notranslate"><span class="pre">slot</span></code> is one of <a class="reference internal" href="#pywapor.plan.ProjectPlan.slots" title="pywapor.plan.ProjectPlan.slots"><code class="xref py py-attr docutils literal notranslate"><span class="pre">slots</span></code></a>. Nothing is deleted: a store that
 is on disk stays, and is read by what still needs it.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -699,36 +702,8 @@ is on disk stays, and is read by what still needs it.</p>
 </dd></dl>
 
 <dl class="py method">
-<dt class="sig sig-object py" id="pywapor.plan.BoundPlan.run">
-<span class="sig-name descname"><span class="pre">run</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">layers</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pywapor.plan.BoundPlan.run" title="Link to this definition">¶</a></dt>
-<dd><p>Build what the plan asks for; <code class="docutils literal notranslate"><span class="pre">{&quot;&lt;recipe&gt;.&lt;stage&gt;&quot;:</span> <span class="pre">result}</span></code>.</p>
-<p>Every stage, or with <code class="docutils literal notranslate"><span class="pre">layers</span></code> those the layers are in and what
-they read. Use <a class="reference internal" href="#pywapor.Project.run" title="pywapor.Project.run"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pywapor.Project.run()</span></code></a>, which is this.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>layers</strong> (<em>str</em>)</p>
-</dd>
-<dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p>dict[str, <em>Any</em>]</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="pywapor.plan.BoundPlan.credentials">
-<span class="sig-name descname"><span class="pre">credentials</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#pywapor.plan.BoundPlan.credentials" title="Link to this definition">¶</a></dt>
-<dd><p>The logins a run would read with: <code class="docutils literal notranslate"><span class="pre">{provider:</span> <span class="pre">{&quot;slots&quot;,</span> <span class="pre">&quot;resolved&quot;,</span> <span class="pre">...}}</span></code>.</p>
-<p>Only those of the stores that are not on disk yet.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>dict[str, dict]</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="pywapor.plan.BoundPlan.status">
-<span class="sig-name descname"><span class="pre">status</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#pywapor.plan.BoundPlan.status" title="Link to this definition">¶</a></dt>
+<dt class="sig sig-object py" id="pywapor.plan.ProjectPlan.status">
+<span class="sig-name descname"><span class="pre">status</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#pywapor.plan.ProjectPlan.status" title="Link to this definition">¶</a></dt>
 <dd><p><code class="docutils literal notranslate"><span class="pre">{slot:</span> <span class="pre">state}</span></code>: <code class="docutils literal notranslate"><span class="pre">built</span></code>, <code class="docutils literal notranslate"><span class="pre">to</span> <span class="pre">build</span></code>, <code class="docutils literal notranslate"><span class="pre">removed</span></code> or <code class="docutils literal notranslate"><span class="pre">not</span> <span class="pre">stored</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
@@ -737,12 +712,6 @@ they read. Use <a class="reference internal" href="#pywapor.Project.run" title="
 </dl>
 </dd></dl>
 
-</dd></dl>
-
-<dl class="py exception">
-<dt class="sig sig-object py" id="pywapor.PlanError">
-<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pywapor.</span></span><span class="sig-name descname"><span class="pre">PlanError</span></span><a class="headerlink" href="#pywapor.PlanError" title="Link to this definition">¶</a></dt>
-<dd><p>A plan that does not hold together, or a name it does not have.</p>
 </dd></dl>
 
 </section>
@@ -1035,17 +1004,18 @@ pywapor 3 gave its variables to the ones used here.</p>
 <li><a class="reference internal" href="#pywapor.Plan.layers"><code class="docutils literal notranslate"><span class="pre">Plan.layers</span></code></a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#pywapor.plan.BoundPlan"><code class="docutils literal notranslate"><span class="pre">BoundPlan</span></code></a><ul>
-<li><a class="reference internal" href="#pywapor.plan.BoundPlan.rules"><code class="docutils literal notranslate"><span class="pre">BoundPlan.rules</span></code></a></li>
-<li><a class="reference internal" href="#pywapor.plan.BoundPlan.slots"><code class="docutils literal notranslate"><span class="pre">BoundPlan.slots</span></code></a></li>
-<li><a class="reference internal" href="#pywapor.plan.BoundPlan.removed"><code class="docutils literal notranslate"><span class="pre">BoundPlan.removed</span></code></a></li>
-<li><a class="reference internal" href="#pywapor.plan.BoundPlan.remove"><code class="docutils literal notranslate"><span class="pre">BoundPlan.remove()</span></code></a></li>
-<li><a class="reference internal" href="#pywapor.plan.BoundPlan.run"><code class="docutils literal notranslate"><span class="pre">BoundPlan.run()</span></code></a></li>
-<li><a class="reference internal" href="#pywapor.plan.BoundPlan.credentials"><code class="docutils literal notranslate"><span class="pre">BoundPlan.credentials()</span></code></a></li>
-<li><a class="reference internal" href="#pywapor.plan.BoundPlan.status"><code class="docutils literal notranslate"><span class="pre">BoundPlan.status()</span></code></a></li>
+<li><a class="reference internal" href="#pywapor.PlanError"><code class="docutils literal notranslate"><span class="pre">PlanError</span></code></a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#pywapor.PlanError"><code class="docutils literal notranslate"><span class="pre">PlanError</span></code></a></li>
+<li><a class="reference internal" href="#the-plan-of-a-project-project-plan">The plan of a project (<code class="docutils literal notranslate"><span class="pre">project.plan</span></code>)</a><ul>
+<li><a class="reference internal" href="#pywapor.plan.ProjectPlan"><code class="docutils literal notranslate"><span class="pre">ProjectPlan</span></code></a><ul>
+<li><a class="reference internal" href="#pywapor.plan.ProjectPlan.rules"><code class="docutils literal notranslate"><span class="pre">ProjectPlan.rules</span></code></a></li>
+<li><a class="reference internal" href="#pywapor.plan.ProjectPlan.slots"><code class="docutils literal notranslate"><span class="pre">ProjectPlan.slots</span></code></a></li>
+<li><a class="reference internal" href="#pywapor.plan.ProjectPlan.removed"><code class="docutils literal notranslate"><span class="pre">ProjectPlan.removed</span></code></a></li>
+<li><a class="reference internal" href="#pywapor.plan.ProjectPlan.remove"><code class="docutils literal notranslate"><span class="pre">ProjectPlan.remove()</span></code></a></li>
+<li><a class="reference internal" href="#pywapor.plan.ProjectPlan.status"><code class="docutils literal notranslate"><span class="pre">ProjectPlan.status()</span></code></a></li>
+</ul>
+</li>
 </ul>
 </li>
 <li><a class="reference internal" href="#module-pywapor.recipe">Recipe</a><ul>
