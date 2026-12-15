@@ -4,9 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pywapor"
-dynamic = ["version"]
+dynamic = ["version", "readme"]
 description = "WaPOR's evaporation, transpiration, soil moisture and net primary production layers, for an area and period of your choice."
-readme = "README.md"
 requires-python = ">=3.13"
 authors = [
     {name = "FAO", email = "bert.coerver@fao.org"}
@@ -49,6 +48,10 @@ testpaths = ["tests"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.dynamic]
+# What PyPI shows. The changelog is in it for pywapor.updates, which reads there what a release brings.
+readme = {file = ["README.md", "CHANGELOG.md"], content-type = "text/markdown"}
 
 [tool.setuptools.package-data]
 # The recipes: an index and one JSON a revision.

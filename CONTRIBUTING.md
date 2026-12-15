@@ -41,3 +41,8 @@ public name or example has to be added to those two pages, and a test says so.
 `./tag_release.sh [major|minor|patch|<version>]` builds the documentation as
 the new version, commits it, tags, and pushes the branch and the tag. The tag
 is what publishes to PyPI. `CHANGELOG.md` is updated with every release.
+
+Start a release's section in the changelog, `## <version>`, with a paragraph of
+one or two sentences on what it brings. The changelog is part of the description
+on PyPI, and users of an older version are shown that paragraph
+(`pywapor.updates`, at most 300 characters).

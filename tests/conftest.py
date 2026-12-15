@@ -15,6 +15,12 @@ PERIOD = ["2025-01-01", "2025-01-20"]
 OPTIONS = {"progress": False}
 
 
+@pytest.fixture(autouse=True)
+def no_update_check(monkeypatch):
+    """No test asks PyPI for a newer pywapor."""
+    monkeypatch.setenv("PYWAPOR_NO_UPDATE_CHECK", "1")
+
+
 @pytest.fixture
 def folder(tmp_path):
     return tmp_path / "folder"

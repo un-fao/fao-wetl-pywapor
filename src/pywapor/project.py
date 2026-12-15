@@ -22,7 +22,7 @@ import os
 
 from typing import Any, Mapping, Sequence
 
-from . import collect, grids, pins
+from . import collect, grids, pins, updates
 from . import recipe as _recipe
 from .plan import RUN_OPTIONS, Plan, PlanError
 from .recipe_set import RecipeSet
@@ -132,6 +132,7 @@ class Project:
             )
         self.options = dict(options or {})
         self._plan: Plan | None = None
+        updates.check()
 
     def __repr__(self) -> str:
         return (f"Project({self.folder!r}, bb={list(self.bb)}, period={list(self.period)})"

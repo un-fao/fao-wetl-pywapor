@@ -28,6 +28,10 @@ pip alone is not enough: PyPI has no ready-made GDAL. The three `libgdal-`
 packages let GDAL read the satellite and weather files (JPEG 2000, netCDF and
 HDF5), which conda's `gdal` does not do by itself.
 
+The first project of a session looks on PyPI for a newer pywapor, and warns when
+there is one. Set the environment variable `PYWAPOR_NO_UPDATE_CHECK=1` to turn
+that off.
+
 ## A first run
 
 ```python
