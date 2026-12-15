@@ -27,7 +27,7 @@ jobs:
       matrix:
         os: [windows-latest, ubuntu-latest, macos-latest]
         # The lowest one is requires-python in pyproject.toml.
-        python-version: ['3.13', '3.14']
+        python-version: ['3.12', '3.13', '3.14']
     defaults:
       run:
         # A login shell: it activates the conda environment.

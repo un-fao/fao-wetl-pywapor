@@ -14,7 +14,7 @@ version 4.
 
 ## Installation
 
-pywapor needs Python 3.13 or later. It is installed in two steps, the same on
+pywapor needs Python 3.12 or later. It is installed in two steps, the same on
 Windows, Linux and macOS: [GDAL](https://gdal.org) and what is built on it with
 conda, then pywapor with pip.
 
@@ -31,6 +31,46 @@ HDF5), which conda's `gdal` does not do by itself.
 The first project of a session looks on PyPI for a newer pywapor, and warns when
 there is one. Set the environment variable `PYWAPOR_NO_UPDATE_CHECK=1` to turn
 that off.
+
+### Google Colab
+
+Colab has GDAL already, so there pip is enough:
+
+```python
+%pip install "pywapor @ git+https://github.com/un-fao/fao-wetl-pywapor.git@dev"
+```
+
+pip may end with an error about dependency conflicts with `google-colab`
+(pandas) and `datasets` (fsspec). pywapor is installed all the same, and does not
+use either package. Restart the runtime if Colab asks for it.
+
+`project.set_passwords()` asks for the logins in the notebook, but they are lost
+when Colab deletes the runtime. To keep them, save them as Colab secrets: click
+the key icon in the left sidebar, add the names below with their values, and turn
+on *Notebook access* for each. Secrets belong to your Google account and are not
+shared with the notebook.
+
+| Secret | Where to get it |
+|---|---|
+| `ECMWF_DATASTORES_KEY` | the personal access token on your [Climate Data Store profile](https://cds.climate.copernicus.eu/profile). Also accept the licences of [ERA5](https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels?tab=download) and [AgERA5](https://cds.climate.copernicus.eu/datasets/sis-agrometeorological-indicators?tab=download), at the bottom of each page |
+| `CDSE_S3_ACCESS_KEY`, `CDSE_S3_SECRET_KEY` | the [Copernicus Data Space key manager](https://eodata-s3keysmanager.dataspace.copernicus.eu/). The account also needs [access to the Copernicus DEM](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/ccm-how-to-register) |
+| `LAADS_TOKEN` | *Generate Token* on your [NASA Earthdata profile](https://urs.earthdata.nasa.gov/). Also approve *NASA GESDISC DATA ARCHIVE* there, under *Applications* |
+| `LSASAF_USERNAME`, `LSASAF_PASSWORD` | your [LSA SAF](https://lsa-saf.eumetsat.int) account |
+
+Then run this in every new session, before `project.run()`:
+
+```python
+import os
+from google.colab import userdata
+
+for name in ["ECMWF_DATASTORES_KEY", "CDSE_S3_ACCESS_KEY", "CDSE_S3_SECRET_KEY",
+             "LAADS_TOKEN", "LSASAF_USERNAME", "LSASAF_PASSWORD"]:
+    os.environ[name] = userdata.get(name)
+```
+
+The Earthdata token (60 days) and the Copernicus Data Space keys expire: replace
+the secret when they do. The project folder is deleted with the runtime too, so
+copy what you want to keep to Google Drive or download it.
 
 ## A first run
 

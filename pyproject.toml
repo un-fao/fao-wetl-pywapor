@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "pywapor"
 dynamic = ["version", "readme"]
 description = "WaPOR's evaporation, transpiration, soil moisture and net primary production layers, for an area and period of your choice."
-requires-python = ">=3.13"
+requires-python = ">=3.12"
 authors = [
     {name = "FAO", email = "bert.coerver@fao.org"}
 ]
@@ -21,13 +21,13 @@ classifiers = [
 # is the way back to what 4.0.0 computed, bugs included. During development
 # the libraries are editable installs and pywapor runs from src/ (PYTHONPATH).
 dependencies = [
-    "xr-cubit[kappamask,cds]==1.0.3",
-    "lazy_dino[cds]==1.1.0",
-    "surflux[xarray]==1.0.1",
-    "xr_utils==1.1.0",
-    "xr_whittaker==1.0.1",
-    "xr_dms==1.0.1",
-    "xr-weiss==1.0.0",
+    "xr-cubit[kappamask,cds]==1.0.4",
+    "lazy_dino[cds]==1.1.1",
+    "surflux[xarray]==1.0.2",
+    "xr_utils==1.1.1",
+    "xr_whittaker==1.0.2",
+    "xr_dms==1.0.2",
+    "xr-weiss==1.0.1",
     "xr-kappamask==1.0.0",
 ]
 
