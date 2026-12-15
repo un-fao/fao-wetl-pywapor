@@ -508,16 +508,16 @@ def leaks(tree: Path, private: set[str], exact: set[str]) -> list[str]:
         return []
     found = []
     for path in sorted(p for p in tree.rglob("*") if p.is_file()):
-        hit = pattern.search(str(path.relative_to(tree)))
+        hit = pattern.search(path.relative_to(tree).as_posix())
         if hit:
-            found.append(f"{path.relative_to(tree)}: {hit.group(1)} (in the file's name)")
+            found.append(f"{path.relative_to(tree).as_posix()}: {hit.group(1)} (in the file's name)")
         try:
             text = path.read_text(encoding="utf8")
         except UnicodeDecodeError:
             continue
         for number, line in enumerate(text.split("\n"), 1):
             for name in sorted({match.group(1) for match in pattern.finditer(line)}):
-                found.append(f"{path.relative_to(tree)}:{number}: {name}")
+                found.append(f"{path.relative_to(tree).as_posix()}:{number}: {name}")
     return found
 
 
@@ -534,7 +534,7 @@ def stage(repo: Path, ref: str | None, work: Path,
         raise SystemExit(f"{repo.name} has no public.toml" + (f" at {ref}" if ref else ""))
     rules = tomllib.loads((everything / "public.toml").read_text(encoding="utf8"))   # the list as it was at the tag
     package = rules["package"]
-    files = sorted(str(p.relative_to(everything)) for p in everything.rglob("*") if p.is_file())
+    files = sorted(p.relative_to(everything).as_posix() for p in everything.rglob("*") if p.is_file())
     kept = [f for f in files if matches(f, package["keep"]) and f != "public.toml"]
     for pattern in package["keep"]:
         if not any(matches(f, [pattern]) for f in files):
@@ -617,7 +617,7 @@ def stage(repo: Path, ref: str | None, work: Path,
 
     foreign: dict[str, set[str]] = {}                                 # what the public trees of other libraries bind
     for tree in others:
-        theirs = sorted(str(path.relative_to(tree)) for path in tree.rglob("*.py"))
+        theirs = sorted(path.relative_to(tree).as_posix() for path in tree.rglob("*.py"))
         for name in theirs:
             module = module_of(name, package_roots(theirs))
             if module:
