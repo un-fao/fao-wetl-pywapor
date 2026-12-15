@@ -21,10 +21,10 @@ classifiers = [
 # is the way back to what 4.0.0 computed, bugs included. During development
 # the libraries are editable installs and pywapor runs from src/ (PYTHONPATH).
 dependencies = [
-    "xr-cubit[kappamask,cds]==1.0.4",
-    "lazy_dino[cds]==1.1.1",
+    "xr-cubit[kappamask,cds]==1.0.5",
+    "lazy_dino[cds]==1.1.2",
     "surflux[xarray]==1.0.2",
-    "xr_utils==1.1.1",
+    "xr_utils==1.1.2",
     "xr_whittaker==1.0.2",
     "xr_dms==1.0.2",
     "xr-weiss==1.0.1",
