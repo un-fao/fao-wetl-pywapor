@@ -64,6 +64,7 @@ Thumbs.db
 
 # Working notes, kept locally
 FEATURES.md
+LOGINS.md
 
 # Local files of checkouts that also held version 3: never commit these
 keys.json
