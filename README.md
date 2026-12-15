@@ -4,9 +4,9 @@ pywapor makes the layers of FAO's WaPOR database for an area and a period of
 your choice: soil moisture, evaporation, transpiration, interception, net
 primary production and NDVI quality, from open satellite and weather data.
 
-It comes with *recipes*, one for each group of layers, and runs them with three
-libraries: lazy-dino reads the data, cubit puts it on one grid and time axis,
-and surflux holds the models (ETLook, SE_root).
+It comes with *recipes*, one for each group of layers. A recipe says which data
+is read, how it is brought onto one grid and time axis, and which models
+(SE_root, ETLook) it goes through, with every parameter.
 
 The [documentation](https://storage.googleapis.com/fao-aquastat-port-site-review/aquastat/py-wapor/index.html)
 has the API and the examples. Code written for version 3 does not run on

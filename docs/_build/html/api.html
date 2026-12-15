@@ -234,7 +234,7 @@
         <article role="main" id="furo-main-content">
           <section id="module-pywapor">
 <span id="api"></span><h1>API<a class="headerlink" href="#module-pywapor" title="Link to this heading">¶</a></h1>
-<p>pywapor: WaPOR’s layers, made with lazy-dino, cubit and surflux:</p>
+<p>pywapor: WaPOR’s layers, for an area and a period of your choice:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">pywapor</span>
 
 <span class="n">project</span> <span class="o">=</span> <span class="n">pywapor</span><span class="o">.</span><span class="n">Project</span><span class="p">(</span><span class="n">folder</span><span class="p">,</span> <span class="p">[</span><span class="n">xmin</span><span class="p">,</span> <span class="n">ymin</span><span class="p">,</span> <span class="n">xmax</span><span class="p">,</span> <span class="n">ymax</span><span class="p">],</span> <span class="p">[</span><span class="s2">"2025-01-01"</span><span class="p">,</span> <span class="s2">"2025-03-31"</span><span class="p">])</span>
@@ -264,8 +264,7 @@ sources themselves and <code class="docutils literal notranslate"><span class="p
 <span class="sig-prename descclassname"><span class="pre">pywapor.</span></span><span class="sig-name descname"><span class="pre">recipes</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#pywapor.recipes" title="Link to this definition">¶</a></dt>
 <dd><p>The recipes: <code class="docutils literal notranslate"><span class="pre">{recipe:</span> <span class="pre">{&quot;revisions&quot;,</span> <span class="pre">&quot;latest&quot;,</span> <span class="pre">&quot;level&quot;,</span> <span class="pre">&quot;title&quot;,</span> <span class="pre">&quot;layers&quot;,</span> <span class="pre">&quot;reads&quot;,</span> <span class="pre">&quot;sources&quot;,</span> <span class="pre">&quot;logins&quot;}}</span></code>.</p>
 <p><code class="docutils literal notranslate"><span class="pre">sources</span></code> are the datasets the latest revision reads and <code class="docutils literal notranslate"><span class="pre">logins</span></code>
-the accounts those need (lazy-dino’s provider names, as
-<code class="docutils literal notranslate"><span class="pre">pywapor.collect.login</span></code> takes them).</p>
+the accounts those need, by the names <code class="docutils literal notranslate"><span class="pre">pywapor.collect.login</span></code> takes.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>dict[str, dict]</p>
@@ -302,8 +301,8 @@ used at (<code class="xref py py-mod docutils literal notranslate"><span class="
 <dd><p>A folder, a bounding box and a period; see the module’s docstring.</p>
 <p><code class="docutils literal notranslate"><span class="pre">bb</span></code> is <code class="docutils literal notranslate"><span class="pre">[xmin,</span> <span class="pre">ymin,</span> <span class="pre">xmax,</span> <span class="pre">ymax]</span></code> in degrees. <code class="docutils literal notranslate"><span class="pre">period</span></code> is
 <code class="docutils literal notranslate"><span class="pre">[first</span> <span class="pre">day,</span> <span class="pre">last</span> <span class="pre">day]</span></code>, both included, as dates or <code class="docutils literal notranslate"><span class="pre">&quot;YYYY-MM-DD&quot;</span></code>,
-and is widened to whole dekads. <code class="docutils literal notranslate"><span class="pre">options</span></code> are cubit’s for how a run
-goes: <code class="docutils literal notranslate"><span class="pre">{&quot;memory_limit_gb&quot;:</span> <span class="pre">8}</span></code> has every slot built on as many
+and is widened to whole dekads. <code class="docutils literal notranslate"><span class="pre">options</span></code> say how a run goes, not
+what it makes: <code class="docutils literal notranslate"><span class="pre">{&quot;memory_limit_gb&quot;:</span> <span class="pre">8}</span></code> has every slot built on as many
 threads as keep it under that.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -363,7 +362,7 @@ revisions read the same way (downloads, mostly) is not built again.</p>
 <span class="sig-name descname"><span class="pre">set_passwords</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">again</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pywapor.Project.set_passwords" title="Link to this definition">¶</a></dt>
 <dd><p>Ask for the logins the loaded plan needs and does not have; what it needs, as it stands.</p>
 <p>Only for the sources whose stores are not in the folder yet. A login
-is kept by lazy-dino (its credentials file, or the environment) and
+is kept in a credentials file, or read from the environment, and
 asked for once; <code class="docutils literal notranslate"><span class="pre">again=True</span></code> asks for every one anew. Optional:
 <a class="reference internal" href="#pywapor.Project.run" title="pywapor.Project.run"><code class="xref py py-meth docutils literal notranslate"><span class="pre">run()</span></code></a> checks the same logins before it downloads anything, and
 asks where it can.</p>
@@ -380,7 +379,7 @@ asks where it can.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="pywapor.Project.live">
 <span class="sig-name descname"><span class="pre">live</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pywapor.Project.live" title="Link to this definition">¶</a></dt>
-<dd><p>A page that follows this project’s run: cubit’s live view of the loaded plan.</p>
+<dd><p>A page that follows this project’s run of the loaded plan.</p>
 <p>Prints its address. Takes <code class="docutils literal notranslate"><span class="pre">port</span></code>, <code class="docutils literal notranslate"><span class="pre">host</span></code> and <code class="docutils literal notranslate"><span class="pre">open_browser</span></code>.
 Made for the plan as it is loaded now: call it again after changing
 the plan.</p>
@@ -440,7 +439,7 @@ revision made it.</p>
 <p><code class="docutils literal notranslate"><span class="pre">failed</span></code>, <code class="docutils literal notranslate"><span class="pre">skipped</span></code> and <code class="docutils literal notranslate"><span class="pre">pending</span></code> are <code class="docutils literal notranslate"><span class="pre">{slot:</span> <span class="pre">reason}</span></code>: the slots
 that could not be built, those left because one above them failed, and
 those waiting on orders at the Climate Data Store. <code class="docutils literal notranslate"><span class="pre">stages</span></code> holds
-cubit’s own result per stage.</p>
+the result of each stage.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -499,8 +498,7 @@ stores of its own. Removing a recipe or a slot does not: what is left has
 the values it had.</p>
 <p>A plan loaded into a project (<code class="docutils literal notranslate"><span class="pre">project.load_plan(plan)</span></code>, then
 <code class="docutils literal notranslate"><span class="pre">project.plan</span></code>) is <strong>bound</strong>: it has the project’s box and period, and so
-the cubit plans underneath (<a class="reference internal" href="#pywapor.plan.BoundPlan.cubit" title="pywapor.plan.BoundPlan.cubit"><code class="xref py py-attr docutils literal notranslate"><span class="pre">BoundPlan.cubit</span></code></a>), every slot
-(<a class="reference internal" href="#pywapor.plan.BoundPlan.slots" title="pywapor.plan.BoundPlan.slots"><code class="xref py py-attr docutils literal notranslate"><span class="pre">BoundPlan.slots</span></code></a>) and what is on disk.</p>
+every slot (<a class="reference internal" href="#pywapor.plan.BoundPlan.slots" title="pywapor.plan.BoundPlan.slots"><code class="xref py py-attr docutils literal notranslate"><span class="pre">BoundPlan.slots</span></code></a>) and what is on disk.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="pywapor.Plan">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pywapor.</span></span><span class="sig-name descname"><span class="pre">Plan</span></span><a class="headerlink" href="#pywapor.Plan" title="Link to this definition">¶</a></dt>
@@ -652,9 +650,9 @@ custom recipe, read back by <a class="reference internal" href="#pywapor.Plan.fr
 <dt class="sig sig-object py" id="pywapor.plan.BoundPlan">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pywapor.plan.</span></span><span class="sig-name descname"><span class="pre">BoundPlan</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">plan</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">project</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pywapor.plan.BoundPlan" title="Link to this definition">¶</a></dt>
 <dd><p>A plan loaded into a project: over its box and period, in its folder.</p>
-<p>Everything a <a class="reference internal" href="#pywapor.Plan" title="pywapor.plan.Plan"><code class="xref py py-class docutils literal notranslate"><span class="pre">Plan</span></code></a> is, and the cubit plans underneath. Changing
-it (<code class="docutils literal notranslate"><span class="pre">add_recipe</span></code>, <code class="docutils literal notranslate"><span class="pre">remove_recipe</span></code>, <code class="docutils literal notranslate"><span class="pre">remove</span></code>) changes what the
-project runs.</p>
+<p>Everything a <a class="reference internal" href="#pywapor.Plan" title="pywapor.plan.Plan"><code class="xref py py-class docutils literal notranslate"><span class="pre">Plan</span></code></a> is, with its slots and what is on disk.
+Changing it (<code class="docutils literal notranslate"><span class="pre">add_recipe</span></code>, <code class="docutils literal notranslate"><span class="pre">remove_recipe</span></code>, <code class="docutils literal notranslate"><span class="pre">remove</span></code>) changes what
+the project runs.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -663,12 +661,6 @@ project runs.</p>
 </ul>
 </dd>
 </dl>
-<dl class="py property">
-<dt class="sig sig-object py" id="pywapor.plan.BoundPlan.cubit">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">cubit</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#pywapor.plan.BoundPlan.cubit" title="Link to this definition">¶</a></dt>
-<dd><p>The cubit plans underneath, <code class="docutils literal notranslate"><span class="pre">{&quot;&lt;recipe&gt;.&lt;stage&gt;&quot;:</span> <span class="pre">cubit.Plan}</span></code>, each after those it reads.</p>
-</dd></dl>
-
 <dl class="py property">
 <dt class="sig sig-object py" id="pywapor.plan.BoundPlan.rules">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">rules</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#pywapor.plan.BoundPlan.rules" title="Link to this definition">¶</a></dt>
@@ -709,7 +701,7 @@ is on disk stays, and is read by what still needs it.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="pywapor.plan.BoundPlan.run">
 <span class="sig-name descname"><span class="pre">run</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">layers</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pywapor.plan.BoundPlan.run" title="Link to this definition">¶</a></dt>
-<dd><p>Build what the plan asks for; <code class="docutils literal notranslate"><span class="pre">{&quot;&lt;recipe&gt;.&lt;stage&gt;&quot;:</span> <span class="pre">cubit's</span> <span class="pre">result}</span></code>.</p>
+<dd><p>Build what the plan asks for; <code class="docutils literal notranslate"><span class="pre">{&quot;&lt;recipe&gt;.&lt;stage&gt;&quot;:</span> <span class="pre">result}</span></code>.</p>
 <p>Every stage, or with <code class="docutils literal notranslate"><span class="pre">layers</span></code> those the layers are in and what
 they read. Use <a class="reference internal" href="#pywapor.Project.run" title="pywapor.Project.run"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pywapor.Project.run()</span></code></a>, which is this.</p>
 <dl class="field-list simple">
@@ -726,7 +718,7 @@ they read. Use <a class="reference internal" href="#pywapor.Project.run" title="
 <dt class="sig sig-object py" id="pywapor.plan.BoundPlan.credentials">
 <span class="sig-name descname"><span class="pre">credentials</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#pywapor.plan.BoundPlan.credentials" title="Link to this definition">¶</a></dt>
 <dd><p>The logins a run would read with: <code class="docutils literal notranslate"><span class="pre">{provider:</span> <span class="pre">{&quot;slots&quot;,</span> <span class="pre">&quot;resolved&quot;,</span> <span class="pre">...}}</span></code>.</p>
-<p>Only those of the stores that are not on disk yet, as cubit has it.</p>
+<p>Only those of the stores that are not on disk yet.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>dict[str, dict]</p>
@@ -766,17 +758,18 @@ a new revision, and the old one stays loadable, so data made with it can be
 made again – by today’s code, with every fix since.</p>
 <p>What is in a revision (<code class="docutils literal notranslate"><span class="pre">format</span></code> 1):</p>
 <dl class="simple">
-<dt><code class="docutils literal notranslate"><span class="pre">stages</span></code></dt><dd><p>The chain of cubit plans, in order. Each has a cubit <code class="docutils literal notranslate"><span class="pre">config</span></code>, the
-derived slots made from its cube (<code class="docutils literal notranslate"><span class="pre">derive</span></code>, as lists of
+<dt><code class="docutils literal notranslate"><span class="pre">stages</span></code></dt><dd><p>What is built, in order. Each stage has a <code class="docutils literal notranslate"><span class="pre">config</span></code> (its variables,
+their sources and how they are put on one grid and time axis), the
+derived slots made from that (<code class="docutils literal notranslate"><span class="pre">derive</span></code>, as lists of
 <code class="xref py py-mod docutils literal notranslate"><span class="pre">pywapor.steps</span></code>), the slots of earlier stages it reads
 (<code class="docutils literal notranslate"><span class="pre">upstream</span></code>, <code class="docutils literal notranslate"><span class="pre">read_from</span></code>) and, where a later stage’s smoother reads
 further than the period, how much further (<code class="docutils literal notranslate"><span class="pre">period</span></code>).</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">registry</span></code></dt><dd><p>The entries of cubit’s <code class="docutils literal notranslate"><span class="pre">variables.json</span></code> and <code class="docutils literal notranslate"><span class="pre">variable_info.json</span></code> the
-configs read, copied in when the revision was frozen. They are handed to
-cubit, so a default that changes there does not move this revision.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">registry</span></code></dt><dd><p>The definitions of the sources and variables the configs name, copied in
+when the revision was frozen, so a default that changes in a later
+version does not move this revision.</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">grid</span></code></dt><dd><p>How a bounding box becomes cubit’s extent and CRS (<code class="xref py py-mod docutils literal notranslate"><span class="pre">pywapor.grids</span></code>).</p>
+<dt><code class="docutils literal notranslate"><span class="pre">grid</span></code></dt><dd><p>How a bounding box becomes an extent and a CRS (<code class="xref py py-mod docutils literal notranslate"><span class="pre">pywapor.grids</span></code>).</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">rules</span></code></dt><dd><p>Choices that depend on where the box is: a source that only covers part
 of the world, and its stand-in elsewhere.</p>
@@ -927,19 +920,18 @@ wholly inside one of them (<code class="docutils literal notranslate"><span clas
 </section>
 <section id="module-pywapor.collect">
 <span id="data-sources"></span><h2>Data sources<a class="headerlink" href="#module-pywapor.collect" title="Link to this heading">¶</a></h2>
-<p>The sources, as lazy-dino reads them: lazy <code class="docutils literal notranslate"><span class="pre">xarray</span></code> datasets, nothing downloaded until computed:</p>
+<p>The data sources, as lazy <code class="docutils literal notranslate"><span class="pre">xarray</span></code> datasets, downloaded when they are computed:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">ds</span> <span class="o">=</span> <span class="n">pywapor</span><span class="o">.</span><span class="n">collect</span><span class="o">.</span><span class="n">WAPOR3</span><span class="p">([</span><span class="s2">"L3-AETI-D"</span><span class="p">],</span> <span class="n">time_range</span><span class="o">=</span><span class="p">(</span><span class="s2">"2025-01-01"</span><span class="p">,</span> <span class="s2">"2025-03-31"</span><span class="p">),</span>
                             <span class="n">x_range</span><span class="o">=</span><span class="p">(</span><span class="mf">37.25</span><span class="p">,</span> <span class="mf">37.46</span><span class="p">),</span> <span class="n">y_range</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mf">0.81</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.60</span><span class="p">))</span><span class="o">.</span><span class="n">dataset</span>
 <span class="n">pywapor</span><span class="o">.</span><span class="n">collect</span><span class="o">.</span><span class="n">login</span><span class="p">(</span><span class="s2">"lsasaf"</span><span class="p">)</span>          <span class="c1"># enter and keep a login</span>
 </pre></div>
 </div>
-<p>Every dataset class and function lazy-dino exports is here under its own
-name (<code class="docutils literal notranslate"><span class="pre">pywapor.collect.WAPOR3</span></code> is <code class="docutils literal notranslate"><span class="pre">lazy_dino.WAPOR3</span></code>), so its
-documentation is lazy-dino’s.</p>
+<p><code class="docutils literal notranslate"><span class="pre">dir(pywapor.collect)</span></code> lists the sources, and <code class="docutils literal notranslate"><span class="pre">help(pywapor.collect.WAPOR3)</span></code>
+says what one takes.</p>
 </section>
 <section id="module-pywapor.models">
 <span id="models"></span><h2>Models<a class="headerlink" href="#module-pywapor.models" title="Link to this heading">¶</a></h2>
-<p>The models, as surflux has them:</p>
+<p>The models the recipes run, to use on data of your own:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">model</span> <span class="o">=</span> <span class="n">pywapor</span><span class="o">.</span><span class="n">models</span><span class="o">.</span><span class="n">etlook</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="s2">"v2"</span><span class="p">)</span>
 <span class="n">fluxes</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">apply_to</span><span class="p">(</span><span class="n">ds</span><span class="p">,</span> <span class="n">outputs</span><span class="o">=</span><span class="p">[</span><span class="s2">"daily_transpiration"</span><span class="p">],</span> <span class="n">params</span><span class="o">=</span><span class="p">{</span><span class="o">...</span><span class="p">})</span>
 </pre></div>
@@ -1044,7 +1036,6 @@ pywapor 3 gave its variables to the ones used here.</p>
 </ul>
 </li>
 <li><a class="reference internal" href="#pywapor.plan.BoundPlan"><code class="docutils literal notranslate"><span class="pre">BoundPlan</span></code></a><ul>
-<li><a class="reference internal" href="#pywapor.plan.BoundPlan.cubit"><code class="docutils literal notranslate"><span class="pre">BoundPlan.cubit</span></code></a></li>
 <li><a class="reference internal" href="#pywapor.plan.BoundPlan.rules"><code class="docutils literal notranslate"><span class="pre">BoundPlan.rules</span></code></a></li>
 <li><a class="reference internal" href="#pywapor.plan.BoundPlan.slots"><code class="docutils literal notranslate"><span class="pre">BoundPlan.slots</span></code></a></li>
 <li><a class="reference internal" href="#pywapor.plan.BoundPlan.removed"><code class="docutils literal notranslate"><span class="pre">BoundPlan.removed</span></code></a></li>

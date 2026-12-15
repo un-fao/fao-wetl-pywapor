@@ -238,9 +238,9 @@
 that change the values of revisions that exist already.</p>
 <section id="not-released">
 <span id="400-not-released"></span><h2>4.0.0 (not released)<a class="headerlink" href="#not-released" title="Link to this heading">¶</a></h2>
-<p>pywapor 4 is a new package under the old name. It runs recipes with
-lazy-dino (data), cubit (grid and time axis) and surflux (models) in place of
-its own download, alignment and model code. The API of version 3 is gone.</p>
+<p>pywapor 4 is a new package under the old name. Its download,
+alignment and model code is new, and what it makes is written down in recipes.
+The API of version 3 is gone.</p>
 <section id="new">
 <h3>New<a class="headerlink" href="#new" title="Link to this heading">¶</a></h3>
 <ul class="simple">
@@ -249,8 +249,8 @@ its own download, alignment and model code. The API of version 3 is gone.</p>
 <li><p><code class="docutils literal notranslate"><span class="pre">pywapor.Plan</span></code>: <code class="docutils literal notranslate"><span class="pre">from_name</span></code>, <code class="docutils literal notranslate"><span class="pre">from_recipes</span></code>, <code class="docutils literal notranslate"><span class="pre">from_json</span></code>, <code class="docutils literal notranslate"><span class="pre">add_recipe</span></code>,
 <code class="docutils literal notranslate"><span class="pre">remove_recipe</span></code>, <code class="docutils literal notranslate"><span class="pre">to_json</span></code>; on a project also <code class="docutils literal notranslate"><span class="pre">slots</span></code> and <code class="docutils literal notranslate"><span class="pre">remove(slot)</span></code>.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">pywapor.plans()</span></code>, <code class="docutils literal notranslate"><span class="pre">pywapor.recipes()</span></code>, <code class="docutils literal notranslate"><span class="pre">pywapor.browse(folder)</span></code>.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">pywapor.collect</span></code>: lazy-dino’s data sources. <code class="docutils literal notranslate"><span class="pre">pywapor.models</span></code>: surflux’s
-<code class="docutils literal notranslate"><span class="pre">etlook</span></code>, <code class="docutils literal notranslate"><span class="pre">se_root</span></code>, <code class="docutils literal notranslate"><span class="pre">quality</span></code> and <code class="docutils literal notranslate"><span class="pre">cfix</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pywapor.collect</span></code>: the data sources. <code class="docutils literal notranslate"><span class="pre">pywapor.models</span></code>: the models <code class="docutils literal notranslate"><span class="pre">etlook</span></code>,
+<code class="docutils literal notranslate"><span class="pre">se_root</span></code>, <code class="docutils literal notranslate"><span class="pre">quality</span></code> and <code class="docutils literal notranslate"><span class="pre">cfix</span></code>.</p></li>
 <li><p>Recipes are data with numbered revisions that never change. A project
 folder pins the revision of each recipe it uses, in <code class="docutils literal notranslate"><span class="pre">pywapor.json</span></code>.</p></li>
 <li><p>Daily values with <code class="docutils literal notranslate"><span class="pre">project.open(layer,</span> <span class="pre">daily=True)</span></code>.</p></li>

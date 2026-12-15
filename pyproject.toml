@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "pywapor"
 dynamic = ["version"]
-description = "The WaPOR recipes for evaporation, transpiration and soil moisture maps, run with lazy-dino, cubit and surflux."
+description = "WaPOR's evaporation, transpiration, soil moisture and net primary production layers, for an area and period of your choice."
 readme = "README.md"
 requires-python = ">=3.13"
 authors = [

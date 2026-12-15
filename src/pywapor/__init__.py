@@ -1,4 +1,4 @@
-"""pywapor: WaPOR's layers, made with lazy-dino, cubit and surflux::
+"""pywapor: WaPOR's layers, for an area and a period of your choice::
 
     import pywapor
 
@@ -38,8 +38,7 @@ def recipes() -> dict[str, dict]:
     """The recipes: ``{recipe: {"revisions", "latest", "level", "title", "layers", "reads", "sources", "logins"}}``.
 
     ``sources`` are the datasets the latest revision reads and ``logins``
-    the accounts those need (lazy-dino's provider names, as
-    ``pywapor.collect.login`` takes them).
+    the accounts those need, by the names ``pywapor.collect.login`` takes.
     """
     from . import recipe
 

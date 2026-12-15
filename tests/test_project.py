@@ -52,7 +52,7 @@ def test_loading_binds_the_chain(project):
         project.plan
     plan = project.load_plan(name="WaPOR-L3")
     assert project.plan is plan and plan.name == "WaPOR-L3"
-    chain = plan.cubit
+    chain = plan._cubit
     assert list(chain)[:5] == ["L3-RSM-D.overpasses", "L3-RSM-D.days", "L3-RSM-D.dekads",
                                "L3-AETI-D.daily", "L3-AETI-D.dekads"]
     # the smoother reads 60 days before the period and 70 after it
@@ -109,9 +109,9 @@ def test_a_custom_recipe_has_stores_of_its_own(project, folder):
     def func(chain, stage, slot):
         return chain[stage].stages[slot].manifest["func"]
 
-    released = project.load_plan(Plan.from_recipes(["L3-T-D"])).cubit
+    released = project.load_plan(Plan.from_recipes(["L3-T-D"]))._cubit
     custom = project.load_plan(
-        Plan.from_recipes(["L3-T-D"], params={"L3-AETI-D": {"soil_tenacity": 1.5}})).cubit
+        Plan.from_recipes(["L3-T-D"], params={"L3-AETI-D": {"soil_tenacity": 1.5}}))._cubit
     assert "pywapor L3-AETI-D@1 |" in func(released, "L3-AETI-D.daily", "derived:et_look")
     assert "pywapor L3-AETI-D@1+custom." in func(custom, "L3-AETI-D.daily", "derived:et_look")
     assert '"soil_tenacity":1.5' in func(custom, "L3-AETI-D.daily", "derived:et_look")
@@ -127,9 +127,9 @@ def test_a_custom_recipe_has_stores_of_its_own(project, folder):
 
 def test_removing_a_slot_takes_what_is_made_from_it(project):
     plan = project.load_plan(Plan.from_recipes(["L3-T-D"]))
-    chain = plan.cubit
+    chain = plan._cubit
     gone = plan.remove("L3-RSM-D/overpasses/derived:se_root")
-    assert plan.cubit["L3-RSM-D.overpasses"] is chain["L3-RSM-D.overpasses"]     # the same plans underneath
+    assert plan._cubit["L3-RSM-D.overpasses"] is chain["L3-RSM-D.overpasses"]     # the same plans underneath
     assert {"L3-RSM-D/days/derived:days", "L3-RSM-D/dekads/derived:stored",
             "L3-AETI-D/daily/derived:et_look", "L3-AETI-D/dekads/derived:stored"} <= set(gone)
     assert not any("/raw:" in slot for slot in gone)
@@ -152,7 +152,7 @@ def stub(plan, pending=()):
     from cubit.plan import Materialized
 
     calls = []
-    for stage_id, made in plan.cubit.items():
+    for stage_id, made in plan._cubit.items():
         def materialize(*labels, _id=stage_id, **kwargs):
             calls.append((_id, labels, kwargs))
             out = Materialized()

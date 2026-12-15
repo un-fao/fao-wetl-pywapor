@@ -5,9 +5,9 @@ that change the values of revisions that exist already.
 
 ## 4.0.0 (not released)
 
-pywapor 4 is a new package under the old name. It runs recipes with
-lazy-dino (data), cubit (grid and time axis) and surflux (models) in place of
-its own download, alignment and model code. The API of version 3 is gone.
+pywapor 4 is a new package under the old name. Its download,
+alignment and model code is new, and what it makes is written down in recipes.
+The API of version 3 is gone.
 
 ### New
 
@@ -16,8 +16,8 @@ its own download, alignment and model code. The API of version 3 is gone.
 - `pywapor.Plan`: `from_name`, `from_recipes`, `from_json`, `add_recipe`,
   `remove_recipe`, `to_json`; on a project also `slots` and `remove(slot)`.
 - `pywapor.plans()`, `pywapor.recipes()`, `pywapor.browse(folder)`.
-- `pywapor.collect`: lazy-dino's data sources. `pywapor.models`: surflux's
-  `etlook`, `se_root`, `quality` and `cfix`.
+- `pywapor.collect`: the data sources. `pywapor.models`: the models `etlook`,
+  `se_root`, `quality` and `cfix`.
 - Recipes are data with numbered revisions that never change. A project
   folder pins the revision of each recipe it uses, in `pywapor.json`.
 - Daily values with `project.open(layer, daily=True)`.

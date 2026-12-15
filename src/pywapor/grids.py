@@ -1,13 +1,12 @@
 """From a bounding box to the extent and grid a recipe's plans are made on.
 
 A recipe says which grid its layers are on (its ``grid``); this module turns
-that and a project's box into what ``cubit.plan`` takes as ``extent`` and
-``options``.
+that and a project's box into an extent and the grid's options.
 
 ``{"kind": "utm"}``
     Level 3: the first variable's own grid (Sentinel-2's 20 m) in the UTM
     zone of the box's centre. Sentinel-2's tiles of two zones overlap, and
-    cubit reads the one named here (``reference_crs``).
+    the one named here is read (``reference_crs``).
 ``{"kind": "wapor_tile", "layer": "L1-UTM-RSM-D"}``
     WaPOR's own grid of that layer (no recipe of 4.0.0 is made on it; one of
     your own can be): the tile of WaPOR's UTM grid the box is in, cut down to
@@ -46,7 +45,7 @@ def check_bb(bb: Any) -> list[float]:
 
 
 def area_of(bb: Sequence[float]) -> dict:
-    """The box as cubit's ``{"x_range": ..., "y_range": ...}``."""
+    """The box as ``{"x_range": ..., "y_range": ...}``."""
     xmin, ymin, xmax, ymax = bb
     return {"x_range": (xmin, xmax), "y_range": (ymin, ymax)}
 
@@ -60,7 +59,7 @@ def utm_crs(bb: Sequence[float]) -> str:
 
 
 def bind(grid: Mapping, bb: Sequence[float]) -> tuple[Any, dict]:
-    """``(extent, options)`` for ``cubit.plan``, for a recipe's ``grid`` over ``bb``."""
+    """``(extent, options)`` of a recipe's ``grid`` over ``bb``."""
     kind = grid.get("kind")
     if kind == "utm":
         return area_of(bb), {"reference_crs": utm_crs(bb)}

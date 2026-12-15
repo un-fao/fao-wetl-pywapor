@@ -39,7 +39,7 @@ class RunResult(dict):
     ``failed``, ``skipped`` and ``pending`` are ``{slot: reason}``: the slots
     that could not be built, those left because one above them failed, and
     those waiting on orders at the Climate Data Store. ``stages`` holds
-    cubit's own result per stage.
+    the result of each stage.
     """
 
     def __init__(self, layers: Mapping[str, bool], stages: Mapping[str, Any]):
@@ -109,8 +109,8 @@ class Project:
 
     ``bb`` is ``[xmin, ymin, xmax, ymax]`` in degrees. ``period`` is
     ``[first day, last day]``, both included, as dates or ``"YYYY-MM-DD"``,
-    and is widened to whole dekads. ``options`` are cubit's for how a run
-    goes: ``{"memory_limit_gb": 8}`` has every slot built on as many
+    and is widened to whole dekads. ``options`` say how a run goes, not
+    what it makes: ``{"memory_limit_gb": 8}`` has every slot built on as many
     threads as keep it under that.
     """
 
@@ -201,7 +201,7 @@ class Project:
         """Ask for the logins the loaded plan needs and does not have; what it needs, as it stands.
 
         Only for the sources whose stores are not in the folder yet. A login
-        is kept by lazy-dino (its credentials file, or the environment) and
+        is kept in a credentials file, or read from the environment, and
         asked for once; ``again=True`` asks for every one anew. Optional:
         :meth:`run` checks the same logins before it downloads anything, and
         asks where it can.
@@ -214,7 +214,7 @@ class Project:
         return self.plan.credentials()
 
     def live(self, **kwargs) -> Any:
-        """A page that follows this project's run: cubit's live view of the loaded plan.
+        """A page that follows this project's run of the loaded plan.
 
         Prints its address. Takes ``port``, ``host`` and ``open_browser``.
         Made for the plan as it is loaded now: call it again after changing
@@ -222,7 +222,7 @@ class Project:
         """
         import cubit
 
-        return cubit.LiveView(plans=list(self.plan.cubit.values()), **kwargs)
+        return cubit.LiveView(plans=list(self.plan._cubit.values()), **kwargs)
 
     def run(self, *layers: str) -> RunResult:
         """Build the loaded plan: download, align, model, store.
@@ -271,7 +271,7 @@ class Project:
                         for name, where in where.layers.items() if "daily" in where]
                 raise PlanError(f"{layer} has no daily series; in this plan {have} have one")
             place = place["daily"]
-        return (plan.cubit[f"{recipe.name}.{place['stage']}"], f"derived:{place['slot']}",
+        return (plan._cubit[f"{recipe.name}.{place['stage']}"], f"derived:{place['slot']}",
                 place["variable"])
 
     def open(self, layer: str, *, daily: bool = False):

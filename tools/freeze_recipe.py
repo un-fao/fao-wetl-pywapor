@@ -171,7 +171,7 @@ def read_with(name: str, revision: int) -> dict:
         project = pywapor.Project(folder, data["example"]["bb"], data["example"]["period"],
                                   options={"progress": False})
         plan = project.load_plan(pywapor.Plan.from_recipes([name], revisions={name: revision}))
-        logins = sorted({provider for stage_id, made in plan.cubit.items() if stage_id.startswith(name + ".")
+        logins = sorted({provider for stage_id, made in plan._cubit.items() if stage_id.startswith(name + ".")
                          for stage in made.stages.values() if stage.owner is None
                          for provider in stage.providers})
     return {"sources": sorted(data["registry"]["variables"]["products"]), "logins": logins}

@@ -1,4 +1,4 @@
-"""The models, as surflux has them::
+"""The models the recipes run, to use on data of your own::
 
     model = pywapor.models.etlook.model("v2")
     fluxes = model.apply_to(ds, outputs=["daily_transpiration"], params={...})

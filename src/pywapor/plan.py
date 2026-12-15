@@ -25,8 +25,7 @@ the values it had.
 
 A plan loaded into a project (``project.load_plan(plan)``, then
 ``project.plan``) is **bound**: it has the project's box and period, and so
-the cubit plans underneath (:attr:`BoundPlan.cubit`), every slot
-(:attr:`BoundPlan.slots`) and what is on disk.
+every slot (:attr:`BoundPlan.slots`) and what is on disk.
 """
 
 from __future__ import annotations
@@ -436,9 +435,9 @@ class _Binding:
 class BoundPlan(Plan):
     """A plan loaded into a project: over its box and period, in its folder.
 
-    Everything a :class:`Plan` is, and the cubit plans underneath. Changing
-    it (``add_recipe``, ``remove_recipe``, ``remove``) changes what the
-    project runs.
+    Everything a :class:`Plan` is, with its slots and what is on disk.
+    Changing it (``add_recipe``, ``remove_recipe``, ``remove``) changes what
+    the project runs.
     """
 
     def __init__(self, plan: Plan, project: Any) -> None:
@@ -533,7 +532,7 @@ class BoundPlan(Plan):
         return self._bound
 
     @property
-    def cubit(self) -> dict[str, Any]:
+    def _cubit(self) -> dict[str, Any]:
         """The cubit plans underneath, ``{"<recipe>.<stage>": cubit.Plan}``, each after those it reads."""
         return dict(self._binding().plans)
 
@@ -669,7 +668,7 @@ class BoundPlan(Plan):
                      if kind in there)
 
     def run(self, *layers: str) -> dict[str, Any]:
-        """Build what the plan asks for; ``{"<recipe>.<stage>": cubit's result}``.
+        """Build what the plan asks for; ``{"<recipe>.<stage>": result}``.
 
         Every stage, or with ``layers`` those the layers are in and what
         they read. Use :meth:`pywapor.Project.run`, which is this.
@@ -716,7 +715,7 @@ class BoundPlan(Plan):
     def credentials(self) -> dict[str, dict]:
         """The logins a run would read with: ``{provider: {"slots", "resolved", ...}}``.
 
-        Only those of the stores that are not on disk yet, as cubit has it.
+        Only those of the stores that are not on disk yet.
         """
         out: dict[str, dict] = {}
         for stage_id, plan in self._binding().plans.items():

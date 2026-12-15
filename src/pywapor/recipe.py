@@ -11,17 +11,18 @@ made again -- by today's code, with every fix since.
 What is in a revision (``format`` 1):
 
 ``stages``
-    The chain of cubit plans, in order. Each has a cubit ``config``, the
-    derived slots made from its cube (``derive``, as lists of
+    What is built, in order. Each stage has a ``config`` (its variables,
+    their sources and how they are put on one grid and time axis), the
+    derived slots made from that (``derive``, as lists of
     :mod:`pywapor.steps`), the slots of earlier stages it reads
     (``upstream``, ``read_from``) and, where a later stage's smoother reads
     further than the period, how much further (``period``).
 ``registry``
-    The entries of cubit's ``variables.json`` and ``variable_info.json`` the
-    configs read, copied in when the revision was frozen. They are handed to
-    cubit, so a default that changes there does not move this revision.
+    The definitions of the sources and variables the configs name, copied in
+    when the revision was frozen, so a default that changes in a later
+    version does not move this revision.
 ``grid``
-    How a bounding box becomes cubit's extent and CRS (:mod:`pywapor.grids`).
+    How a bounding box becomes an extent and a CRS (:mod:`pywapor.grids`).
 ``rules``
     Choices that depend on where the box is: a source that only covers part
     of the world, and its stand-in elsewhere.

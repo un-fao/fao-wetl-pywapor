@@ -88,7 +88,7 @@ def key(steps: Sequence[Mapping]) -> str:
     """What these steps compute, as text for a slot's key.
 
     The steps with their arguments, each step's version, and the version of
-    surflux when a model runs: a fix in any of them moves the slot.
+    the models when one runs: a fix in any of them moves the slot.
     """
     check(steps)
     parts = [json.dumps([{"step": s["step"], **_arguments(s)} for s in steps],
