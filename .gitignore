@@ -62,6 +62,9 @@ venv.bak/
 .DS_Store
 Thumbs.db
 
+# Working notes, kept locally
+FEATURES.md
+
 # Local files of checkouts that also held version 3: never commit these
 keys.json
 secret.txt

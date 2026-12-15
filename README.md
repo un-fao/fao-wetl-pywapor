@@ -8,8 +8,9 @@ It comes with *recipes*, one for each group of layers, and runs them with three
 libraries: lazy-dino reads the data, cubit puts it on one grid and time axis,
 and surflux holds the models (ETLook, SE_root).
 
-The documentation is at <https://www.fao.org/aquastat/py-wapor/>. Code written
-for version 3 does not run on version 4.
+The [documentation](https://storage.googleapis.com/fao-aquastat-port-site-review/aquastat/py-wapor/index.html)
+has the API and the examples. Code written for version 3 does not run on
+version 4.
 
 ## Installation
 

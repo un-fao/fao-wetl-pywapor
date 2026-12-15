@@ -7,8 +7,7 @@ that change the values of revisions that exist already.
 
 pywapor 4 is a new package under the old name. It runs recipes with
 lazy-dino (data), cubit (grid and time axis) and surflux (models) in place of
-its own download, alignment and model code. The API of version 3 is gone;
-[FEATURES.md](FEATURES.md) compares the two.
+its own download, alignment and model code. The API of version 3 is gone.
 
 ### New
 

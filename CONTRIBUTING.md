@@ -34,5 +34,4 @@ public name or example has to be added to those two pages, and a test says so.
 
 `./tag_release.sh [major|minor|patch|<version>]` builds the documentation as
 the new version, commits it, tags, and pushes the branch and the tag. The tag
-is what publishes to PyPI. `CHANGELOG.md` is updated with every release,
-`FEATURES.md` with every change of what the package can do.
+is what publishes to PyPI. `CHANGELOG.md` is updated with every release.
