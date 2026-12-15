@@ -35,6 +35,9 @@ else, and nothing that says what else there is. Each repo has a
     allow = ["index"]                                 # derived names that are fine to see (words in common use)
     use = { "README.md" = "README.public.md" }        # a kept file whose text comes from another file of the repo
 
+    [text."src/cubit/variables.json"]
+    replace = { "as the notes say" = "" }             # every one of these texts by the other, wherever the file has it
+
     [json."src/cubit/variables.json"]
     at = "products"                                   # the mapping to trim; the file's top level when left out
     keep = ["sentinel-2*", "viirs.snpp"]              # globs over its keys
@@ -543,6 +546,16 @@ def stage(repo: Path, ref: str | None, work: Path,
         if name not in kept or not (everything / other).is_file():
             raise SystemExit(f"public.toml: use {name!r} = {other!r} needs a kept file and a file of the repo")
         shutil.copy2(everything / other, public / name)
+
+    for name, rule in rules.get("text", {}).items():
+        if name not in kept:
+            raise SystemExit(f"public.toml: [text.{name!r}] is not a kept file")
+        text = (public / name).read_text(encoding="utf8")
+        for old, new in rule["replace"].items():
+            if old not in text:
+                raise SystemExit(f"public.toml: {name} does not hold {old!r}")
+            text = text.replace(old, new)
+        (public / name).write_text(text, encoding="utf8")
 
     roots = package_roots(kept)
     private: set[str] = set()

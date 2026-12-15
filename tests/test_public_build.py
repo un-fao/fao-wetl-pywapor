@@ -156,6 +156,15 @@ def test_catalogue_keys_and_extras_are_trimmed(repo, tmp_path):
     assert "numba" in pyproject and "hush" not in pyproject and "[tool.thing]" in pyproject
 
 
+def test_a_text_is_worded_anew_in_the_public_copy_only(repo, tmp_path):
+    (repo / "public.toml").write_text(RULES + '\n[text."README.md".replace]\n"reads things" = "reads"\n')
+    public, *_ = staged(repo, tmp_path)
+    assert (public / "README.md").read_text() == "lib reads.\n" and (repo / "README.md").read_text() == FILES["README.md"]
+    (repo / "README.md").write_text("Nothing of the kind.\n")
+    with pytest.raises(SystemExit, match="does not hold"):
+        public_build.stage(repo, None, _fresh(tmp_path))
+
+
 def test_nothing_leaks_until_a_kept_file_names_what_was_left_out(repo, tmp_path):
     public, kept, private, exact, left = staged(repo, tmp_path)
     assert {"hidden", "Hidden", "hush.a", "hush", "Other"} <= private and {"quiet_rate", "quiet_depth"} <= exact
