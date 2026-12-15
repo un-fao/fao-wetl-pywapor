@@ -93,6 +93,11 @@ downloads the thermal images of the 60 days before the period and the 70 days
 after it. A run that stops goes on where it was, and a second period in the
 same folder reuses what overlaps.
 
+Every run writes a log file in the project folder, `my_project/logs`, with its
+steps, its warnings and every error in full. Send that file along when you report
+a problem. Your logins are masked in it, but do look it over before you post it
+in public: it has the area, the period and the folder names.
+
 `examples/wapor_l3.py` is a fuller script, with a limit on the memory, a page
 that follows the run, and daily values.
 

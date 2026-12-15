@@ -26,6 +26,9 @@ The API of version 3 is gone.
 - The first project of a session looks on PyPI for a newer pywapor, and warns
   when there is one. `PYWAPOR_NO_UPDATE_CHECK=1` turns that off.
 - Daily values with `project.open(layer, daily=True)`.
+- Every run writes a log file in `<folder>/logs`: the versions, the steps, the
+  warnings and every error in full, with logins masked. The last 20 are kept.
+  `project.run()` returns its path as `.log`.
 
 ### Recipe revisions
 

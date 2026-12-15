@@ -10,7 +10,8 @@
 The folder holds the stores, which are addressed by what they hold: a second
 project over another box or period can share it, and what both read is
 there once. It also holds ``pywapor.json``, the revisions its recipes were
-used at (:mod:`pywapor.pins`).
+used at (:mod:`pywapor.pins`), and in ``logs`` a file for each of the last
+runs (:mod:`pywapor.runlog`).
 """
 
 from __future__ import annotations
@@ -22,7 +23,7 @@ import os
 
 from typing import Any, Mapping, Sequence
 
-from . import collect, grids, pins, updates
+from . import collect, grids, pins, runlog, updates
 from . import recipe as _recipe
 from .plan import RUN_OPTIONS, Plan, PlanError
 from .recipe_set import RecipeSet
@@ -40,11 +41,13 @@ class RunResult(dict):
     ``failed``, ``skipped`` and ``pending`` are ``{slot: reason}``: the slots
     that could not be built, those left because one above them failed, and
     those waiting on orders at the Climate Data Store. ``stages`` holds
-    the result of each stage.
+    the result of each stage, and ``log`` is the path of the run's log file,
+    with every error in full.
     """
 
-    def __init__(self, layers: Mapping[str, bool], stages: Mapping[str, Any]):
+    def __init__(self, layers: Mapping[str, bool], stages: Mapping[str, Any], log: str | None = None):
         super().__init__(layers)
+        self.log = log
         self.stages = dict(stages)
         self.failed: dict[str, str] = {}
         self.skipped: dict[str, str] = {}
@@ -72,6 +75,8 @@ class RunResult(dict):
         for what, entries in (("failed", self.failed), ("skipped", self.skipped),
                               ("waiting on orders", self.pending)):
             lines += [f"{what}: {slot} ({reason})" for slot, reason in entries.items()]
+        if self.log and (self.failed or self.skipped):
+            lines.append(f"details: {self.log}")
         return "\n".join(lines)
 
 
@@ -233,17 +238,31 @@ class Project:
         read, not built again, so a run that stopped goes on where it was.
         A slot that fails does not stop the others: the result says what is
         built and what is not, and why.
+
+        Every run has a log file in the folder, ``logs/<when>_<process>.log``:
+        the steps, the warnings and each error in full, without logins. It is
+        the file to send with a question. The last 20 are kept.
         """
         plan = self.plan
-        made = plan._run(*layers)
-        result = RunResult({layer: self._where(layer)[0].is_cached(self._where(layer)[1])
-                            for layer in (layers or plan.layers)}, made)
-        pins.note(self.folder, "ran", {
-            "recipes": {name: f"{name}@{revision}" for name, revision in plan.recipes.items()},
-            "bb": list(self.bb), "period": list(self.period),
-            "layers": dict(result),
-        })
-        log.info("%s", result)
+        plan._stages_of(layers)                # a layer there is not: say so before a log is made of it
+        recipes = {name: f"{name}@{revision}" for name, revision in plan.recipes.items()}
+        about = {
+            "folder": self.folder, "bb": list(self.bb), "period": " to ".join(self.period),
+            "recipes": ", ".join(recipes.values()), "layers": ", ".join(layers or plan.layers),
+            "options": self.options,
+        }
+        with runlog.writing(self.folder, about) as path:
+            made = plan._run(*layers)
+            result = RunResult({layer: self._where(layer)[0].is_cached(self._where(layer)[1])
+                                for layer in (layers or plan.layers)}, made, log=path)
+            pins.note(self.folder, "ran", {
+                "recipes": recipes,
+                "bb": list(self.bb), "period": list(self.period),
+                "layers": dict(result),
+            })
+            log.info("%s", result)
+        if path and (result.failed or result.skipped):
+            log.warning("some of this run failed. Details: %s", path)
         return result
 
     def _where(self, layer: str, daily: bool = False) -> tuple[Any, str, str]:
