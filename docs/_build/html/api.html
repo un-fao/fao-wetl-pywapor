@@ -6,7 +6,7 @@
 <link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="Examples" href="examples.html"><link rel="prev" title="pywapor" href="index.html">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
-        <title>API - pywapor 4.0.0rc1</title>
+        <title>API - pywapor (development version)</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -161,7 +161,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="index.html"><div class="brand">pywapor 4.0.0rc1</div></a>
+      <a href="index.html"><div class="brand">pywapor (development version)</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -182,7 +182,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="index.html">
   
-  <span class="sidebar-brand-text">pywapor 4.0.0rc1</span>
+  <span class="sidebar-brand-text">pywapor (development version)</span>
   
 </a><form class="sidebar-search-container" method="get" action="search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -295,7 +295,8 @@ the accounts those need, by the names <code class="docutils literal notranslate"
 <p>The folder holds the stores, which are addressed by what they hold: a second
 project over another box or period can share it, and what both read is
 there once. It also holds <code class="docutils literal notranslate"><span class="pre">pywapor.json</span></code>, the revisions its recipes were
-used at (<code class="xref py py-mod docutils literal notranslate"><span class="pre">pywapor.pins</span></code>).</p>
+used at (<code class="xref py py-mod docutils literal notranslate"><span class="pre">pywapor.pins</span></code>), and in <code class="docutils literal notranslate"><span class="pre">logs</span></code> a file for each of the last
+runs (<code class="xref py py-mod docutils literal notranslate"><span class="pre">pywapor.runlog</span></code>).</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="pywapor.Project">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pywapor.</span></span><span class="sig-name descname"><span class="pre">Project</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">folder</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bb</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">period</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">options</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pywapor.Project" title="Link to this definition">¶</a></dt>
@@ -400,6 +401,9 @@ from (<code class="docutils literal notranslate"><span class="pre">project.run(&
 read, not built again, so a run that stopped goes on where it was.
 A slot that fails does not stop the others: the result says what is
 built and what is not, and why.</p>
+<p>Every run has a log file in the folder, <code class="docutils literal notranslate"><span class="pre">logs/&lt;when&gt;_&lt;process&gt;.log</span></code>:
+the steps, the warnings and each error in full, without logins. It is
+the file to send with a question. The last 20 are kept.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>layers</strong> (<em>str</em>)</p>
@@ -435,17 +439,19 @@ revision made it.</p>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="pywapor.project.RunResult">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pywapor.project.</span></span><span class="sig-name descname"><span class="pre">RunResult</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">layers</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stages</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pywapor.project.RunResult" title="Link to this definition">¶</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pywapor.project.</span></span><span class="sig-name descname"><span class="pre">RunResult</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">layers</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stages</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">log</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pywapor.project.RunResult" title="Link to this definition">¶</a></dt>
 <dd><p>What <code class="xref py py-meth docutils literal notranslate"><span class="pre">Project.run()</span></code> returns: <code class="docutils literal notranslate"><span class="pre">{layer:</span> <span class="pre">built?}</span></code>, and what went wrong.</p>
 <p><code class="docutils literal notranslate"><span class="pre">failed</span></code>, <code class="docutils literal notranslate"><span class="pre">skipped</span></code> and <code class="docutils literal notranslate"><span class="pre">pending</span></code> are <code class="docutils literal notranslate"><span class="pre">{slot:</span> <span class="pre">reason}</span></code>: the slots
 that could not be built, those left because one above them failed, and
 those waiting on orders at the Climate Data Store. <code class="docutils literal notranslate"><span class="pre">stages</span></code> holds
-the result of each stage.</p>
+the result of each stage, and <code class="docutils literal notranslate"><span class="pre">log</span></code> is the path of the run’s log file,
+with every error in full.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>layers</strong> (<em>Mapping</em><em>[</em><em>str</em><em>, </em><em>bool</em><em>]</em>)</p></li>
 <li><p><strong>stages</strong> (<em>Mapping</em><em>[</em><em>str</em><em>, </em><em>Any</em><em>]</em>)</p></li>
+<li><p><strong>log</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
 </ul>
 </dd>
 </dl>
@@ -1104,7 +1110,7 @@ pywapor 3 gave its variables to the ones used here.</p>
       
     </aside>
   </div>
-</div><script src="_static/documentation_options.js?v=234ec39e"></script>
+</div><script src="_static/documentation_options.js?v=5929fcd5"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>

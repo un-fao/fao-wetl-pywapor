@@ -19,14 +19,15 @@ Windows, Linux and macOS: [GDAL](https://gdal.org) and what is built on it with
 conda, then pywapor with pip.
 
 ```bash
-conda create -n pywapor -c conda-forge python=3.13 gdal libgdal-jp2openjpeg libgdal-netcdf libgdal-hdf5 rasterio pyresample pykdtree
+conda create -n pywapor -c conda-forge python=3.13 gdal libgdal-jp2openjpeg libgdal-netcdf libgdal-hdf5 h5py rasterio pyresample pykdtree
 conda activate pywapor
 pip install pywapor
 ```
 
 pip alone is not enough: PyPI has no ready-made GDAL. The three `libgdal-`
 packages let GDAL read the satellite and weather files (JPEG 2000, netCDF and
-HDF5), which conda's `gdal` does not do by itself.
+HDF5), which conda's `gdal` does not do by itself. `h5py` is in the list because
+on Windows pip's version keeps GDAL from reading netCDF.
 
 The first project of a session looks on PyPI for a newer pywapor, and warns when
 there is one. Set the environment variable `PYWAPOR_NO_UPDATE_CHECK=1` to turn

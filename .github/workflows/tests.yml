@@ -46,7 +46,7 @@ jobs:
       # pyresample's wheel brings an OpenMP runtime of its own, which clashes
       # with the environment's.
       - name: Install GDAL and what is built on it
-        run: conda install -y -c conda-forge gdal rasterio pyresample pykdtree
+        run: conda install -y -c conda-forge gdal libgdal-jp2openjpeg libgdal-netcdf libgdal-hdf5 h5py rasterio pyresample pykdtree
 
       - name: Install pywapor
         run: python -m pip install ".[dev]"
