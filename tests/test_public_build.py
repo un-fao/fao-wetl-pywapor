@@ -130,7 +130,7 @@ def test_only_what_is_listed_is_kept(repo, tmp_path):
     public, kept, *_ = staged(repo, tmp_path)
     assert kept == ["README.md", "pyproject.toml", "src/lib/__init__.py", "src/lib/catalog.json",
                     "src/lib/sources/__init__.py", "src/lib/sources/open_source.py", "src/lib/tables.py"]
-    assert sorted(str(p.relative_to(public)) for p in public.rglob("*") if p.is_file()) == kept
+    assert sorted(p.relative_to(public).as_posix() for p in public.rglob("*") if p.is_file()) == kept
 
 
 def test_the_python_left_still_imports_and_no_longer_names_what_went(repo, tmp_path):
