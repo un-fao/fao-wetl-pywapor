@@ -236,37 +236,47 @@
           <section id="pywapor">
 <h1>pywapor<a class="headerlink" href="#pywapor" title="Link to this heading">¶</a></h1>
 <p>pywapor makes the layers of FAO’s WaPOR database for an area and a period of
-your choice: soil moisture, evaporation, transpiration, interception and
-their quality layers, from open satellite and weather data.</p>
-<p>Version 4 is a thin package. It ships <em>recipes</em>, one for each group of
-layers, and runs them with three libraries: lazy-dino reads the data, cubit
-puts it on one grid and time axis, surflux holds the models (ETLook,
-SE_root). The call signatures of version 3 are gone;
-<a class="reference internal" href="FEATURES.html"><span class="std std-doc">FEATURES.md</span></a> lists what each version has.</p>
-<p>Version 4.0.0 is not released yet.</p>
+your choice: soil moisture, evaporation, transpiration, interception, net
+primary production and NDVI quality, from open satellite and weather data.</p>
+<p>It comes with <em>recipes</em>, one for each group of layers, and runs them with three
+libraries: lazy-dino reads the data, cubit puts it on one grid and time axis,
+and surflux holds the models (ETLook, SE_root).</p>
+<p>The documentation is at <a class="reference external" href="https://www.fao.org/aquastat/py-wapor/">https://www.fao.org/aquastat/py-wapor/</a>. Code written
+for version 3 does not run on version 4.</p>
+<section id="installation">
+<h2>Installation<a class="headerlink" href="#installation" title="Link to this heading">¶</a></h2>
+<p>pywapor needs Python 3.13 or later. With conda, in a new environment:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>conda<span class="w"> </span>create<span class="w"> </span>-n<span class="w"> </span>pywapor<span class="w"> </span>-c<span class="w"> </span>conda-forge<span class="w"> </span>pywapor
+</pre></div>
+</div>
+<p>With pip, install <a class="reference external" href="https://gdal.org">GDAL</a> yourself first, with its headers: pip
+only builds the Python bindings, which have to be of the same version as the
+library.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"gdal==</span><span class="k">$(</span>gdal-config<span class="w"> </span>--version<span class="k">)</span><span class="s2">"</span><span class="w"> </span>pywapor
+</pre></div>
+</div>
+</section>
 <section id="a-first-run">
 <h2>A first run<a class="headerlink" href="#a-first-run" title="Link to this heading">¶</a></h2>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">pywapor</span>
 
-<span class="n">project</span> <span class="o">=</span> <span class="n">pywapor</span><span class="o">.</span><span class="n">Project</span><span class="p">(</span>
-    <span class="s2">"pywapor_data"</span><span class="p">,</span>                        <span class="c1"># the project folder</span>
-    <span class="p">[</span><span class="mf">37.30</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.76</span><span class="p">,</span> <span class="mf">37.38</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.68</span><span class="p">],</span>          <span class="c1"># west, south, east, north</span>
-    <span class="p">[</span><span class="s2">"2025-01-01"</span><span class="p">,</span> <span class="s2">"2025-01-10"</span><span class="p">],</span>          <span class="c1"># whole dekads; a shorter period is widened</span>
-    <span class="n">options</span><span class="o">=</span><span class="p">{</span><span class="s2">"memory_limit_gb"</span><span class="p">:</span> <span class="mi">8</span><span class="p">},</span>
-<span class="p">)</span>
-<span class="n">project</span><span class="o">.</span><span class="n">load_plan</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"WaPOR-L3"</span><span class="p">)</span>         <span class="c1"># soil moisture, E, T, I, AETI and NDVI quality at 20 m</span>
-<span class="n">project</span><span class="o">.</span><span class="n">set_passwords</span><span class="p">()</span>                    <span class="c1"># asks for the logins this plan needs, once</span>
-<span class="n">project</span><span class="o">.</span><span class="n">live</span><span class="p">()</span>                             <span class="c1"># a page that follows the run (optional)</span>
+<span class="n">bb</span> <span class="o">=</span> <span class="p">[</span><span class="mf">37.30</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.76</span><span class="p">,</span> <span class="mf">37.38</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.68</span><span class="p">]</span>        <span class="c1"># west, south, east, north</span>
+<span class="n">period</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"2025-01-01"</span><span class="p">,</span> <span class="s2">"2025-01-10"</span><span class="p">]</span>
+
+<span class="n">project</span> <span class="o">=</span> <span class="n">pywapor</span><span class="o">.</span><span class="n">Project</span><span class="p">(</span><span class="s2">"my_project"</span><span class="p">,</span> <span class="n">bb</span><span class="p">,</span> <span class="n">period</span><span class="p">)</span>
+<span class="n">project</span><span class="o">.</span><span class="n">load_plan</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"WaPOR-L3"</span><span class="p">)</span>
 <span class="n">project</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
 
-<span class="n">transpiration</span> <span class="o">=</span> <span class="n">project</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">"L3-T-D"</span><span class="p">)</span>                <span class="c1"># dekads, a lazy xarray.Dataset</span>
-<span class="n">daily</span> <span class="o">=</span> <span class="n">project</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">"L3-T-D"</span><span class="p">,</span> <span class="n">daily</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>            <span class="c1"># the days they are made from</span>
+<span class="n">transpiration</span> <span class="o">=</span> <span class="n">project</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">"L3-T-D"</span><span class="p">)</span>   <span class="c1"># an xarray.Dataset</span>
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">examples/wapor_l3.py</span></code> is this script. The first run of a new area downloads
-the thermal images of the 60 days before the period and the 70 days after
-it, because the soil moisture is smoothed over them. A second period in the
+<p><code class="docutils literal notranslate"><span class="pre">run</span></code> asks for the logins it needs and does not have yet. The first run of a
+new area takes long: the soil moisture is smoothed over time, so it also
+downloads the thermal images of the 60 days before the period and the 70 days
+after it. A run that stops goes on where it was, and a second period in the
 same folder reuses what overlaps.</p>
+<p><code class="docutils literal notranslate"><span class="pre">examples/wapor_l3.py</span></code> is a fuller script, with a limit on the memory, a page
+that follows the run, and daily values.</p>
 </section>
 <section id="plans-recipes-and-layers">
 <h2>Plans, recipes and layers<a class="headerlink" href="#plans-recipes-and-layers" title="Link to this heading">¶</a></h2>
@@ -426,6 +436,7 @@ same, so keep them with the layers that matter.</p></li>
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">pywapor</a><ul>
+<li><a class="reference internal" href="#installation">Installation</a></li>
 <li><a class="reference internal" href="#a-first-run">A first run</a></li>
 <li><a class="reference internal" href="#plans-recipes-and-layers">Plans, recipes and layers</a></li>
 <li><a class="reference internal" href="#changing-a-parameter">Changing a parameter</a></li>

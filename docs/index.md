@@ -1,5 +1,4 @@
 ```{include} ../README.md
-:end-before: "## Development"
 ```
 
 ```{toctree}

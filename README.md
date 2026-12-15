@@ -1,41 +1,55 @@
 # pywapor
 
 pywapor makes the layers of FAO's WaPOR database for an area and a period of
-your choice: soil moisture, evaporation, transpiration, interception and
-their quality layers, from open satellite and weather data.
+your choice: soil moisture, evaporation, transpiration, interception, net
+primary production and NDVI quality, from open satellite and weather data.
 
-Version 4 is a thin package. It ships *recipes*, one for each group of
-layers, and runs them with three libraries: lazy-dino reads the data, cubit
-puts it on one grid and time axis, surflux holds the models (ETLook,
-SE_root). The call signatures of version 3 are gone;
-[FEATURES.md](FEATURES.md) lists what each version has.
+It comes with *recipes*, one for each group of layers, and runs them with three
+libraries: lazy-dino reads the data, cubit puts it on one grid and time axis,
+and surflux holds the models (ETLook, SE_root).
 
-Version 4.0.0 is not released yet.
+The documentation is at <https://www.fao.org/aquastat/py-wapor/>. Code written
+for version 3 does not run on version 4.
+
+## Installation
+
+pywapor needs Python 3.13 or later. With conda, in a new environment:
+
+```bash
+conda create -n pywapor -c conda-forge pywapor
+```
+
+With pip, install [GDAL](https://gdal.org) yourself first, with its headers: pip
+only builds the Python bindings, which have to be of the same version as the
+library.
+
+```bash
+pip install "gdal==$(gdal-config --version)" pywapor
+```
 
 ## A first run
 
 ```python
 import pywapor
 
-project = pywapor.Project(
-    "pywapor_data",                        # the project folder
-    [37.30, -0.76, 37.38, -0.68],          # west, south, east, north
-    ["2025-01-01", "2025-01-10"],          # whole dekads; a shorter period is widened
-    options={"memory_limit_gb": 8},
-)
-project.load_plan(name="WaPOR-L3")         # soil moisture, E, T, I, AETI and NDVI quality at 20 m
-project.set_passwords()                    # asks for the logins this plan needs, once
-project.live()                             # a page that follows the run (optional)
+bb = [37.30, -0.76, 37.38, -0.68]        # west, south, east, north
+period = ["2025-01-01", "2025-01-10"]
+
+project = pywapor.Project("my_project", bb, period)
+project.load_plan(name="WaPOR-L3")
 project.run()
 
-transpiration = project.open("L3-T-D")                # dekads, a lazy xarray.Dataset
-daily = project.open("L3-T-D", daily=True)            # the days they are made from
+transpiration = project.open("L3-T-D")   # an xarray.Dataset
 ```
 
-`examples/wapor_l3.py` is this script. The first run of a new area downloads
-the thermal images of the 60 days before the period and the 70 days after
-it, because the soil moisture is smoothed over them. A second period in the
+`run` asks for the logins it needs and does not have yet. The first run of a
+new area takes long: the soil moisture is smoothed over time, so it also
+downloads the thermal images of the 60 days before the period and the 70 days
+after it. A run that stops goes on where it was, and a second period in the
 same folder reuses what overlaps.
+
+`examples/wapor_l3.py` is a fuller script, with a limit on the memory, a page
+that follows the run, and daily values.
 
 ## Plans, recipes and layers
 
@@ -118,29 +132,3 @@ model.apply_to(ds)
 
 pywapor.browse("pywapor_data")                       # a folder's stores and runs, in the browser
 ```
-
-## Development
-
-The libraries are installed from their own repositories. Until pywapor has an
-environment of its own, the tests run in the one that has them:
-
-```bash
-PYTHONPATH=src ~/miniconda3/envs/lazy_dino/bin/python -m pytest tests
-```
-
-- `recipes-src/<NAME>.json` is the short form of a recipe, as it is written.
-  `tools/freeze_recipe.py` writes the released form,
-  `src/pywapor/recipes/<NAME>/<N>.json`, with every default filled in and the
-  hash in `src/pywapor/recipes/index.json`. `--replace` rewrites the latest
-  revision, which is only right before it is released.
-- `tools/public_build.py` builds the sdist and wheel of a library from the
-  list of public files in its repository (`public.toml`), and fails when the
-  result names anything that is not on the list.
-- `./build_docs.sh` builds the documentation into `docs/_build/html`, which
-  is kept in the repository: this README, the API from the docstrings
-  (`docs/api.rst`) and the scripts in `examples` (`docs/examples.rst`). A new
-  public name or example has to be added to those two pages, and a test says
-  so. `./tag_release.sh [major|minor|patch]` builds the pages as the new
-  version, commits them, tags, and pushes the branch and the tag.
-- [FEATURES.md](FEATURES.md) is updated with every change of what the package
-  can do, [CHANGELOG.md](CHANGELOG.md) with every release.

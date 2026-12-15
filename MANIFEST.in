@@ -6,4 +6,4 @@ prune examples
 prune recipes-src
 prune tests
 prune tools
-exclude .gitattributes .gitignore Makefile build_docs.sh tag_release.sh
+exclude .gitattributes .gitignore CONTRIBUTING.md Makefile build_docs.sh tag_release.sh

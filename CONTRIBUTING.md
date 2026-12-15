@@ -1,0 +1,38 @@
+# Working on pywapor
+
+## Tests
+
+The tests need pywapor's libraries (`pyproject.toml`) in the environment, and
+read the package from `src`:
+
+```bash
+PYTHONPATH=src python -m pytest tests
+```
+
+## Recipes
+
+`recipes-src/<NAME>.json` is the short form of a recipe, as it is written.
+`tools/freeze_recipe.py <NAME>` writes the released form,
+`src/pywapor/recipes/<NAME>/<N>.json`, with every default filled in, and its
+hash in `src/pywapor/recipes/index.json`. `--replace` rewrites the latest
+revision, which is only right before it is released.
+
+## Libraries
+
+`tools/public_build.py` builds the sdist and wheel of a library from the list
+of public files in its repository (`public.toml`), and fails when the result
+names anything that is not on the list.
+
+## Documentation
+
+`./build_docs.sh` builds the documentation into `docs/_build/html`, which is
+kept in the repository: the README, the API from the docstrings
+(`docs/api.rst`) and the scripts in `examples` (`docs/examples.rst`). A new
+public name or example has to be added to those two pages, and a test says so.
+
+## Releases
+
+`./tag_release.sh [major|minor|patch|<version>]` builds the documentation as
+the new version, commits it, tags, and pushes the branch and the tag. The tag
+is what publishes to PyPI. `CHANGELOG.md` is updated with every release,
+`FEATURES.md` with every change of what the package can do.
