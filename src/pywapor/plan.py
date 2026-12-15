@@ -518,7 +518,7 @@ class BoundPlan(Plan):
                         variables=slot["variables"], static=slot.get("static", False),
                         quality_of=slot.get("quality_of"), partial=slot.get("partial", False),
                         describe=f"{recipe.label}: " + " > ".join(
-                            s["step"] if s["step"] != "model" else f"surflux {s['model']}"
+                            s["step"] if s["step"] != "model" else f"model {s['model']}"
                             for s in slot["steps"]),
                     )
                 plans[stage_id] = plan
