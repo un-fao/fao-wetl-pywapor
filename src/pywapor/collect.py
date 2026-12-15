@@ -9,15 +9,24 @@ says what one takes.
 """
 
 
-def __getattr__(name: str):
+def _sources():
+    """The library behind this module, with its messages about a login naming ours."""
     import lazy_dino
+    import lazy_dino.credentials
 
-    if name.startswith("_") or not hasattr(lazy_dino, name):
+    lazy_dino.credentials.LOGIN_CALL = "pywapor.collect.login({provider!r})"
+    return lazy_dino
+
+
+def __getattr__(name: str):
+    if name.startswith("_"):
+        raise AttributeError(f"module 'pywapor.collect' has no attribute {name!r}")
+    lazy_dino = _sources()
+    if not hasattr(lazy_dino, name):
         raise AttributeError(f"module 'pywapor.collect' has no attribute {name!r}")
     return getattr(lazy_dino, name)
 
 
 def __dir__():
-    import lazy_dino
-
+    lazy_dino = _sources()
     return sorted(getattr(lazy_dino, "__all__", None) or (n for n in dir(lazy_dino) if not n.startswith("_")))

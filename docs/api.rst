@@ -4,7 +4,7 @@ API
 .. automodule:: pywapor
    :no-members:
 
-.. autofunction:: pywapor.plans
+.. autofunction:: pywapor.recipe_sets
 
 .. autofunction:: pywapor.recipes
 
@@ -25,22 +25,27 @@ Project
 
 .. autoexception:: pywapor.NotBuilt
 
-Plan
-----
+Recipe set
+----------
 
-.. automodule:: pywapor.plan
+.. automodule:: pywapor.recipe_set
    :no-members:
 
-.. autoclass:: pywapor.Plan
+.. autoclass:: pywapor.RecipeSet
    :members:
 
-.. autoexception:: pywapor.PlanError
+.. autoexception:: pywapor.RecipeSetError
 
 The plan of a project (``project.plan``)
 ----------------------------------------
 
-.. autoclass:: pywapor.plan.ProjectPlan()
+.. automodule:: pywapor.plan
+   :no-members:
+
+.. autoclass:: pywapor.Plan()
    :members:
+
+.. autoexception:: pywapor.PlanError
 
 Recipe
 ------

@@ -1,10 +1,10 @@
 {
  "format": 1,
  "recipes": {
-  "L3-RSM-D": {
+  "L3-se_root": {
    "revisions": {
     "1": {
-     "sha256": "686f62373d20f9cfeb776de9f0aa1b5d848cb002c4458c979b6ff7e916b177c6",
+     "sha256": "6c36aefae4852d327564c12f92d225f575215d935c6620bdca000bcf484ca844",
      "retired": null,
      "sources": [
       "copernicus-dem.glo30",
@@ -22,15 +22,16 @@
     }
    },
    "level": 3,
+   "model": "se_root",
    "title": "Relative root zone soil moisture, 20 m, per dekad",
    "layers": [
     "L3-RSM-D"
    ]
   },
-  "L3-AETI-D": {
+  "L3-etlook": {
    "revisions": {
     "1": {
-     "sha256": "9612f3e0c3ec90e36f345f68f168deda94d97768e4755c782fa6960304e887a2",
+     "sha256": "db126376396ed1ee9c55533f9f0e119c64c8519997911b3eb5ba8e8ebc89fc0a",
      "retired": null,
      "sources": [
       "agera5.24h-mean",
@@ -53,6 +54,7 @@
     }
    },
    "level": 3,
+   "model": "etlook",
    "title": "Evaporation, transpiration, interception and their sum, 20 m, per dekad",
    "layers": [
     "L3-AETI-D",
@@ -61,10 +63,10 @@
     "L3-T-D"
    ]
   },
-  "L3-QUAL-NDVI-D": {
+  "L3-ndvi_quality": {
    "revisions": {
     "1": {
-     "sha256": "051fb8527a4fc44d8352b68b51f683faead83f58a551f9d2ba656807fe041239",
+     "sha256": "20a834d60249e4dc90b11f9047fa1d9421df03288068220c9a5b4fec1de36065",
      "retired": null,
      "sources": [
       "sentinel-2-aws.20m"
@@ -73,15 +75,16 @@
     }
    },
    "level": 3,
+   "model": "quality",
    "title": "Dekads since a pixel's NDVI was last seen, 20 m",
    "layers": [
     "L3-QUAL-NDVI-D"
    ]
   },
-  "L3-NPP-D": {
+  "L3-cfix": {
    "revisions": {
     "1": {
-     "sha256": "1d9f72d163f77c78fb38b8fd07fbbc07ee8197b10c2ee0759f152e606310a1b6",
+     "sha256": "4a4608642a2d0c19245565521296ed392d5770e8bb1b9b31a8c7886239bde6c1",
      "retired": null,
      "sources": [
       "agera5.24h-max",
@@ -101,18 +104,19 @@
     }
    },
    "level": 3,
+   "model": "cfix",
    "title": "Net primary production, 20 m, per dekad",
    "layers": [
     "L3-NPP-D"
    ]
   }
  },
- "plans": {
+ "recipe_sets": {
   "WaPOR-L3": [
-   "L3-RSM-D",
-   "L3-AETI-D",
-   "L3-NPP-D",
-   "L3-QUAL-NDVI-D"
+   "L3-se_root",
+   "L3-etlook",
+   "L3-cfix",
+   "L3-ndvi_quality"
   ]
  }
 }

@@ -1,0 +1,9 @@
+{
+ "comment": "The named recipe sets: which recipes each holds. tools/freeze_recipe.py copies this into the index, leaving out recipes that have no revision yet.",
+ "WaPOR-L3": [
+  "L3-se_root",
+  "L3-etlook",
+  "L3-cfix",
+  "L3-ndvi_quality"
+ ]
+}

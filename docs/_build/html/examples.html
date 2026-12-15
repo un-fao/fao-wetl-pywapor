@@ -240,8 +240,8 @@
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="sd">"""WaPOR's level 3 layers over a box: soil moisture, evaporation, transpiration, interception, their sum and</span>
 <span class="sd">net primary production.</span>
 
-<span class="sd">One plan, `WaPOR-L3`: the recipes `L3-RSM-D`, `L3-AETI-D`, `L3-NPP-D` and `L3-QUAL-NDVI-D`, each at the revision the folder has</span>
-<span class="sd">used before, or its latest. The first run downloads: Sentinel-2 and VIIRS for five months around the period (the</span>
+<span class="sd">One recipe set, `WaPOR-L3`: the recipes `L3-se_root`, `L3-etlook`, `L3-cfix` and `L3-ndvi_quality`, each at the revision</span>
+<span class="sd">the folder has used before, or its latest. The first run downloads: Sentinel-2 and VIIRS for five months around the period (the</span>
 <span class="sd">smoothers read 60 days before it and 70 after), ERA5 and AgERA5 from the Climate Data Store (ordered first, queued</span>
 <span class="sd">there for minutes to hours), IMERG, LSA SAF's radiation and GEOS-5. A run that stops goes on where it was.</span>
 
@@ -257,7 +257,7 @@
 <span class="n">MEMORY_LIMIT_GB</span> <span class="o">=</span> <span class="mi">8</span>                         <span class="c1"># each slot is built on as many threads as keep it under this</span>
 
 <span class="n">project</span> <span class="o">=</span> <span class="n">pywapor</span><span class="o">.</span><span class="n">Project</span><span class="p">(</span><span class="n">FOLDER</span><span class="p">,</span> <span class="n">BB</span><span class="p">,</span> <span class="n">PERIOD</span><span class="p">,</span> <span class="n">options</span><span class="o">=</span><span class="p">{</span><span class="s2">"memory_limit_gb"</span><span class="p">:</span> <span class="n">MEMORY_LIMIT_GB</span><span class="p">})</span>
-<span class="n">project</span><span class="o">.</span><span class="n">load_plan</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"WaPOR-L3"</span><span class="p">)</span>
+<span class="n">project</span><span class="o">.</span><span class="n">load_recipes</span><span class="p">(</span><span class="s2">"WaPOR-L3"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">project</span><span class="p">)</span>
 
 <span class="n">project</span><span class="o">.</span><span class="n">set_passwords</span><span class="p">()</span>

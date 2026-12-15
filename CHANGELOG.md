@@ -11,13 +11,16 @@ The API of version 3 is gone.
 
 ### New
 
-- `pywapor.Project(folder, bb, period)` with `load_plan`, `set_passwords`,
+- `pywapor.Project(folder, bb, period)` with `load_recipes`, `set_passwords`,
   `live`, `run`, `open` and `upgrade`.
-- `pywapor.Plan`: `from_name`, `from_recipes`, `from_json`, `add_recipe`,
-  `remove_recipe`, `to_json`; on a project also `slots` and `remove(slot)`.
-- `pywapor.plans()`, `pywapor.recipes()`, `pywapor.browse(folder)`.
+- `pywapor.RecipeSet`: `from_name`, `from_layers`, `from_recipes`, `from_json`,
+  `add_recipe`, `remove_recipe`, `remove_slot`, `to_json`. Loaded into a project
+  it is `project.plan`, which also has `slots` and `status`.
+- `pywapor.recipe_sets()`, `pywapor.recipes()`, `pywapor.browse(folder)`.
 - `pywapor.collect`: the data sources. `pywapor.models`: the models `etlook`,
   `se_root`, `quality` and `cfix`.
+- Recipes are named after their level and model (`L3-etlook`), layers have
+  WaPOR's codes (`L3-T-D`).
 - Recipes are data with numbered revisions that never change. A project
   folder pins the revision of each recipe it uses, in `pywapor.json`.
 - Daily values with `project.open(layer, daily=True)`.
@@ -26,13 +29,13 @@ The API of version 3 is gone.
 
 | Recipe | Revision | Layers |
 |---|---|---|
-| `L3-RSM-D` | 1 | `L3-RSM-D` |
-| `L3-AETI-D` | 1 | `L3-E-D`, `L3-T-D`, `L3-I-D`, `L3-AETI-D` |
-| `L3-NPP-D` | 1 | `L3-NPP-D` |
-| `L3-QUAL-NDVI-D` | 1 | `L3-QUAL-NDVI-D` |
+| `L3-se_root` | 1 | `L3-RSM-D` |
+| `L3-etlook` | 1 | `L3-E-D`, `L3-T-D`, `L3-I-D`, `L3-AETI-D` |
+| `L3-cfix` | 1 | `L3-NPP-D` |
+| `L3-ndvi_quality` | 1 | `L3-QUAL-NDVI-D` |
 
 ### Not in this version
 
-WaPOR 2, near-real-time plans, summaries, side-loading of own data, polygon
+WaPOR 2, near-real-time recipes, summaries, side-loading of own data, polygon
 extents, reference evapotranspiration as a layer, levels 1 and 2, netCDF
 output.

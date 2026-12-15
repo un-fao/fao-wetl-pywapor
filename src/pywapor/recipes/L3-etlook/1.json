@@ -1,8 +1,9 @@
 {
  "format": 1,
- "recipe": "L3-AETI-D",
+ "recipe": "L3-etlook",
  "revision": 1,
  "level": 3,
+ "model": "etlook",
  "title": "Evaporation, transpiration, interception and their sum, 20 m, per dekad",
  "comment": "The inputs per day on Sentinel-2's 20 m grid, ETLook as production runs it (surflux's version v2 with production's parameters) per day, the dekad's mean cut off at 0.1 mm/day, AETI the sum of the three stored numbers.",
  "grid": {
@@ -22,7 +23,7 @@
   ]
  },
  "reads": {
-  "L3-RSM-D": 1
+  "L3-se_root": 1
  },
  "rules": [
   {
@@ -66,7 +67,7 @@
      "axis": "daily",
      "hour": 12,
      "clock": "local_solar",
-     "comment": "ETLook runs per day: one step per date of the period, which is whole dekads, at local solar noon, as the days of L3-RSM-D. Local solar noon falls in the same UTC date everywhere, so IMERG's UTC day is that date's."
+     "comment": "ETLook runs per day: one step per date of the period, which is whole dekads, at local solar noon, as the days of L3-se_root. Local solar noon falls in the same UTC date everywhere, so IMERG's UTC day is that date's."
     },
     "normalized_difference_vegetation_index": {
      "comment": "Step 2: Sentinel-2's bands 8 and 4 as the product of the day, masked, Whittaker at 1000 on days, lifted once after Chen et al. (2004) (lift upper: a plain fit, the passes under the curve moved onto it, the fit again). It reads 60 days before the period and 70 after, as a final run could and the soil moisture's smoother does; every variable read from sentinel-2-aws.20m has to read as far. Sentinel-2's own 20 m grid, which is WaPOR's: the grid of the cube. Gap fill: what the smoother leaves empty filled after Weiss et al. (2014) (cubit's \"when\": \"after\").",
@@ -122,7 +123,7 @@
      }
     },
     "relative_root_zone_soil_moisture": {
-     "comment": "Step 4: the daily soil moisture of L3-RSM-D (its slot derived:days), the series whose dekads are L3-RSM-D. ETLook takes it for the root zone and the top soil alike. The same 20 m grid and the same days.",
+     "comment": "Step 4: the daily soil moisture of L3-se_root (its slot derived:days), the series whose dekads are L3-RSM-D. ETLook takes it for the root zone and the top soil alike. The same 20 m grid and the same days.",
      "products": [
       {
        "upstream": "days"
@@ -141,7 +142,7 @@
      }
     },
     "daily_mean_air_temperature": {
-     "comment": "Step 5: the day's mean air temperature: ERA5's hourly 2 m temperature, the mean of 00 to 23 UTC, which is what the published layers follow (the wiki says AgERA5). Lowered by 6 K per km above production's coarse elevation, as in L3-RSM-D ({'cells': 0.05}). ERA5 ordered from the CDS (era5.single-levels-cds: the same hourly fields, kept in the project folder and shared by every plan over the extent).",
+     "comment": "Step 5: the day's mean air temperature: ERA5's hourly 2 m temperature, the mean of 00 to 23 UTC, which is what the published layers follow (the wiki says AgERA5). Lowered by 6 K per km above production's coarse elevation, as in L3-se_root ({'cells': 0.05}). ERA5 ordered from the CDS (era5.single-levels-cds: the same hourly fields, kept in the project folder and shared by every plan over the extent).",
      "variable": "air_temperature",
      "products": [
       "era5.single-levels-cds"
@@ -459,18 +460,18 @@
    "quality": true,
    "upstream": [
     {
-     "recipe": "L3-RSM-D",
+     "recipe": "L3-se_root",
      "stage": "days",
      "slot": "days"
     }
    ],
    "read_from": {
     "raw:sentinel-2-aws.20m": {
-     "recipe": "L3-RSM-D",
+     "recipe": "L3-se_root",
      "stage": "overpasses"
     },
     "raw:era5.single-levels-cds": {
-     "recipe": "L3-RSM-D",
+     "recipe": "L3-se_root",
      "stage": "overpasses"
     }
    },
@@ -545,7 +546,7 @@
      "comment": "Step 8: one step per dekad of the period, stamped at its first day, as WaPOR stamps its layers."
     },
     "daily_transpiration": {
-     "comment": "ETLook's T of each day (derived:et_look), the dekad's mean: a dekad with a day missing is empty, as WaPOR's would be. Not yet cut off at 0.1 mm/day: the stored slot does that. Its grid is the plan's: L3-RSM-D's 20 m, Sentinel-2's; the other variables of the slot are on it already, and 'nearest' keeps every pixel.",
+     "comment": "ETLook's T of each day (derived:et_look), the dekad's mean: a dekad with a day missing is empty, as WaPOR's would be. Not yet cut off at 0.1 mm/day: the stored slot does that. Its grid is the plan's: L3-se_root's 20 m, Sentinel-2's; the other variables of the slot are on it already, and 'nearest' keeps every pixel.",
      "products": [
       {
        "upstream": "et_look"

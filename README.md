@@ -4,9 +4,9 @@ pywapor makes the layers of FAO's WaPOR database for an area and a period of
 your choice: soil moisture, evaporation, transpiration, interception, net
 primary production and NDVI quality, from open satellite and weather data.
 
-It comes with *recipes*, one for each group of layers. A recipe says which data
-is read, how it is brought onto one grid and time axis, and which models
-(SE_root, ETLook) it goes through, with every parameter.
+It comes with *recipes*, one for each model (SE_root, ETLook, C-Fix). A recipe
+says which data is read, how it is brought onto one grid and time axis, and how
+the model is run on it, with every parameter.
 
 The [documentation](https://storage.googleapis.com/fao-aquastat-port-site-review/aquastat/py-wapor/index.html)
 has the API and the examples. Code written for version 3 does not run on
@@ -37,7 +37,7 @@ bb = [37.30, -0.76, 37.38, -0.68]        # west, south, east, north
 period = ["2025-01-01", "2025-01-10"]
 
 project = pywapor.Project("my_project", bb, period)
-project.load_plan(name="WaPOR-L3")
+project.load_recipes("WaPOR-L3")
 project.run()
 
 transpiration = project.open("L3-T-D")   # an xarray.Dataset
@@ -52,54 +52,60 @@ same folder reuses what overlaps.
 `examples/wapor_l3.py` is a fuller script, with a limit on the memory, a page
 that follows the run, and daily values.
 
-## Plans, recipes and layers
+## Models, recipes and layers
 
 | Word | Meaning |
 |---|---|
 | layer | an output, by its WaPOR code: `L3-T-D` |
-| recipe | how one or more layers are made. `L3-AETI-D` writes `L3-E-D`, `L3-T-D`, `L3-I-D` and `L3-AETI-D` |
-| revision | a recipe's number, `L3-AETI-D@1`. A revision never changes once released |
-| plan | the recipes a project builds |
+| recipe | a model run on chosen data, and the layers that makes. `L3-etlook` runs ETLook at level 3 and makes `L3-E-D`, `L3-T-D`, `L3-I-D` and `L3-AETI-D` |
+| revision | a recipe's number, `L3-etlook@1`. A revision never changes once released |
+| recipe set | a group of recipes, without an area or period: `WaPOR-L3` |
+| plan | what a project builds: a recipe set over the project's box and period |
 | project folder | where the stores are. Several projects can share one |
 
+A recipe is named after its level and its model, as `pywapor.models` has it.
+4.0.0 has these, together the recipe set `WaPOR-L3` (20 m):
+
+| Recipe | Model | Layers |
+|---|---|---|
+| `L3-se_root` | SE_root | `L3-RSM-D` |
+| `L3-etlook` | ETLook | `L3-E-D`, `L3-T-D`, `L3-I-D`, `L3-AETI-D` |
+| `L3-cfix` | C-Fix | `L3-NPP-D` |
+| `L3-ndvi_quality` | NDVI quality | `L3-QUAL-NDVI-D` |
+
 ```python
-pywapor.plans()                                   # WaPOR-L3 and its recipes
-pywapor.recipes()                                 # revisions, layers, sources and logins of each recipe
+pywapor.recipe_sets()                             # WaPOR-L3 and its recipes
+pywapor.recipes()                                 # model, revisions, layers, sources and logins of each recipe
 
-plan = pywapor.Plan.from_name("WaPOR-L3")
-plan = pywapor.Plan.from_recipes(["L3-T-D"])      # a layer or a recipe; what it reads comes along
-plan.add_recipe("L3-QUAL-NDVI-D")
-plan.remove_recipe("L3-AETI-D")                   # and every recipe that reads it
-plan.to_json("my_plan.json")                      # pywapor.Plan.from_json reads it back
+recipes = pywapor.RecipeSet.from_name("WaPOR-L3")
+recipes = pywapor.RecipeSet.from_layers(["L3-T-D"])        # the recipe that makes it, and what that reads
+recipes = pywapor.RecipeSet.from_recipes(["L3-etlook"])    # the same, by the recipe's name
+recipes.add_recipe("L3-ndvi_quality")
+recipes.remove_recipe("L3-etlook")                # and every recipe that reads it
+recipes.to_json("my_recipes.json")                # pywapor.RecipeSet.from_json reads it back
 
-project.load_plan(plan)
+project.load_recipes(recipes)
 project.plan                                      # printed: what is on disk and what a run builds
 project.plan.slots                                # every store of the plan, by name
-project.plan.remove("L3-RSM-D/overpasses/raw:viirs.snpp")   # that slot and all that is made from it
+project.plan.remove_slot("L3-se_root/overpasses/raw:viirs.snpp")   # that slot and all that is made from it
 project.run("L3-RSM-D")                           # one layer and what it needs
 ```
-
-4.0.0 has one plan:
-
-| Plan | Layers |
-|---|---|
-| `WaPOR-L3` (20 m) | `L3-RSM-D`, `L3-E-D`, `L3-T-D`, `L3-I-D`, `L3-AETI-D`, `L3-NPP-D`, `L3-QUAL-NDVI-D` |
 
 Level 3 is made on Sentinel-2's grid, anywhere. The extent is a bounding box.
 Levels 1 and 2 have no recipes yet.
 
 ## Changing a parameter
 
-Every parameter of a recipe is written in the recipe, the models' defaults
+Every parameter of a recipe is written in the recipe, its model's defaults
 included. To change one:
 
 ```python
 full_cover = "normalized_difference_vegetation_index_at_full_vegetation"
-plan = pywapor.Plan.from_recipes(["L3-RSM-D"], params={"L3-RSM-D": {full_cover: 0.9}})
-plan.recipes        # {'L3-RSM-D': '1+custom.<hash>'}
+recipes = pywapor.RecipeSet.from_recipes(["L3-se_root"], params={"L3-se_root": {full_cover: 0.9}})
+recipes.recipes     # {'L3-se_root': '1+custom.<hash>'}
 ```
 
-That is a custom recipe. A name no model of the recipe takes is refused, with
+That is a custom recipe. A name the recipe's model does not take is refused, with
 the names it does take. Its layers get stores of their own, next to those
 of the released revision, and share its downloads. Removing a recipe or a
 slot does not make a recipe custom: what is left has the same values.

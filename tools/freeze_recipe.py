@@ -1,7 +1,7 @@
 """Freeze a recipe's authoring form into a revision.
 
-    python tools/freeze_recipe.py L3-RSM-D            # the next revision
-    python tools/freeze_recipe.py L3-RSM-D --replace  # the latest again: before its release only
+    python tools/freeze_recipe.py L3-etlook            # the next revision
+    python tools/freeze_recipe.py L3-etlook --replace  # the latest again: before its release only
 
 Reads ``recipes-src/<NAME>.json`` and writes
 ``src/pywapor/recipes/<NAME>/<N>.json`` with everything the authoring form
@@ -147,7 +147,7 @@ def freeze(name: str, revision: int, index: dict) -> dict:
     for stage in data["stages"]:
         fill_steps(stage)
     data["registry"] = registry_of(data)
-    order = ["format", "recipe", "revision", "level", "title", "comment", "grid", "example", "reads", "rules",
+    order = ["format", "recipe", "revision", "level", "model", "variant", "title", "comment", "grid", "example", "reads", "rules",
              "stages", "layers", "registry"]
     return {key: data[key] for key in order if key in data}
 
@@ -170,7 +170,7 @@ def read_with(name: str, revision: int) -> dict:
     with tempfile.TemporaryDirectory() as folder:
         project = pywapor.Project(folder, data["example"]["bb"], data["example"]["period"],
                                   options={"progress": False})
-        plan = project.load_plan(pywapor.Plan.from_recipes([name], revisions={name: revision}))
+        plan = project.load_recipes(pywapor.RecipeSet.from_recipes([name], revisions={name: revision}))
         logins = sorted({provider for stage_id, made in plan._cubit.items() if stage_id.startswith(name + ".")
                          for stage in made.stages.values() if stage.owner is None
                          for provider in stage.providers})
@@ -188,7 +188,7 @@ def main() -> None:
 
     index_path = OUT / "index.json"
     index = json.loads(index_path.read_text(encoding="utf8")) if index_path.exists() else {
-        "format": 1, "recipes": {}, "plans": {}}
+        "format": 1, "recipes": {}, "recipe_sets": {}}
     for name in options.names:
         entry = index["recipes"].setdefault(name, {"revisions": {}})
         existing = sorted(int(r) for r in entry["revisions"])
@@ -198,7 +198,7 @@ def main() -> None:
         path = OUT / name / f"{revision}.json"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf8")
-        entry.update(level=data["level"], title=data.get("title", ""), layers=sorted(data["layers"]))
+        entry.update(level=data["level"], model=data["model"], title=data.get("title", ""), layers=sorted(data["layers"]))
         entry["revisions"][str(revision)] = {
             "sha256": hashlib.sha256(text.encode("utf8")).hexdigest(), "retired": None}
         print(f"froze {name}@{revision} -> {path.relative_to(ROOT)}")
@@ -208,11 +208,11 @@ def main() -> None:
         revision = max(int(r) for r in index["recipes"][name]["revisions"])
         index["recipes"][name]["revisions"][str(revision)].update(read_with(name, revision))
 
-    plans_path = SRC / "plans.json"
-    if plans_path.exists():
-        plans = json.loads(plans_path.read_text(encoding="utf8"))
-        index["plans"] = {plan: [r for r in recipes if r in index["recipes"]]
-                          for plan, recipes in plans.items() if plan != "comment"}
+    sets_path = SRC / "recipe_sets.json"
+    if sets_path.exists():
+        sets = json.loads(sets_path.read_text(encoding="utf8"))
+        index["recipe_sets"] = {label: [r for r in recipes if r in index["recipes"]]
+                                for label, recipes in sets.items() if label != "comment"}
     index_path.write_text(json.dumps(index, indent=1, ensure_ascii=False) + "\n", encoding="utf8")
 
 

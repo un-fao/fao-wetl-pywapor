@@ -11,7 +11,7 @@ their arguments::
         {"step": "keep", "variables": ["sensor_zenith_angle", "distance_to_cloud"]}
     ]
 
-A step is ``func(ds, cube, **arguments) -> ds``: ``cube`` is the plan's cube
+A step is ``func(ds, cube, **arguments) -> ds``: ``cube`` is the stage's cube
 as it came, ``ds`` what the steps before it made of it (the cube itself for
 the first). Every step is lazy.
 

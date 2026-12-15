@@ -7,10 +7,10 @@ a bare name there is that revision, whatever pywapor is installed. Moving on
 is something asked for (``Project.upgrade``).
 
     {"format": 1,
-     "recipes": {"L3-RSM-D": 1, "L3-AETI-D": 1},
-     "custom": {"L3-AETI-D@1+custom.1a2b3c4d": {...the recipe in full...}},
+     "recipes": {"L3-se_root": 1, "L3-etlook": 1},
+     "custom": {"L3-etlook@1+custom.1a2b3c4d": {...the recipe in full...}},
      "history": [{"at": "2026-12-14T15:40:00+00:00", "pywapor": "4.0.0",
-                  "pinned": {"L3-RSM-D": 1}}]}
+                  "pinned": {"L3-se_root": 1}}]}
 
 ``custom`` keeps every custom recipe the folder was run with, in full: it is
 released nowhere, so this is the one place it can be read back from.
@@ -127,7 +127,7 @@ class PinError(ValueError):
 
     def __init__(self, folder, clashes: Mapping[str, tuple[int, int]]):
         self.clashes = dict(clashes)
-        lines = "; ".join(f"{name}: the folder has revision {have}, the plan asks for {want}"
+        lines = "; ".join(f"{name}: the folder has revision {have}, the recipe set asks for {want}"
                           for name, (have, want) in clashes.items())
         super().__init__(
             f"{os.fspath(folder)} was made with other revisions ({lines}). A folder holds "

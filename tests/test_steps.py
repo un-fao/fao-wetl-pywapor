@@ -29,7 +29,7 @@ def test_fluxes_as_wapor_stores_them():
     # as WaPOR stores them: cut off at 0.1 mm/day, a negative mean as 0, AETI their sum
     values = [-0.3, 0.0, 0.04, 0.1, 0.29999, 0.3, 1.25, 7.0, np.nan]
     cube = xr.Dataset({f: field(values) * (i + 1) for i, f in enumerate(FLUXES)}).assign({SOIL: field(values)})
-    made = steps.run(slot("L3-AETI-D", "dekads", "stored")["steps"], cube)
+    made = steps.run(slot("L3-etlook", "dekads", "stored")["steps"], cube)
     fluxes = np.floor(cube[FLUXES].clip(min=0) * 10 + 1e-9) / 10
     for name in FLUXES:
         np.testing.assert_array_equal(made[name], fluxes[name])
@@ -39,7 +39,7 @@ def test_fluxes_as_wapor_stores_them():
 
 def test_soil_moisture_as_wapor_stores_it():
     cube = xr.Dataset({SOIL: field([0.0, 0.0004, 0.001, 0.4567, 0.9999, 1.0, np.nan])})
-    made = steps.run(slot("L3-RSM-D", "dekads", "stored")["steps"], cube)
+    made = steps.run(slot("L3-se_root", "dekads", "stored")["steps"], cube)
     np.testing.assert_array_equal(made[SOIL], (np.floor(cube[[SOIL]] * 1000) / 1000)[SOIL])
 
 
@@ -48,7 +48,7 @@ def test_rain_summed_until_june_2024():
     times = ["2024-05-30", "2024-05-31", "2024-06-01", "2024-06-02"]
     cube = xr.Dataset({RAIN: field([4.8, 0.0, 9.6], times).assign_attrs(units="mm day-1"),
                        HALF_HOURS: field([12.0, 48.0, 24.0], times)})
-    step = slot("L3-AETI-D", "daily", "et_look")["steps"][0]
+    step = slot("L3-etlook", "daily", "et_look")["steps"][0]
     assert step["step"] == "scale_by_count_before"
     made = steps.run([step], cube)
     summed = (cube[HALF_HOURS] / 48).where(cube.time < np.datetime64("2024-06-01"), 1)
@@ -85,7 +85,7 @@ def test_the_key_says_what_is_computed(monkeypatch):
     before = steps.key(one)
     monkeypatch.setitem(steps.VERSIONS, "floor", 2)
     assert steps.key(one) != before
-    model = slot("L3-RSM-D", "overpasses", "se_root")["steps"]
+    model = slot("L3-se_root", "overpasses", "se_root")["steps"]
     import surflux
 
     assert f"surflux {surflux.__version__}" in steps.key(model) and "surflux" not in before
@@ -98,8 +98,8 @@ def test_se_root_as_the_script_runs_it():
     import surflux
 
     times = ["2025-01-03T10:41", "2025-01-04T10:22", "2025-01-06T11:02"]
-    cube = cube_of("L3-RSM-D", "overpasses", times)
-    recipe = slot("L3-RSM-D", "overpasses", "se_root")
+    cube = cube_of("L3-se_root", "overpasses", times)
+    recipe = slot("L3-se_root", "overpasses", "se_root")
     ours = steps.run(recipe["steps"], cube)
 
     params = {"wind_speed_observation_height": 10,
@@ -118,8 +118,8 @@ def test_et_look_as_the_script_runs_it():
     import surflux
 
     times = np.arange("2024-05-30", "2024-06-03", dtype="datetime64[D]") + np.timedelta64(9 * 60 + 30, "m")
-    cube = cube_of("L3-AETI-D", "daily", times)
-    recipe = slot("L3-AETI-D", "daily", "et_look")
+    cube = cube_of("L3-etlook", "daily", times)
+    recipe = slot("L3-etlook", "daily", "et_look")
     ours = steps.run(recipe["steps"], cube)
 
     params = {"normalized_difference_vegetation_index_at_full_vegetation": 0.85,

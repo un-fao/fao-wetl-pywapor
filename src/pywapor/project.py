@@ -1,8 +1,8 @@
-"""A project: a folder, a bounding box and a period, and the plan loaded into it::
+"""A project: a folder, a bounding box and a period, and the recipes loaded into it::
 
     project = pywapor.Project("/data/mwea", [37.25, -0.81, 37.46, -0.60],
                               ["2025-01-01", "2025-03-31"])
-    project.load_plan(name="WaPOR-L3")
+    project.load_recipes("WaPOR-L3")
     project.set_passwords()                  # only the logins this plan still needs
     project.run()
     transpiration = project.open("L3-T-D")   # a lazy xarray.Dataset
@@ -22,9 +22,10 @@ import os
 
 from typing import Any, Mapping, Sequence
 
-from . import grids, pins
+from . import collect, grids, pins
 from . import recipe as _recipe
-from .plan import RUN_OPTIONS, Plan, PlanError, ProjectPlan
+from .plan import RUN_OPTIONS, Plan, PlanError
+from .recipe_set import RecipeSet
 
 log = logging.getLogger(__name__)
 
@@ -51,7 +52,7 @@ class RunResult(dict):
         for stage_id, result in self.stages.items():
             for what in ("failed", "skipped", "pending"):
                 for label, reason in getattr(result, what, {}).items():
-                    getattr(self, what)[ProjectPlan._slot_id(stage_id, label)] = reason
+                    getattr(self, what)[Plan._slot_id(stage_id, label)] = reason
 
     @property
     def ok(self) -> bool:
@@ -127,10 +128,10 @@ class Project:
             raise ValueError(
                 f"options {unknown} are not for a project: it takes how a run goes "
                 f"({sorted(RUN_OPTIONS)}). What changes a value is a recipe's: "
-                f"Plan.from_recipes(..., params=...)"
+                f"RecipeSet.from_recipes(..., params=...)"
             )
         self.options = dict(options or {})
-        self._plan: ProjectPlan | None = None
+        self._plan: Plan | None = None
 
     def __repr__(self) -> str:
         return (f"Project({self.folder!r}, bb={list(self.bb)}, period={list(self.period)})"
@@ -138,34 +139,36 @@ class Project:
 
     # -- the plan ----------------------------------------------------------------
 
-    def load_plan(self, plan: Plan | str | os.PathLike | None = None, *, name: str | None = None,
-                  json: str | os.PathLike | None = None) -> ProjectPlan:
-        """Load a plan: a :class:`pywapor.Plan`, a named plan (``name=``) or a plan file (``json=``).
+    def load_recipes(self, recipes: RecipeSet | str | os.PathLike | None = None, *, name: str | None = None,
+                     json: str | os.PathLike | None = None) -> Plan:
+        """Load a recipe set, and make the project's plan of it: a named one, a file (``.json``) or a :class:`pywapor.RecipeSet`.
 
-        Replaces the plan that was loaded. Each recipe is taken at the
+        ``name=`` and ``json=`` say which of the first two is meant.
+
+        Replaces the recipes that were loaded. Each is taken at the
         revision this folder has used it at before; one it has not is at
-        the revision the plan says, or its latest, and the folder keeps that
+        the revision the set says, or its latest, and the folder keeps that
         from here on. Nothing is built: :meth:`run` does that.
         """
-        if sum(given is not None for given in (plan, name, json)) != 1:
-            raise TypeError("load_plan takes one of: a Plan, name= or json=")
+        if sum(given is not None for given in (recipes, name, json)) != 1:
+            raise TypeError("load_recipes takes one of: a RecipeSet, name= or json=")
         if name is not None:
-            plan = Plan.from_name(name)
+            recipes = RecipeSet.from_name(name)
         elif json is not None:
-            plan = Plan.from_json(json)
-        elif isinstance(plan, (str, os.PathLike)):
-            text = os.fspath(plan)
-            plan = Plan.from_json(text) if text.endswith(".json") else Plan.from_name(text)
-        if not isinstance(plan, Plan):
-            raise TypeError(f"load_plan: expected a pywapor.Plan, got {type(plan).__name__}")
-        self._plan = ProjectPlan(plan, self)
+            recipes = RecipeSet.from_json(json)
+        elif isinstance(recipes, (str, os.PathLike)):
+            text = os.fspath(recipes)
+            recipes = RecipeSet.from_json(text) if text.endswith(".json") else RecipeSet.from_name(text)
+        if not isinstance(recipes, RecipeSet):
+            raise TypeError(f"load_recipes: expected a pywapor.RecipeSet, got {type(recipes).__name__}")
+        self._plan = Plan(recipes, self)
         return self._plan
 
     @property
-    def plan(self) -> ProjectPlan:
-        """The loaded plan, over this project's box and period."""
+    def plan(self) -> Plan:
+        """What a run builds: the loaded recipes over this project's box and period."""
         if self._plan is None:
-            raise PlanError("no plan is loaded: project.load_plan(name='WaPOR-L3'), or a pywapor.Plan")
+            raise PlanError("no plan is loaded: project.load_recipes('WaPOR-L3')")
         return self._plan
 
     def upgrade(self) -> dict[str, tuple[int, int]]:
@@ -173,7 +176,7 @@ class Project:
 
         ``{recipe: (from, to)}`` for those that moved. The stores of the
         earlier revisions stay where they are, and an explicit revision in a
-        plan still opens them from another folder's pins; what the new
+        recipe set still opens them from another folder's pins; what the new
         revisions read the same way (downloads, mostly) is not built again.
         """
         have = pins.pinned(self.folder)
@@ -183,8 +186,8 @@ class Project:
             for name, entry in self._plan._entries.items():
                 if entry.data is not None and int(entry.data["revision"]) != latest.get(name):
                     raise PlanError(
-                        f"the loaded plan holds an edited {name}@{entry.data['revision']}, which an "
-                        f"upgrade to revision {latest.get(name)} would leave behind: load a plan "
+                        f"the loaded recipes hold an edited {name}@{entry.data['revision']}, which an "
+                        f"upgrade to revision {latest.get(name)} would leave behind: load recipes "
                         f"without it first"
                     )
         moved = pins.move(self.folder, latest)
@@ -198,7 +201,7 @@ class Project:
     # -- running -----------------------------------------------------------------
 
     def set_passwords(self, *, again: bool = False) -> dict[str, dict]:
-        """Ask for the logins the loaded plan needs and does not have; what it needs, as it stands.
+        """Ask for the logins the plan needs and does not have; what it needs, as it stands.
 
         Only for the sources whose stores are not in the folder yet. A login
         is kept in a credentials file, or read from the environment, and
@@ -206,26 +209,23 @@ class Project:
         :meth:`run` checks the same logins before it downloads anything, and
         asks where it can.
         """
-        import lazy_dino
-
         for provider, status in self.plan._credentials().items():
             if again or not status.get("resolved"):
-                lazy_dino.login(provider)
+                collect.login(provider)
         return self.plan._credentials()
 
     def live(self, **kwargs) -> Any:
-        """A page that follows this project's run of the loaded plan.
+        """A page that follows this project's run.
 
         Prints its address. Takes ``port``, ``host`` and ``open_browser``.
-        Made for the plan as it is loaded now: call it again after changing
-        the plan.
+        Made for the plan as it is now: call it again after changing it.
         """
         import cubit
 
-        return cubit.LiveView(plans=list(self.plan._cubit.values()), **kwargs)
+        return cubit.LiveView(plans=list(self.plan._cubit.values()), **{"name": "pywapor", **kwargs})
 
     def run(self, *layers: str) -> RunResult:
-        """Build the loaded plan: download, align, model, store.
+        """Build the plan: download, align, model, store.
 
         Everything, or with ``layers`` only those and what they are made
         from (``project.run("L3-RSM-D")``). What is in the folder already is
@@ -235,9 +235,8 @@ class Project:
         """
         plan = self.plan
         made = plan._run(*layers)
-        wanted = [layer for layer in (layers or plan.layers)]
         result = RunResult({layer: self._where(layer)[0].is_cached(self._where(layer)[1])
-                            for layer in self._layers_of(wanted)}, made)
+                            for layer in (layers or plan.layers)}, made)
         pins.note(self.folder, "ran", {
             "recipes": {name: f"{name}@{revision}" for name, revision in plan.recipes.items()},
             "bb": list(self.bb), "period": list(self.period),
@@ -246,30 +245,16 @@ class Project:
         log.info("%s", result)
         return result
 
-    def _layers_of(self, names: Sequence[str]) -> list[str]:
-        """``names`` as layers: a recipe that is not a layer itself stands for all of its own."""
-        plan = self.plan
-        out: list[str] = []
-        for name in names:
-            recipe = plan._name_in_plan(name)
-            layers = plan._binding().recipes[recipe].layers
-            for layer in ([name] if name in layers else list(layers)):
-                if layer not in out:
-                    out.append(layer)
-        return out
-
     def _where(self, layer: str, daily: bool = False) -> tuple[Any, str, str]:
         """``(cubit plan, slot label, variable)`` of a layer."""
         plan = self.plan
-        recipe = plan._binding().recipes[plan._name_in_plan(layer)]
-        if layer not in recipe.layers:
-            raise PlanError(f"{layer} is a recipe, not a layer: its layers are {list(recipe.layers)}")
+        recipe = plan._binding().recipes[plan._maker(layer)]
         place = recipe.layers[layer]
         if daily:
             if "daily" not in place:
                 have = [name for name, where in plan._binding().recipes.items()
                         for name, where in where.layers.items() if "daily" in where]
-                raise PlanError(f"{layer} has no daily series; in this plan {have} have one")
+                raise PlanError(f"{layer} has no daily series; here {have} have one")
             place = place["daily"]
         return (plan._cubit[f"{recipe.name}.{place['stage']}"], f"derived:{place['slot']}",
                 place["variable"])
@@ -298,7 +283,7 @@ class Project:
     def _provenance(self, layer: str, daily: bool) -> dict[str, str]:
         plan = self.plan
         made = plan._binding().recipes
-        recipe = made[plan._name_in_plan(layer)]
+        recipe = made[plan._maker(layer)]
         attrs = {
             "pywapor_layer": layer + (" (daily)" if daily else ""),
             "pywapor_recipe": recipe.label,

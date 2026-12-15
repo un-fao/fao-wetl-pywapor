@@ -17,6 +17,12 @@ PYTHONPATH=src python -m pytest tests
 hash in `src/pywapor/recipes/index.json`. `--replace` rewrites the latest
 revision, which is only right before it is released.
 
+A recipe is named `<level>-<model>`, with the model as in `pywapor.models`
+(`L3-etlook`). The same model at the same level on other data or another grid
+is a variant: it has `"variant": "10m"` in its file, and `-10m` at the end of
+its name and of all its layers' (`L3-etlook-10m`, `L3-E-D-10m`). So no two
+recipes make the same layer. `pywapor.recipe.check_index` checks this.
+
 ## Libraries
 
 `tools/public_build.py` builds the sdist and wheel of a library from the list

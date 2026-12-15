@@ -1,8 +1,9 @@
 {
  "format": 1,
- "recipe": "L3-RSM-D",
+ "recipe": "L3-se_root",
  "revision": 1,
  "level": 3,
+ "model": "se_root",
  "title": "Relative root zone soil moisture, 20 m, per dekad",
  "comment": "The brightness temperature of Suomi NPP sharpened on Sentinel-2's 20 m grid, the weather and the NDVI at the overpasses, surflux's SE_root per overpass, a Whittaker smoother to the days weighted by viewing angle and distance to cloud, the dekad's mean cut off at 0.001. The albedo of the dry corners is FAO's level 2 map, which is only there where WaPOR has a level 2 or a level 3 area.",
  "grid": {

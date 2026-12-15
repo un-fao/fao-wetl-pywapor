@@ -233,7 +233,7 @@
   <h2>A</h2>
   <table style="width: 100%" class="indextable genindextable"><tr>
     <td style="width: 33%; vertical-align: top;"><ul>
-        <li><a href="api.html#pywapor.Plan.add_recipe">add_recipe() (pywapor.Plan method)</a>
+        <li><a href="api.html#pywapor.RecipeSet.add_recipe">add_recipe() (pywapor.RecipeSet method)</a>
 </li>
     </ul></td>
   </tr></table>
@@ -259,13 +259,15 @@
     <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="api.html#pywapor.Recipe.from_data">from_data() (pywapor.Recipe class method)</a>
 </li>
-        <li><a href="api.html#pywapor.Plan.from_json">from_json() (pywapor.Plan class method)</a>
+        <li><a href="api.html#pywapor.RecipeSet.from_json">from_json() (pywapor.RecipeSet static method)</a>
 </li>
     </ul></td>
     <td style="width: 33%; vertical-align: top;"><ul>
-        <li><a href="api.html#pywapor.Plan.from_name">from_name() (pywapor.Plan class method)</a>
+        <li><a href="api.html#pywapor.RecipeSet.from_layers">from_layers() (pywapor.RecipeSet static method)</a>
 </li>
-        <li><a href="api.html#pywapor.Plan.from_recipes">from_recipes() (pywapor.Plan class method)</a>
+        <li><a href="api.html#pywapor.RecipeSet.from_name">from_name() (pywapor.RecipeSet static method)</a>
+</li>
+        <li><a href="api.html#pywapor.RecipeSet.from_recipes">from_recipes() (pywapor.RecipeSet static method)</a>
 </li>
     </ul></td>
   </tr></table>
@@ -277,10 +279,10 @@
     <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="api.html#pywapor.Recipe.label">label (pywapor.Recipe property)</a>
 </li>
-        <li><a href="api.html#pywapor.Plan.layers">layers (pywapor.Plan property)</a>
+        <li><a href="api.html#pywapor.Recipe.layers">layers (pywapor.Recipe property)</a>
 
         <ul>
-          <li><a href="api.html#pywapor.Recipe.layers">(pywapor.Recipe property)</a>
+          <li><a href="api.html#pywapor.RecipeSet.layers">(pywapor.RecipeSet property)</a>
 </li>
         </ul></li>
     </ul></td>
@@ -291,7 +293,7 @@
 </li>
         <li><a href="api.html#pywapor.Recipe.load">load() (pywapor.Recipe class method)</a>
 </li>
-        <li><a href="api.html#pywapor.Project.load_plan">load_plan() (pywapor.Project method)</a>
+        <li><a href="api.html#pywapor.Project.load_recipes">load_recipes() (pywapor.Project method)</a>
 </li>
     </ul></td>
   </tr></table>
@@ -301,6 +303,8 @@
   <h2>M</h2>
   <table style="width: 100%" class="indextable genindextable"><tr>
     <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="api.html#pywapor.Recipe.model">model (pywapor.Recipe property)</a>
+</li>
         <li>
     module
 
@@ -317,6 +321,8 @@
 </li>
           <li><a href="api.html#module-pywapor.recipe">pywapor.recipe</a>
 </li>
+          <li><a href="api.html#module-pywapor.recipe_set">pywapor.recipe_set</a>
+</li>
         </ul></li>
     </ul></td>
   </tr></table>
@@ -326,10 +332,10 @@
   <h2>N</h2>
   <table style="width: 100%" class="indextable genindextable"><tr>
     <td style="width: 33%; vertical-align: top;"><ul>
-        <li><a href="api.html#pywapor.Plan.name">name (pywapor.Plan attribute)</a>
+        <li><a href="api.html#pywapor.Recipe.name">name (pywapor.Recipe property)</a>
 
         <ul>
-          <li><a href="api.html#pywapor.Recipe.name">(pywapor.Recipe property)</a>
+          <li><a href="api.html#pywapor.RecipeSet.name">(pywapor.RecipeSet attribute)</a>
 </li>
         </ul></li>
     </ul></td>
@@ -364,11 +370,7 @@
 </li>
         <li><a href="api.html#pywapor.PlanError">PlanError</a>
 </li>
-        <li><a href="api.html#pywapor.plans">plans() (in module pywapor)</a>
-</li>
         <li><a href="api.html#pywapor.Project">Project (class in pywapor)</a>
-</li>
-        <li><a href="api.html#pywapor.plan.ProjectPlan">ProjectPlan (class in pywapor.plan)</a>
 </li>
         <li>
     pywapor
@@ -384,8 +386,6 @@
           <li><a href="api.html#module-pywapor.collect">module</a>
 </li>
         </ul></li>
-    </ul></td>
-    <td style="width: 33%; vertical-align: top;"><ul>
         <li>
     pywapor.models
 
@@ -393,6 +393,8 @@
           <li><a href="api.html#module-pywapor.models">module</a>
 </li>
         </ul></li>
+    </ul></td>
+    <td style="width: 33%; vertical-align: top;"><ul>
         <li>
     pywapor.plan
 
@@ -414,6 +416,13 @@
           <li><a href="api.html#module-pywapor.recipe">module</a>
 </li>
         </ul></li>
+        <li>
+    pywapor.recipe_set
+
+        <ul>
+          <li><a href="api.html#module-pywapor.recipe_set">module</a>
+</li>
+        </ul></li>
     </ul></td>
   </tr></table>
 </section>
@@ -428,27 +437,33 @@
 </li>
         <li><a href="api.html#pywapor.Recipe">Recipe (class in pywapor)</a>
 </li>
+        <li><a href="api.html#pywapor.recipe_sets">recipe_sets() (in module pywapor)</a>
+</li>
         <li><a href="api.html#pywapor.RecipeError">RecipeError</a>
 </li>
-        <li><a href="api.html#pywapor.Plan.recipes">recipes (pywapor.Plan property)</a>
+        <li><a href="api.html#pywapor.RecipeSet.recipes">recipes (pywapor.RecipeSet property)</a>
 </li>
         <li><a href="api.html#pywapor.recipes">recipes() (in module pywapor)</a>
 </li>
-        <li><a href="api.html#pywapor.Plan.remove">remove() (pywapor.Plan method)</a>
-
-        <ul>
-          <li><a href="api.html#pywapor.plan.ProjectPlan.remove">(pywapor.plan.ProjectPlan method)</a>
+        <li><a href="api.html#pywapor.RecipeSet">RecipeSet (class in pywapor)</a>
 </li>
-        </ul></li>
     </ul></td>
     <td style="width: 33%; vertical-align: top;"><ul>
-        <li><a href="api.html#pywapor.Plan.remove_recipe">remove_recipe() (pywapor.Plan method)</a>
+        <li><a href="api.html#pywapor.RecipeSetError">RecipeSetError</a>
 </li>
-        <li><a href="api.html#pywapor.plan.ProjectPlan.removed">removed (pywapor.plan.ProjectPlan property)</a>
+        <li><a href="api.html#pywapor.RecipeSet.remove_recipe">remove_recipe() (pywapor.RecipeSet method)</a>
+</li>
+        <li><a href="api.html#pywapor.Plan.remove_slot">remove_slot() (pywapor.Plan method)</a>
+
+        <ul>
+          <li><a href="api.html#pywapor.RecipeSet.remove_slot">(pywapor.RecipeSet method)</a>
+</li>
+        </ul></li>
+        <li><a href="api.html#pywapor.Plan.removed">removed (pywapor.Plan property)</a>
 </li>
         <li><a href="api.html#pywapor.Recipe.revision">revision (pywapor.Recipe property)</a>
 </li>
-        <li><a href="api.html#pywapor.plan.ProjectPlan.rules">rules (pywapor.plan.ProjectPlan property)</a>
+        <li><a href="api.html#pywapor.Plan.rules">rules (pywapor.Plan property)</a>
 </li>
         <li><a href="api.html#pywapor.Project.run">run() (pywapor.Project method)</a>
 </li>
@@ -464,7 +479,7 @@
     <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="api.html#pywapor.Project.set_passwords">set_passwords() (pywapor.Project method)</a>
 </li>
-        <li><a href="api.html#pywapor.plan.ProjectPlan.slots">slots (pywapor.plan.ProjectPlan property)</a>
+        <li><a href="api.html#pywapor.Plan.slots">slots (pywapor.Plan property)</a>
 </li>
     </ul></td>
     <td style="width: 33%; vertical-align: top;"><ul>
@@ -472,7 +487,7 @@
 </li>
         <li><a href="api.html#pywapor.Recipe.stages">stages (pywapor.Recipe property)</a>
 </li>
-        <li><a href="api.html#pywapor.plan.ProjectPlan.status">status() (pywapor.plan.ProjectPlan method)</a>
+        <li><a href="api.html#pywapor.Plan.status">status() (pywapor.Plan method)</a>
 </li>
     </ul></td>
   </tr></table>
@@ -482,7 +497,7 @@
   <h2>T</h2>
   <table style="width: 100%" class="indextable genindextable"><tr>
     <td style="width: 33%; vertical-align: top;"><ul>
-        <li><a href="api.html#pywapor.Plan.to_json">to_json() (pywapor.Plan method)</a>
+        <li><a href="api.html#pywapor.RecipeSet.to_json">to_json() (pywapor.RecipeSet method)</a>
 </li>
     </ul></td>
   </tr></table>

@@ -1,4 +1,4 @@
-"""From a bounding box to the extent and grid a recipe's plans are made on.
+"""From a bounding box to the extent and grid a recipe's stages are made on.
 
 A recipe says which grid its layers are on (its ``grid``); this module turns
 that and a project's box into an extent and the grid's options.

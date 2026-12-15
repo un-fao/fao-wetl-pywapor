@@ -1,9 +1,10 @@
 {
  "format": 1,
- "recipe": "L3-NPP-D",
+ "recipe": "L3-cfix",
  "level": 3,
+ "model": "cfix",
  "title": "Net primary production, 20 m, per dekad",
- "comment": "The wiki's 'Net Primary Production' with surflux's C-Fix: NPPmax per day from the minimum and maximum temperature, the radiation and the year's CO2; its mean per dekad; times the fAPAR of the dekad's NDVI (the wiki's quartic), the soil moisture stress of the dekad's soil moisture and the light use efficiency of the pixel's WorldCover class. The inputs it shares with L3-AETI-D (NDVI, soil moisture, mean temperature, radiation, elevation) are that recipe's, spec for spec, so their slots are the same stores. At Mwea over the first dekad of 2025 it is 0.071 gC/m2/day under WaPOR's layer on 5.09, 0.164 off a pixel, r 0.97.",
+ "comment": "The wiki's 'Net Primary Production' with surflux's C-Fix: NPPmax per day from the minimum and maximum temperature, the radiation and the year's CO2; its mean per dekad; times the fAPAR of the dekad's NDVI (the wiki's quartic), the soil moisture stress of the dekad's soil moisture and the light use efficiency of the pixel's WorldCover class. The inputs it shares with L3-etlook (NDVI, soil moisture, mean temperature, radiation, elevation) are that recipe's, spec for spec, so their slots are the same stores. At Mwea over the first dekad of 2025 it is 0.071 gC/m2/day under WaPOR's layer on 5.09, 0.164 off a pixel, r 0.97.",
  "grid": {
   "kind": "utm"
  },
@@ -21,7 +22,7 @@
   ]
  },
  "reads": {
-  "L3-RSM-D": null
+  "L3-se_root": null
  },
  "rules": [
   {
@@ -58,17 +59,17 @@
    "name": "daily",
    "config": {
     "masks": {
-     "comment": "As L3-AETI-D: WaPOR's level 3 cloud mask, KappaMask's class clear less the pixels within 40 m of one that is not, on the products of the day.",
+     "comment": "As L3-etlook: WaPOR's level 3 cloud mask, KappaMask's class clear less the pixels within 40 m of one that is not, on the products of the day.",
      "sentinel-2-aws.20m": "kappamask"
     },
     "time": {
      "axis": "daily",
      "hour": 12,
      "clock": "local_solar",
-     "comment": "As L3-AETI-D: one step per date of the period, which is whole dekads, at local solar noon. NPPmax is made per day (the wiki's 'Net Primary Production', 'Processing approach')."
+     "comment": "As L3-etlook: one step per date of the period, which is whole dekads, at local solar noon. NPPmax is made per day (the wiki's 'Net Primary Production', 'Processing approach')."
     },
     "normalized_difference_vegetation_index": {
-     "comment": "As L3-AETI-D, the same slot: Sentinel-2's bands 8 and 4 under the mask, Whittaker at 1000 on days, lifted once after Chen et al. (2004), read 60 days before the period and 70 after, what the smoother leaves empty filled after Weiss et al. (2014). The wiki's fAPAR is made from it ('Photosynthetically Active Radiation': 'smoothed and gap-filled NDVIs are used as input, no further processing of the fAPAR is needed'). Sentinel-2's own 20 m grid, which is WaPOR's: the grid of the cube.",
+     "comment": "As L3-etlook, the same slot: Sentinel-2's bands 8 and 4 under the mask, Whittaker at 1000 on days, lifted once after Chen et al. (2004), read 60 days before the period and 70 after, what the smoother leaves empty filled after Weiss et al. (2014). The wiki's fAPAR is made from it ('Photosynthetically Active Radiation': 'smoothed and gap-filled NDVIs are used as input, no further processing of the fAPAR is needed'). Sentinel-2's own 20 m grid, which is WaPOR's: the grid of the cube.",
      "products": [
       "sentinel-2-aws.20m"
      ],
@@ -92,7 +93,7 @@
      }
     },
     "relative_root_zone_soil_moisture": {
-     "comment": "As L3-AETI-D, the same slot: the daily soil moisture of L3-RSM-D (its slot derived:days). The dekad's mean of it gives the soil moisture stress.",
+     "comment": "As L3-etlook, the same slot: the daily soil moisture of L3-se_root (its slot derived:days). The dekad's mean of it gives the soil moisture stress.",
      "products": [
       {
        "upstream": "days"
@@ -111,7 +112,7 @@
      }
     },
     "daily_mean_air_temperature": {
-     "comment": "As L3-AETI-D, the same slot: ERA5's hourly 2 m temperature, the mean of 00 to 23 UTC, lowered by 6 K per km above production's coarse elevation. C-Fix reads it for the autotrophic respiration only, whose slope on it is 0 (the fraction kept is 0.5), so it moves nothing; surflux asks for it.",
+     "comment": "As L3-etlook, the same slot: ERA5's hourly 2 m temperature, the mean of 00 to 23 UTC, lowered by 6 K per km above production's coarse elevation. C-Fix reads it for the autotrophic respiration only, whose slope on it is 0 (the fraction kept is 0.5), so it moves nothing; surflux asks for it.",
      "variable": "air_temperature",
      "products": [
       "era5.single-levels-cds"
@@ -181,7 +182,7 @@
      }
     },
     "daily_surface_downwelling_shortwave_flux_in_air": {
-     "comment": "As L3-AETI-D, the same slot: LSA SAF's daily flux (MDIDSSF) where MSG's 0 degree disc sees, the UTC day's mean, bilinear; GEOS-5's hourly means elsewhere (the rule). On a flat surface: slope and aspect are not made, as in L3-AETI-D.",
+     "comment": "As L3-etlook, the same slot: LSA SAF's daily flux (MDIDSSF) where MSG's 0 degree disc sees, the UTC day's mean, bilinear; GEOS-5's hourly means elsewhere (the rule). On a flat surface: slope and aspect are not made, as in L3-etlook.",
      "variable": "surface_downwelling_shortwave_flux_in_air",
      "products": [
       "msg.lsasaf-mdidssf"
@@ -203,7 +204,7 @@
      }
     },
     "surface_altitude": {
-     "comment": "As L3-AETI-D, the same slot: GLO-30, bilinear to the 20 m pixel. For the mean temperature's lapse rate only.",
+     "comment": "As L3-etlook, the same slot: GLO-30, bilinear to the 20 m pixel. For the mean temperature's lapse rate only.",
      "products": [
       "copernicus-dem.glo30"
      ],
@@ -220,18 +221,18 @@
    "quality": true,
    "upstream": [
     {
-     "recipe": "L3-RSM-D",
+     "recipe": "L3-se_root",
      "stage": "days",
      "slot": "days"
     }
    ],
    "read_from": {
     "raw:sentinel-2-aws.20m": {
-     "recipe": "L3-RSM-D",
+     "recipe": "L3-se_root",
      "stage": "overpasses"
     },
     "raw:era5.single-levels-cds": {
-     "recipe": "L3-RSM-D",
+     "recipe": "L3-se_root",
      "stage": "overpasses"
     }
    },
@@ -286,7 +287,7 @@
      "comment": "One step per dekad of the period, stamped at its first day, as WaPOR stamps its layers."
     },
     "maximum_net_primary_production": {
-     "comment": "The dekad's mean of the daily NPPmax (derived:npp_max): the wiki's NPPmax,10. A dekad with a day missing is empty. Its grid is the plan's: L3-RSM-D's 20 m, Sentinel-2's.",
+     "comment": "The dekad's mean of the daily NPPmax (derived:npp_max): the wiki's NPPmax,10. A dekad with a day missing is empty. Its grid is the plan's: L3-se_root's 20 m, Sentinel-2's.",
      "products": [
       {
        "upstream": "npp_max"
@@ -349,7 +350,7 @@
      }
     },
     "radiation_use_efficiency": {
-     "comment": "The wiki's light use efficiency per class of ESA WorldCover 2021 for level 3 ('Light Use Efficiency', table 1: cropland 2.70 kgDM/GJ, herbaceous wetland as cropland), at the pixel's most common class, as the land cover statics of L3-AETI-D. 0 on water.",
+     "comment": "The wiki's light use efficiency per class of ESA WorldCover 2021 for level 3 ('Light Use Efficiency', table 1: cropland 2.70 kgDM/GJ, herbaceous wetland as cropland), at the pixel's most common class, as the land cover statics of L3-etlook. 0 on water.",
      "products": [
       "esa-worldcover.10m"
      ],
@@ -373,7 +374,7 @@
    "derive": [
     {
      "name": "stored",
-     "comment": "NPP = NPPmax,10 x fAPAR x SM x LUE (the wiki's last equation), as WaPOR stores it: cut off at 0.001 gC/m2/day (the layer is an integer at that scale; cut off rather than rounded: assumed, as the soil moisture). The soil moisture stress is ETLook's, with version 3's tenacity as in L3-AETI-D.",
+     "comment": "NPP = NPPmax,10 x fAPAR x SM x LUE (the wiki's last equation), as WaPOR stores it: cut off at 0.001 gC/m2/day (the layer is an integer at that scale; cut off rather than rounded: assumed, as the soil moisture). The soil moisture stress is ETLook's, with version 3's tenacity as in L3-etlook.",
      "variables": [
       "net_primary_production"
      ],

@@ -1,7 +1,8 @@
 {
  "format": 1,
- "recipe": "L3-QUAL-NDVI-D",
+ "recipe": "L3-ndvi_quality",
  "level": 3,
+ "model": "quality",
  "title": "Dekads since a pixel's NDVI was last seen, 20 m",
  "comment": "Sentinel-2's NDVI of every pass on its own grid, with a value where KappaMask has the pixel clear and 40 m from what is not; a pixel is seen in a dekad when any pass has a value for it, and the count is the dekads since. The count is of the passes the project's period holds: it is empty until a pixel is first seen, so start the period well before the dekads that matter.",
  "grid": {

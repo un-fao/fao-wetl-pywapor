@@ -3,14 +3,15 @@
     import pywapor
 
     project = pywapor.Project(folder, [xmin, ymin, xmax, ymax], ["2025-01-01", "2025-03-31"])
-    project.load_plan(name="WaPOR-L3")
+    project.load_recipes("WaPOR-L3")
     project.run()
     project.open("L3-T-D")
 
-``pywapor.plans()`` and ``pywapor.recipes()`` say what there is. A *recipe*
-is how one or more layers are made (:mod:`pywapor.recipe`), a *plan* a set
-of recipes (:class:`pywapor.Plan`), a *project* a plan over a box and a
-period in a folder (:class:`pywapor.Project`). ``pywapor.collect`` reads the
+``pywapor.recipe_sets()`` and ``pywapor.recipes()`` say what there is. A
+*recipe* runs a model on chosen data and makes one or more layers
+(:mod:`pywapor.recipe`), a *recipe set* holds recipes
+(:class:`pywapor.RecipeSet`), and a *project* (:class:`pywapor.Project`) makes
+a *plan* of them, for a box and a period (:class:`pywapor.Plan`). ``pywapor.collect`` reads the
 sources themselves and ``pywapor.models`` holds the models.
 """
 
@@ -25,17 +26,18 @@ from . import collect, models
 from .plan import Plan, PlanError
 from .project import NotBuilt, Project
 from .recipe import Recipe, RecipeError
+from .recipe_set import RecipeSet, RecipeSetError
 
 
-def plans() -> dict[str, list[str]]:
-    """The named plans, ``{plan: [recipe, ...]}``: what ``Plan.from_name`` takes."""
+def recipe_sets() -> dict[str, list[str]]:
+    """The named recipe sets, ``{name: [recipe, ...]}``: what ``Project.load_recipes`` takes."""
     from . import recipe
 
-    return {name: list(members) for name, members in recipe.index()["plans"].items()}
+    return {name: list(members) for name, members in recipe.index()["recipe_sets"].items()}
 
 
 def recipes() -> dict[str, dict]:
-    """The recipes: ``{recipe: {"revisions", "latest", "level", "title", "layers", "reads", "sources", "logins"}}``.
+    """The recipes: ``{recipe: {"revisions", "latest", "level", "model", "title", "layers", "reads", "sources", "logins"}}``.
 
     ``sources`` are the datasets the latest revision reads and ``logins``
     the accounts those need, by the names ``pywapor.collect.login`` takes.
@@ -50,6 +52,7 @@ def recipes() -> dict[str, dict]:
             "revisions": recipe.revisions(name),
             "latest": latest,
             "level": entry["level"],
+            "model": entry["model"],
             "title": entry.get("title", ""),
             "layers": list(entry["layers"]),
             "reads": recipe.reads_of(name, latest),
@@ -67,10 +70,10 @@ def browse(*folders, **kwargs):
     """
     import cubit
 
-    return cubit.browse(*folders, **kwargs)
+    return cubit.browse(*folders, **{"name": "pywapor", **kwargs})
 
 
 __all__ = [
-    "Plan", "Project", "Recipe", "PlanError", "RecipeError", "NotBuilt",
-    "plans", "recipes", "browse", "collect", "models", "__version__",
+    "Project", "RecipeSet", "Recipe", "Plan", "NotBuilt", "RecipeSetError", "RecipeError", "PlanError",
+    "recipe_sets", "recipes", "browse", "collect", "models", "__version__",
 ]

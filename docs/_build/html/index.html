@@ -237,9 +237,9 @@
 <p>pywapor makes the layers of FAO’s WaPOR database for an area and a period of
 your choice: soil moisture, evaporation, transpiration, interception, net
 primary production and NDVI quality, from open satellite and weather data.</p>
-<p>It comes with <em>recipes</em>, one for each group of layers. A recipe says which data
-is read, how it is brought onto one grid and time axis, and which models
-(SE_root, ETLook) it goes through, with every parameter.</p>
+<p>It comes with <em>recipes</em>, one for each model (SE_root, ETLook, C-Fix). A recipe
+says which data is read, how it is brought onto one grid and time axis, and how
+the model is run on it, with every parameter.</p>
 <p>The <a class="reference external" href="https://storage.googleapis.com/fao-aquastat-port-site-review/aquastat/py-wapor/index.html">documentation</a>
 has the API and the examples. Code written for version 3 does not run on
 version 4.</p>
@@ -264,7 +264,7 @@ library.</p>
 <span class="n">period</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"2025-01-01"</span><span class="p">,</span> <span class="s2">"2025-01-10"</span><span class="p">]</span>
 
 <span class="n">project</span> <span class="o">=</span> <span class="n">pywapor</span><span class="o">.</span><span class="n">Project</span><span class="p">(</span><span class="s2">"my_project"</span><span class="p">,</span> <span class="n">bb</span><span class="p">,</span> <span class="n">period</span><span class="p">)</span>
-<span class="n">project</span><span class="o">.</span><span class="n">load_plan</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"WaPOR-L3"</span><span class="p">)</span>
+<span class="n">project</span><span class="o">.</span><span class="n">load_recipes</span><span class="p">(</span><span class="s2">"WaPOR-L3"</span><span class="p">)</span>
 <span class="n">project</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
 
 <span class="n">transpiration</span> <span class="o">=</span> <span class="n">project</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">"L3-T-D"</span><span class="p">)</span>   <span class="c1"># an xarray.Dataset</span>
@@ -278,8 +278,8 @@ same folder reuses what overlaps.</p>
 <p><code class="docutils literal notranslate"><span class="pre">examples/wapor_l3.py</span></code> is a fuller script, with a limit on the memory, a page
 that follows the run, and daily values.</p>
 </section>
-<section id="plans-recipes-and-layers">
-<h2>Plans, recipes and layers<a class="headerlink" href="#plans-recipes-and-layers" title="Link to this heading">¶</a></h2>
+<section id="models-recipes-and-layers">
+<h2>Models, recipes and layers<a class="headerlink" href="#models-recipes-and-layers" title="Link to this heading">¶</a></h2>
 <div class="table-wrapper colwidths-auto docutils container">
 <table class="docutils align-default">
 <thead>
@@ -292,64 +292,83 @@ that follows the run, and daily values.</p>
 <td><p>an output, by its WaPOR code: <code class="docutils literal notranslate"><span class="pre">L3-T-D</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p>recipe</p></td>
-<td><p>how one or more layers are made. <code class="docutils literal notranslate"><span class="pre">L3-AETI-D</span></code> writes <code class="docutils literal notranslate"><span class="pre">L3-E-D</span></code>, <code class="docutils literal notranslate"><span class="pre">L3-T-D</span></code>, <code class="docutils literal notranslate"><span class="pre">L3-I-D</span></code> and <code class="docutils literal notranslate"><span class="pre">L3-AETI-D</span></code></p></td>
+<td><p>a model run on chosen data, and the layers that makes. <code class="docutils literal notranslate"><span class="pre">L3-etlook</span></code> runs ETLook at level 3 and makes <code class="docutils literal notranslate"><span class="pre">L3-E-D</span></code>, <code class="docutils literal notranslate"><span class="pre">L3-T-D</span></code>, <code class="docutils literal notranslate"><span class="pre">L3-I-D</span></code> and <code class="docutils literal notranslate"><span class="pre">L3-AETI-D</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p>revision</p></td>
-<td><p>a recipe’s number, <code class="docutils literal notranslate"><span class="pre">L3-AETI-D&#64;1</span></code>. A revision never changes once released</p></td>
+<td><p>a recipe’s number, <code class="docutils literal notranslate"><span class="pre">L3-etlook&#64;1</span></code>. A revision never changes once released</p></td>
 </tr>
-<tr class="row-odd"><td><p>plan</p></td>
-<td><p>the recipes a project builds</p></td>
+<tr class="row-odd"><td><p>recipe set</p></td>
+<td><p>a group of recipes, without an area or period: <code class="docutils literal notranslate"><span class="pre">WaPOR-L3</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p>project folder</p></td>
+<tr class="row-even"><td><p>plan</p></td>
+<td><p>what a project builds: a recipe set over the project’s box and period</p></td>
+</tr>
+<tr class="row-odd"><td><p>project folder</p></td>
 <td><p>where the stores are. Several projects can share one</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">pywapor</span><span class="o">.</span><span class="n">plans</span><span class="p">()</span>                                   <span class="c1"># WaPOR-L3 and its recipes</span>
-<span class="n">pywapor</span><span class="o">.</span><span class="n">recipes</span><span class="p">()</span>                                 <span class="c1"># revisions, layers, sources and logins of each recipe</span>
-
-<span class="n">plan</span> <span class="o">=</span> <span class="n">pywapor</span><span class="o">.</span><span class="n">Plan</span><span class="o">.</span><span class="n">from_name</span><span class="p">(</span><span class="s2">"WaPOR-L3"</span><span class="p">)</span>
-<span class="n">plan</span> <span class="o">=</span> <span class="n">pywapor</span><span class="o">.</span><span class="n">Plan</span><span class="o">.</span><span class="n">from_recipes</span><span class="p">([</span><span class="s2">"L3-T-D"</span><span class="p">])</span>      <span class="c1"># a layer or a recipe; what it reads comes along</span>
-<span class="n">plan</span><span class="o">.</span><span class="n">add_recipe</span><span class="p">(</span><span class="s2">"L3-QUAL-NDVI-D"</span><span class="p">)</span>
-<span class="n">plan</span><span class="o">.</span><span class="n">remove_recipe</span><span class="p">(</span><span class="s2">"L3-AETI-D"</span><span class="p">)</span>                   <span class="c1"># and every recipe that reads it</span>
-<span class="n">plan</span><span class="o">.</span><span class="n">to_json</span><span class="p">(</span><span class="s2">"my_plan.json"</span><span class="p">)</span>                      <span class="c1"># pywapor.Plan.from_json reads it back</span>
-
-<span class="n">project</span><span class="o">.</span><span class="n">load_plan</span><span class="p">(</span><span class="n">plan</span><span class="p">)</span>
-<span class="n">project</span><span class="o">.</span><span class="n">plan</span>                                      <span class="c1"># printed: what is on disk and what a run builds</span>
-<span class="n">project</span><span class="o">.</span><span class="n">plan</span><span class="o">.</span><span class="n">slots</span>                                <span class="c1"># every store of the plan, by name</span>
-<span class="n">project</span><span class="o">.</span><span class="n">plan</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="s2">"L3-RSM-D/overpasses/raw:viirs.snpp"</span><span class="p">)</span>   <span class="c1"># that slot and all that is made from it</span>
-<span class="n">project</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="s2">"L3-RSM-D"</span><span class="p">)</span>                           <span class="c1"># one layer and what it needs</span>
-</pre></div>
-</div>
-<p>4.0.0 has one plan:</p>
+<p>A recipe is named after its level and its model, as <code class="docutils literal notranslate"><span class="pre">pywapor.models</span></code> has it.
+4.0.0 has these, together the recipe set <code class="docutils literal notranslate"><span class="pre">WaPOR-L3</span></code> (20 m):</p>
 <div class="table-wrapper colwidths-auto docutils container">
 <table class="docutils align-default">
 <thead>
-<tr class="row-odd"><th class="head"><p>Plan</p></th>
+<tr class="row-odd"><th class="head"><p>Recipe</p></th>
+<th class="head"><p>Model</p></th>
 <th class="head"><p>Layers</p></th>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">WaPOR-L3</span></code> (20 m)</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">L3-RSM-D</span></code>, <code class="docutils literal notranslate"><span class="pre">L3-E-D</span></code>, <code class="docutils literal notranslate"><span class="pre">L3-T-D</span></code>, <code class="docutils literal notranslate"><span class="pre">L3-I-D</span></code>, <code class="docutils literal notranslate"><span class="pre">L3-AETI-D</span></code>, <code class="docutils literal notranslate"><span class="pre">L3-NPP-D</span></code>, <code class="docutils literal notranslate"><span class="pre">L3-QUAL-NDVI-D</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">L3-se_root</span></code></p></td>
+<td><p>SE_root</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">L3-RSM-D</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">L3-etlook</span></code></p></td>
+<td><p>ETLook</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">L3-E-D</span></code>, <code class="docutils literal notranslate"><span class="pre">L3-T-D</span></code>, <code class="docutils literal notranslate"><span class="pre">L3-I-D</span></code>, <code class="docutils literal notranslate"><span class="pre">L3-AETI-D</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">L3-cfix</span></code></p></td>
+<td><p>C-Fix</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">L3-NPP-D</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">L3-ndvi_quality</span></code></p></td>
+<td><p>NDVI quality</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">L3-QUAL-NDVI-D</span></code></p></td>
 </tr>
 </tbody>
 </table>
+</div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">pywapor</span><span class="o">.</span><span class="n">recipe_sets</span><span class="p">()</span>                             <span class="c1"># WaPOR-L3 and its recipes</span>
+<span class="n">pywapor</span><span class="o">.</span><span class="n">recipes</span><span class="p">()</span>                                 <span class="c1"># model, revisions, layers, sources and logins of each recipe</span>
+
+<span class="n">recipes</span> <span class="o">=</span> <span class="n">pywapor</span><span class="o">.</span><span class="n">RecipeSet</span><span class="o">.</span><span class="n">from_name</span><span class="p">(</span><span class="s2">"WaPOR-L3"</span><span class="p">)</span>
+<span class="n">recipes</span> <span class="o">=</span> <span class="n">pywapor</span><span class="o">.</span><span class="n">RecipeSet</span><span class="o">.</span><span class="n">from_layers</span><span class="p">([</span><span class="s2">"L3-T-D"</span><span class="p">])</span>        <span class="c1"># the recipe that makes it, and what that reads</span>
+<span class="n">recipes</span> <span class="o">=</span> <span class="n">pywapor</span><span class="o">.</span><span class="n">RecipeSet</span><span class="o">.</span><span class="n">from_recipes</span><span class="p">([</span><span class="s2">"L3-etlook"</span><span class="p">])</span>    <span class="c1"># the same, by the recipe's name</span>
+<span class="n">recipes</span><span class="o">.</span><span class="n">add_recipe</span><span class="p">(</span><span class="s2">"L3-ndvi_quality"</span><span class="p">)</span>
+<span class="n">recipes</span><span class="o">.</span><span class="n">remove_recipe</span><span class="p">(</span><span class="s2">"L3-etlook"</span><span class="p">)</span>                <span class="c1"># and every recipe that reads it</span>
+<span class="n">recipes</span><span class="o">.</span><span class="n">to_json</span><span class="p">(</span><span class="s2">"my_recipes.json"</span><span class="p">)</span>                <span class="c1"># pywapor.RecipeSet.from_json reads it back</span>
+
+<span class="n">project</span><span class="o">.</span><span class="n">load_recipes</span><span class="p">(</span><span class="n">recipes</span><span class="p">)</span>
+<span class="n">project</span><span class="o">.</span><span class="n">plan</span>                                      <span class="c1"># printed: what is on disk and what a run builds</span>
+<span class="n">project</span><span class="o">.</span><span class="n">plan</span><span class="o">.</span><span class="n">slots</span>                                <span class="c1"># every store of the plan, by name</span>
+<span class="n">project</span><span class="o">.</span><span class="n">plan</span><span class="o">.</span><span class="n">remove_slot</span><span class="p">(</span><span class="s2">"L3-se_root/overpasses/raw:viirs.snpp"</span><span class="p">)</span>   <span class="c1"># that slot and all that is made from it</span>
+<span class="n">project</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="s2">"L3-RSM-D"</span><span class="p">)</span>                           <span class="c1"># one layer and what it needs</span>
+</pre></div>
 </div>
 <p>Level 3 is made on Sentinel-2’s grid, anywhere. The extent is a bounding box.
 Levels 1 and 2 have no recipes yet.</p>
 </section>
 <section id="changing-a-parameter">
 <h2>Changing a parameter<a class="headerlink" href="#changing-a-parameter" title="Link to this heading">¶</a></h2>
-<p>Every parameter of a recipe is written in the recipe, the models’ defaults
+<p>Every parameter of a recipe is written in the recipe, its model’s defaults
 included. To change one:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">full_cover</span> <span class="o">=</span> <span class="s2">"normalized_difference_vegetation_index_at_full_vegetation"</span>
-<span class="n">plan</span> <span class="o">=</span> <span class="n">pywapor</span><span class="o">.</span><span class="n">Plan</span><span class="o">.</span><span class="n">from_recipes</span><span class="p">([</span><span class="s2">"L3-RSM-D"</span><span class="p">],</span> <span class="n">params</span><span class="o">=</span><span class="p">{</span><span class="s2">"L3-RSM-D"</span><span class="p">:</span> <span class="p">{</span><span class="n">full_cover</span><span class="p">:</span> <span class="mf">0.9</span><span class="p">}})</span>
-<span class="n">plan</span><span class="o">.</span><span class="n">recipes</span>        <span class="c1"># {'L3-RSM-D': '1+custom.&lt;hash&gt;'}</span>
+<span class="n">recipes</span> <span class="o">=</span> <span class="n">pywapor</span><span class="o">.</span><span class="n">RecipeSet</span><span class="o">.</span><span class="n">from_recipes</span><span class="p">([</span><span class="s2">"L3-se_root"</span><span class="p">],</span> <span class="n">params</span><span class="o">=</span><span class="p">{</span><span class="s2">"L3-se_root"</span><span class="p">:</span> <span class="p">{</span><span class="n">full_cover</span><span class="p">:</span> <span class="mf">0.9</span><span class="p">}})</span>
+<span class="n">recipes</span><span class="o">.</span><span class="n">recipes</span>     <span class="c1"># {'L3-se_root': '1+custom.&lt;hash&gt;'}</span>
 </pre></div>
 </div>
-<p>That is a custom recipe. A name no model of the recipe takes is refused, with
+<p>That is a custom recipe. A name the recipe’s model does not take is refused, with
 the names it does take. Its layers get stores of their own, next to those
 of the released revision, and share its downloads. Removing a recipe or a
 slot does not make a recipe custom: what is left has the same values.</p>
@@ -438,7 +457,7 @@ same, so keep them with the layers that matter.</p></li>
 <li><a class="reference internal" href="#">pywapor</a><ul>
 <li><a class="reference internal" href="#installation">Installation</a></li>
 <li><a class="reference internal" href="#a-first-run">A first run</a></li>
-<li><a class="reference internal" href="#plans-recipes-and-layers">Plans, recipes and layers</a></li>
+<li><a class="reference internal" href="#models-recipes-and-layers">Models, recipes and layers</a></li>
 <li><a class="reference internal" href="#changing-a-parameter">Changing a parameter</a></li>
 <li><a class="reference internal" href="#the-same-numbers-later">The same numbers later</a></li>
 <li><a class="reference internal" href="#data-and-models-without-a-project">Data and models without a project</a></li>

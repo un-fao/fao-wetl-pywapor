@@ -8,7 +8,21 @@ never edited: ``recipes/index.json`` holds its sha256 and
 a new revision, and the old one stays loadable, so data made with it can be
 made again -- by today's code, with every fix since.
 
+**Names.** A recipe is ``<level>-<model>``: ``L3-etlook`` runs
+``pywapor.models.etlook`` at level 3. Where one model serves several layers
+that have nothing to do with each other, what it is used for comes first,
+with an underscore (``L3-ndvi_quality``). A *variant*, the same model at the same level
+on other data or another grid, adds a third part, and adds it to its layers
+too: a recipe ``L3-etlook-10m`` would make ``L3-E-D-10m``. So a WaPOR code
+alone is always the layer made as WaPOR makes it, and no two recipes make the
+same layer. :func:`check_index` holds the shipped recipes to this. None of
+4.0.0 is a variant.
+
 What is in a revision (``format`` 1):
+
+``model``, ``variant``
+    The model, by its name in :mod:`pywapor.models`, and the variant where
+    the recipe is one.
 
 ``stages``
     What is built, in order. Each stage has a ``config`` (its variables,
@@ -32,7 +46,7 @@ What is in a revision (``format`` 1):
     ``{layer: {stage, slot, variable[, daily]}}``: where each layer is, and
     its daily series where there is one.
 
-A recipe with parameters changed (``Plan.from_recipes(..., params=...)``) or
+A recipe with parameters changed (``RecipeSet.from_recipes(..., params=...)``) or
 loaded from an edited file is **custom**: its label ends in ``+custom.<hash>``
 and its derived slots are keyed by that hash, so its stores are its own.
 """
@@ -63,7 +77,7 @@ def _root():
 
 @functools.lru_cache(maxsize=None)
 def index() -> dict:
-    """``recipes/index.json``: the recipes with their revisions, and the plans."""
+    """``recipes/index.json``: the recipes with their revisions, and the recipe sets."""
     return json.loads((_root() / "index.json").read_text(encoding="utf8"))
 
 
@@ -134,23 +148,27 @@ def reads_of(name: str, revision: int) -> dict[str, int]:
     return {k: int(v) for k, v in released(name, revision).get("reads", {}).items()}
 
 
-def resolve(name: str) -> str:
-    """The recipe ``name`` stands for: itself, or the recipe that makes that layer.
+def maker(layer: str) -> str:
+    """The recipe that makes ``layer``."""
+    for name, entry in index()["recipes"].items():
+        if layer in entry["layers"]:
+            return name
+    layers = sorted({made for entry in index()["recipes"].values() for made in entry["layers"]})
+    raise RecipeError(f"no layer {layer!r}; there are {layers}")
 
-    A recipe is named after one of its layers, so a name that is both is the
-    recipe.
-    """
+
+def known(name: str) -> str:
+    """``name``, which has to be a recipe's."""
     recipes = index()["recipes"]
     if name in recipes:
         return name
-    makers = [r for r, entry in recipes.items() if name in entry["layers"]]
-    if not makers:
-        layers = sorted({layer for e in recipes.values() for layer in e["layers"]})
-        raise RecipeError(
-            f"{name!r} is neither a recipe nor a layer; the recipes are "
-            f"{sorted(recipes)} and the layers {layers}"
-        )
-    return makers[0]
+    makers = {layer: r for r, entry in recipes.items() for layer in entry["layers"]}
+    raise RecipeError(f"no recipe {name!r}; there are {names()}" + made_by(name, makers))
+
+
+def made_by(name: str, makers: Mapping[str, str]) -> str:
+    """For the message on a layer given where a recipe is taken: the recipe that makes it."""
+    return f". {name} is a layer, made by {makers[name]}" if name in makers else ""
 
 
 # -- a recipe ------------------------------------------------------------------
@@ -162,7 +180,7 @@ class Recipe:
     data: Mapping
     #: The hash of a custom recipe, None for a released revision as it ships.
     custom: str | None = None
-    #: The parameters :meth:`with_params` changed, for a plan's JSON; empty
+    #: The parameters :meth:`with_params` changed, for a recipe set's JSON; empty
     #: for a released revision and for a recipe read from an edited file.
     params: Mapping = field(default_factory=dict, compare=False)
 
@@ -176,13 +194,18 @@ class Recipe:
 
     @property
     def label(self) -> str:
-        """``L3-RSM-D@1``, or ``L3-RSM-D@1+custom.1a2b3c4d``."""
+        """``L3-etlook@1``, or ``L3-etlook@1+custom.1a2b3c4d``."""
         base = f"{self.name}@{self.revision}"
         return base if self.custom is None else f"{base}+custom.{self.custom[:8]}"
 
     @property
     def level(self) -> int:
         return int(self.data["level"])
+
+    @property
+    def model(self) -> str:
+        """The model it runs, by its name in :mod:`pywapor.models`."""
+        return self.data["model"]
 
     @property
     def layers(self) -> dict[str, dict]:
@@ -210,7 +233,7 @@ class Recipe:
     @classmethod
     def load(cls, name: str, revision: int | None = None) -> "Recipe":
         """A released revision of ``name``; the latest when none is given."""
-        name = resolve(name)
+        name = known(name)
         revision = latest(name) if revision is None else int(revision)
         info = index()["recipes"][name]["revisions"].get(str(revision))
         if info is None:
@@ -307,7 +330,7 @@ def _check(data: dict) -> dict:
         raise RecipeError(
             f"recipe format {data.get('format')!r}: this pywapor reads format {FORMAT}"
         )
-    missing = {"recipe", "revision", "level", "grid", "stages", "layers", "registry"} - set(data)
+    missing = {"recipe", "revision", "level", "model", "grid", "stages", "layers", "registry"} - set(data)
     if missing:
         raise RecipeError(f"recipe {data.get('recipe')!r} lacks {sorted(missing)}")
     stages = [s["name"] for s in data["stages"]]
@@ -328,6 +351,26 @@ def _check(data: dict) -> dict:
     return data
 
 
+def _name_problems(data: Mapping) -> list[str]:
+    """What of a recipe's name does not say its level, model and variant; see the module's docstring."""
+    name, model, variant = data["recipe"], data["model"], data.get("variant")
+    level, _, rest = name.partition("-")
+    subject, _, last = rest.partition("-")
+    problems = []
+    if level != f"L{data['level']}" or (last or None) != variant \
+            or not (subject == model or subject.endswith(f"_{model}")):
+        problems.append(f"{name}: a recipe of level {data['level']} that runs {model}"
+                        + (f", variant {variant}," if variant else "")
+                        + f" is named L{data['level']}-{model}" + (f"-{variant}" if variant else ""))
+    if not any(step["step"] == "model" and step["model"] == model for stage in data["stages"]
+               for slot in stage.get("derive", ()) for step in slot["steps"]):
+        problems.append(f"{name}: no step runs its model {model}")
+    if variant:
+        problems += [f"{name}: its layer {layer} has to end in -{variant}"
+                     for layer in data["layers"] if not layer.endswith(f"-{variant}")]
+    return problems
+
+
 def check_index() -> list[str]:
     """What of the shipped recipes does not match ``index.json``; empty when all does."""
     problems = []
@@ -346,9 +389,16 @@ def check_index() -> list[str]:
             data = json.loads(text)
             if sorted(data["layers"]) != sorted(entry["layers"]):
                 problems.append(f"{name}@{revision}: its layers are not the index's")
+            problems += _name_problems(data)
             for read, at in data.get("reads", {}).items():
                 if str(at) not in index()["recipes"].get(read, {}).get("revisions", {}):
                     problems.append(f"{name}@{revision} reads {read}@{at}, which does not exist")
+    makers: dict[str, list[str]] = {}
+    for name, entry in index()["recipes"].items():
+        for layer in entry["layers"]:
+            makers.setdefault(layer, []).append(name)
+    problems += [f"layer {layer} is made by {both}: a variant names its layers after itself"
+                 for layer, both in makers.items() if len(both) > 1]
     for name, entry in index()["recipes"].items():
         # A recipe's values move when those of what it reads do, so a new
         # revision there is a new revision here: the latest reads the latest.
@@ -356,8 +406,8 @@ def check_index() -> list[str]:
             if at != latest(read):
                 problems.append(f"{name}@{latest(name)} reads {read}@{at}, and {read}'s latest is "
                                 f"{latest(read)}: {name} needs a revision that reads it")
-    for plan, members in index().get("plans", {}).items():
+    for name, members in index().get("recipe_sets", {}).items():
         for member in members:
             if member not in index()["recipes"]:
-                problems.append(f"plan {plan} lists {member}, which is not a recipe")
+                problems.append(f"recipe set {name} lists {member}, which is not a recipe")
     return problems

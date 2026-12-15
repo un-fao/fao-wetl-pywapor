@@ -32,6 +32,8 @@ except ImportError:
     import types
 
     sys.modules["lazy_dino"] = types.ModuleType("lazy_dino")
+    sys.modules["lazy_dino.credentials"] = types.ModuleType("lazy_dino.credentials")
+    sys.modules["lazy_dino"].credentials = sys.modules["lazy_dino.credentials"]
 
 # The README and the changelog are Markdown, with tables.
 myst_heading_anchors = 2

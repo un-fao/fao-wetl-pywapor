@@ -19,31 +19,46 @@ def test_an_edited_revision_trips_the_lock(monkeypatch):
     monkeypatch.setattr(recipe, "_text", lambda name, revision: shipped(name, revision).replace(
         '"soil_tenacity": 2.0', '"soil_tenacity": 1.5'))
     problems = recipe.check_index()
-    assert any("L3-AETI-D@1 was edited after its release" in p for p in problems)
-    assert not any("L3-RSM-D@1 was edited" in p for p in problems)
+    assert any("L3-etlook@1 was edited after its release" in p for p in problems)
+    assert not any("L3-se_root@1 was edited" in p for p in problems)
 
 
-def test_a_layer_resolves_to_its_recipe():
-    assert recipe.resolve("L3-T-D") == "L3-AETI-D"
-    assert recipe.resolve("L3-AETI-D") == "L3-AETI-D"
-    assert recipe.resolve("L3-RSM-D") == "L3-RSM-D"
-    with pytest.raises(RecipeError, match="neither a recipe nor a layer"):
-        recipe.resolve("L3-NOPE-D")
+def test_a_layer_has_one_recipe():
+    assert recipe.maker("L3-T-D") == "L3-etlook"
+    assert recipe.maker("L3-AETI-D") == "L3-etlook"
+    assert recipe.known("L3-etlook") == "L3-etlook"
+    with pytest.raises(RecipeError, match="no layer"):
+        recipe.maker("L3-NOPE-D")
+    with pytest.raises(RecipeError, match="L3-RSM-D is a layer, made by L3-se_root"):
+        recipe.known("L3-RSM-D")
+
+
+def test_a_recipe_is_named_after_its_level_model_and_variant():
+    for name in recipe.names():
+        made = Recipe.load(name)
+        assert recipe._name_problems(made.data) == [] and hasattr(pywapor.models, made.model)
+    data = recipe.released("L3-etlook", 1)
+    assert recipe._name_problems({**data, "recipe": "L3-cfix"})
+    assert recipe._name_problems({**data, "recipe": "L3-etlook-10m"})                       # a variant says so
+    variant = {**data, "recipe": "L3-etlook-10m", "variant": "10m"}
+    assert len(recipe._name_problems(variant)) == len(data["layers"])                       # and so do its layers
+    variant["layers"] = {f"{layer}-10m": where for layer, where in data["layers"].items()}
+    assert recipe._name_problems(variant) == []
 
 
 def test_load():
-    made = Recipe.load("L3-E-D")
-    assert (made.name, made.revision, made.label, made.custom) == ("L3-AETI-D", 1, "L3-AETI-D@1", None)
+    made = Recipe.load("L3-etlook")
+    assert (made.name, made.revision, made.label, made.custom) == ("L3-etlook", 1, "L3-etlook@1", None)
     assert set(made.layers) == {"L3-E-D", "L3-T-D", "L3-I-D", "L3-AETI-D"}
-    assert made.reads == {"L3-RSM-D": 1}
+    assert made.reads == {"L3-se_root": 1}
     with pytest.raises(RecipeError, match="no revision 7"):
-        Recipe.load("L3-AETI-D", 7)
+        Recipe.load("L3-etlook", 7)
 
 
 def test_params_make_a_custom_recipe():
-    made = Recipe.load("L3-AETI-D")
+    made = Recipe.load("L3-etlook")
     custom = made.with_params({"soil_tenacity": 1.5})
-    assert custom.custom and custom.label.startswith("L3-AETI-D@1+custom.")
+    assert custom.custom and custom.label.startswith("L3-etlook@1+custom.")
     assert custom.params == {"soil_tenacity": 1.5}
     # the same value is the released revision again, a comment changes nothing
     assert made.with_params({"soil_tenacity": 2.0}).custom is None
@@ -55,14 +70,14 @@ def test_params_make_a_custom_recipe():
 
 
 def test_a_parameter_two_models_share_is_set_where_it_is():
-    made = Recipe.load("L3-RSM-D").with_params(
+    made = Recipe.load("L3-se_root").with_params(
         {"normalized_difference_vegetation_index_at_full_vegetation": 0.9})
     model = made.stage("overpasses")["derive"][0]["steps"][0]
     assert model["params"]["normalized_difference_vegetation_index_at_full_vegetation"] == 0.9
 
 
 def test_the_radiation_rule_depends_on_the_box():
-    made = Recipe.load("L3-AETI-D")
+    made = Recipe.load("L3-etlook")
     radiation = "daily_surface_downwelling_shortwave_flux_in_air"
     mwea, applied = made.bound_to([37.30, -0.75, 37.34, -0.71])
     assert applied == [] and mwea["stages"][0]["config"][radiation]["products"] == ["msg.lsasaf-mdidssf"]
@@ -95,8 +110,9 @@ def test_a_revision_names_every_default_its_models_take(name):
                     assert not left, f"{made.label} {stage['name']}/{slot['name']} leaves {sorted(left)} to surflux"
 
 
-def test_recipes_and_plans_are_listed():
+def test_recipes_and_recipe_sets_are_listed():
     listed = pywapor.recipes()
-    assert listed["L3-AETI-D"]["reads"] == {"L3-RSM-D": 1}
-    assert "lsasaf" in listed["L3-AETI-D"]["logins"] and "viirs.snpp" in listed["L3-RSM-D"]["sources"]
-    assert pywapor.plans()["WaPOR-L3"][:2] == ["L3-RSM-D", "L3-AETI-D"]
+    assert listed["L3-etlook"]["reads"] == {"L3-se_root": 1}
+    assert listed["L3-etlook"]["model"] == "etlook"
+    assert "lsasaf" in listed["L3-etlook"]["logins"] and "viirs.snpp" in listed["L3-se_root"]["sources"]
+    assert pywapor.recipe_sets()["WaPOR-L3"][:2] == ["L3-se_root", "L3-etlook"]

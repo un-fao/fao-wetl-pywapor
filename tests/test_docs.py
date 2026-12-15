@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_every_public_name_is_on_the_api_page():
     page = (ROOT / "docs" / "api.rst").read_text(encoding="utf8")
     names = [name for name in pywapor.__all__ if not name.startswith("_")]
-    assert [name for name in names if f":: pywapor.{name}\n" not in page] == []
+    assert [name for name in names if f":: pywapor.{name}\n" not in page.replace("()\n", "\n")] == []
 
 
 def test_every_example_is_on_the_examples_page():

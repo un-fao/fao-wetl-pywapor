@@ -29,16 +29,16 @@ def project(folder):
 def two_revisions(monkeypatch):
     """The recipes as a later pywapor would have them: a revision 2 of the soil moisture and of what reads it.
 
-    ``L3-RSM-D@2`` takes another nd_max, and ``L3-AETI-D@2`` and ``L3-NPP-D@2`` read it.
+    ``L3-se_root@2`` takes another nd_max, and ``L3-etlook@2`` and ``L3-cfix@2`` read it.
     """
     index = copy.deepcopy(recipe.index())
     texts = {}
-    for name in ("L3-RSM-D", "L3-AETI-D", "L3-NPP-D"):
+    for name in ("L3-se_root", "L3-etlook", "L3-cfix"):
         data = recipe.released(name, 1)
         data["revision"] = 2
-        if name != "L3-RSM-D":
-            data["reads"] = {"L3-RSM-D": 2}
-        if name != "L3-NPP-D":                               # C-Fix has no nd_max: its revision 2 only reads the new one
+        if name != "L3-se_root":
+            data["reads"] = {"L3-se_root": 2}
+        if name != "L3-cfix":                               # C-Fix has no nd_max: its revision 2 only reads the new one
             model = next(step for stage in data["stages"] for slot in stage.get("derive", ())
                          for step in slot["steps"] if step["step"] == "model")
             model["params"]["normalized_difference_vegetation_index_at_full_vegetation"] = 0.9
