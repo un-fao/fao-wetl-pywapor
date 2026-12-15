@@ -256,6 +256,8 @@ it is <code class="docutils literal notranslate"><span class="pre">project.plan<
 WaPOR’s codes (<code class="docutils literal notranslate"><span class="pre">L3-T-D</span></code>).</p></li>
 <li><p>Recipes are data with numbered revisions that never change. A project
 folder pins the revision of each recipe it uses, in <code class="docutils literal notranslate"><span class="pre">pywapor.json</span></code>.</p></li>
+<li><p>The first project of a session looks on PyPI for a newer pywapor, and warns
+when there is one. <code class="docutils literal notranslate"><span class="pre">PYWAPOR_NO_UPDATE_CHECK=1</span></code> turns that off.</p></li>
 <li><p>Daily values with <code class="docutils literal notranslate"><span class="pre">project.open(layer,</span> <span class="pre">daily=True)</span></code>.</p></li>
 </ul>
 </section>

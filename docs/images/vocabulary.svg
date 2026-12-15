@@ -1,81 +1,150 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 626" width="1200" height="626" role="img" aria-labelledby="t d">
-  <title id="t">Projects, recipe sets, recipes and layers in pywapor</title>
-  <desc id="d">A project is a folder, an area and a period. The recipe set WaPOR-L3, loaded into it, holds four recipes. L3-se_root runs SE_root and makes L3-RSM-D. L3-etlook runs ETLook and makes L3-E-D, L3-T-D, L3-I-D, L3-AETI-D. L3-cfix runs C-Fix and makes L3-NPP-D. L3-ndvi_quality runs NDVI quality and makes L3-QUAL-NDVI-D.</desc>
-  <rect x="10" y="24" width="1180" height="592" rx="16" fill="#f1eef8"/>
-  <path d="M144.2 24H1174a16 16 0 0 1 16 16V600a16 16 0 0 1 -16 16H26a16 16 0 0 1 -16 -16V40a16 16 0 0 1 16 -16H23" fill="none" stroke="#5b4a8a" stroke-width="2"/>
-  <text x="32" y="34.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="30" font-weight="700" fill="#5b4a8a" text-anchor="start">Project</text>
-  <text x="32" y="72" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#4d5b68" text-anchor="start">where and when: a folder, an area and a period</text>
-  <rect x="32" y="90" width="300" height="44" rx="8" fill="#ffffff" stroke="#5b4a8a" stroke-width="1.5"/>
-  <text x="46" y="119" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="700" fill="#5b4a8a" text-anchor="start">Folder</text>
-  <text x="128" y="119" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="17" font-weight="400" fill="#22303c" text-anchor="start">my_project</text>
-  <rect x="346" y="90" width="420" height="44" rx="8" fill="#ffffff" stroke="#5b4a8a" stroke-width="1.5"/>
-  <text x="360" y="119" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="700" fill="#5b4a8a" text-anchor="start">Area</text>
-  <text x="424" y="119" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="17" font-weight="400" fill="#22303c" text-anchor="start">37.30, -0.76, 37.38, -0.68</text>
-  <rect x="780" y="90" width="388" height="44" rx="8" fill="#ffffff" stroke="#5b4a8a" stroke-width="1.5"/>
-  <text x="794" y="119" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="700" fill="#5b4a8a" text-anchor="start">Period</text>
-  <text x="874" y="119" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="17" font-weight="400" fill="#22303c" text-anchor="start">2025-01-01 to 2025-01-10</text>
-  <rect x="32" y="166" width="1136" height="430" rx="14" fill="#e4f0f4"/>
-  <path d="M302.4 166H1154a14 14 0 0 1 14 14V582a14 14 0 0 1 -14 14H46a14 14 0 0 1 -14 -14V180a14 14 0 0 1 14 -14H44.2" fill="none" stroke="#1f6f8b" stroke-width="2"/>
-  <text x="52" y="175.1" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="26" font-weight="700" fill="#1f6f8b" text-anchor="start">Recipe set</text>
-  <text x="193.4" y="175.1" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="21" font-weight="700" fill="#22303c" text-anchor="start">WaPOR-L3</text>
-  <text x="52" y="206" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#4d5b68" text-anchor="start">a group of recipes, for any area and period</text>
-  <rect x="52" y="238" width="210.8" height="296" rx="10" fill="#fdf1e3"/>
-  <path d="M140 238H252.8a10 10 0 0 1 10 10V524a10 10 0 0 1 -10 10H62a10 10 0 0 1 -10 -10V248a10 10 0 0 1 10 -10H62" fill="none" stroke="#a85b12" stroke-width="2"/>
-  <text x="68" y="245" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="700" fill="#a85b12" text-anchor="start">Recipe</text>
-  <text x="68" y="278" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="19" font-weight="700" fill="#22303c" text-anchor="start">L3-se_root</text>
-  <text x="68" y="304" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#4d5b68" text-anchor="start">runs SE_root</text>
-  <rect x="64" y="334" width="186.8" height="82" rx="8" fill="#e3f3e8"/>
-  <path d="M125 334H242.8a8 8 0 0 1 8 8V408a8 8 0 0 1 -8 8H72a8 8 0 0 1 -8 -8V342a8 8 0 0 1 8 -8H73.2" fill="none" stroke="#2f7d4f" stroke-width="1.5"/>
-  <text x="78" y="339.6" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#2f7d4f" text-anchor="start">Layer</text>
-  <text x="157.4" y="374" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="18" font-weight="700" fill="#22303c" text-anchor="middle">L3-RSM-D</text>
-  <text x="157.4" y="399" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#4d5b68" text-anchor="middle">root zone soil moisture</text>
-  <rect x="276.8" y="238" width="421.6" height="296" rx="10" fill="#fdf1e3"/>
-  <path d="M364.8 238H688.4a10 10 0 0 1 10 10V524a10 10 0 0 1 -10 10H286.8a10 10 0 0 1 -10 -10V248a10 10 0 0 1 10 -10H286.8" fill="none" stroke="#a85b12" stroke-width="2"/>
-  <text x="292.8" y="245" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="700" fill="#a85b12" text-anchor="start">Recipe</text>
-  <text x="292.8" y="278" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="19" font-weight="700" fill="#22303c" text-anchor="start">L3-etlook</text>
-  <text x="292.8" y="304" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#4d5b68" text-anchor="start">runs ETLook</text>
-  <rect x="288.8" y="334" width="193.8" height="82" rx="8" fill="#e3f3e8"/>
-  <path d="M349.8 334H474.6a8 8 0 0 1 8 8V408a8 8 0 0 1 -8 8H296.8a8 8 0 0 1 -8 -8V342a8 8 0 0 1 8 -8H298" fill="none" stroke="#2f7d4f" stroke-width="1.5"/>
-  <text x="302.8" y="339.6" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#2f7d4f" text-anchor="start">Layer</text>
-  <text x="385.7" y="374" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="18" font-weight="700" fill="#22303c" text-anchor="middle">L3-E-D</text>
-  <text x="385.7" y="399" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#4d5b68" text-anchor="middle">evaporation</text>
-  <rect x="492.6" y="334" width="193.8" height="82" rx="8" fill="#e3f3e8"/>
-  <path d="M553.6 334H678.4a8 8 0 0 1 8 8V408a8 8 0 0 1 -8 8H500.6a8 8 0 0 1 -8 -8V342a8 8 0 0 1 8 -8H501.8" fill="none" stroke="#2f7d4f" stroke-width="1.5"/>
-  <text x="506.6" y="339.6" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#2f7d4f" text-anchor="start">Layer</text>
-  <text x="589.5" y="374" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="18" font-weight="700" fill="#22303c" text-anchor="middle">L3-T-D</text>
-  <text x="589.5" y="399" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#4d5b68" text-anchor="middle">transpiration</text>
-  <rect x="288.8" y="434" width="193.8" height="82" rx="8" fill="#e3f3e8"/>
-  <path d="M349.8 434H474.6a8 8 0 0 1 8 8V508a8 8 0 0 1 -8 8H296.8a8 8 0 0 1 -8 -8V442a8 8 0 0 1 8 -8H298" fill="none" stroke="#2f7d4f" stroke-width="1.5"/>
-  <text x="302.8" y="439.6" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#2f7d4f" text-anchor="start">Layer</text>
-  <text x="385.7" y="474" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="18" font-weight="700" fill="#22303c" text-anchor="middle">L3-I-D</text>
-  <text x="385.7" y="499" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#4d5b68" text-anchor="middle">interception</text>
-  <rect x="492.6" y="434" width="193.8" height="82" rx="8" fill="#e3f3e8"/>
-  <path d="M553.6 434H678.4a8 8 0 0 1 8 8V508a8 8 0 0 1 -8 8H500.6a8 8 0 0 1 -8 -8V442a8 8 0 0 1 8 -8H501.8" fill="none" stroke="#2f7d4f" stroke-width="1.5"/>
-  <text x="506.6" y="439.6" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#2f7d4f" text-anchor="start">Layer</text>
-  <text x="589.5" y="474" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="18" font-weight="700" fill="#22303c" text-anchor="middle">L3-AETI-D</text>
-  <text x="589.5" y="499" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#4d5b68" text-anchor="middle">the sum of E, T and I</text>
-  <rect x="712.4" y="238" width="210.8" height="296" rx="10" fill="#fdf1e3"/>
-  <path d="M800.4 238H913.2a10 10 0 0 1 10 10V524a10 10 0 0 1 -10 10H722.4a10 10 0 0 1 -10 -10V248a10 10 0 0 1 10 -10H722.4" fill="none" stroke="#a85b12" stroke-width="2"/>
-  <text x="728.4" y="245" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="700" fill="#a85b12" text-anchor="start">Recipe</text>
-  <text x="728.4" y="278" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="19" font-weight="700" fill="#22303c" text-anchor="start">L3-cfix</text>
-  <text x="728.4" y="304" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#4d5b68" text-anchor="start">runs C-Fix</text>
-  <rect x="724.4" y="334" width="186.8" height="82" rx="8" fill="#e3f3e8"/>
-  <path d="M785.4 334H903.2a8 8 0 0 1 8 8V408a8 8 0 0 1 -8 8H732.4a8 8 0 0 1 -8 -8V342a8 8 0 0 1 8 -8H733.6" fill="none" stroke="#2f7d4f" stroke-width="1.5"/>
-  <text x="738.4" y="339.6" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#2f7d4f" text-anchor="start">Layer</text>
-  <text x="817.8" y="374" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="18" font-weight="700" fill="#22303c" text-anchor="middle">L3-NPP-D</text>
-  <text x="817.8" y="399" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#4d5b68" text-anchor="middle">net primary production</text>
-  <rect x="937.2" y="238" width="210.8" height="296" rx="10" fill="#fdf1e3"/>
-  <path d="M1025.2 238H1138a10 10 0 0 1 10 10V524a10 10 0 0 1 -10 10H947.2a10 10 0 0 1 -10 -10V248a10 10 0 0 1 10 -10H947.2" fill="none" stroke="#a85b12" stroke-width="2"/>
-  <text x="953.2" y="245" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="700" fill="#a85b12" text-anchor="start">Recipe</text>
-  <text x="953.2" y="278" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="19" font-weight="700" fill="#22303c" text-anchor="start">L3-ndvi_quality</text>
-  <text x="953.2" y="304" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#4d5b68" text-anchor="start">runs NDVI quality</text>
-  <rect x="949.2" y="334" width="186.8" height="82" rx="8" fill="#e3f3e8"/>
-  <path d="M1010.2 334H1128a8 8 0 0 1 8 8V408a8 8 0 0 1 -8 8H957.2a8 8 0 0 1 -8 -8V342a8 8 0 0 1 8 -8H958.4" fill="none" stroke="#2f7d4f" stroke-width="1.5"/>
-  <text x="963.2" y="339.6" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#2f7d4f" text-anchor="start">Layer</text>
-  <text x="1042.6" y="374" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="18" font-weight="700" fill="#22303c" text-anchor="middle">L3-QUAL-NDVI-D</text>
-  <text x="1042.6" y="399" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#4d5b68" text-anchor="middle">age of the NDVI</text>
-  <text x="52" y="572" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="700" fill="#a85b12" text-anchor="start">Recipe</text>
-  <text x="126" y="572" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#4d5b68" text-anchor="start">a model run on chosen data; it makes one or more layers</text>
-  <text x="740" y="572" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="700" fill="#2f7d4f" text-anchor="start">Layer</text>
-  <text x="802" y="572" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#4d5b68" text-anchor="start">one variable, by its WaPOR code</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 1190" width="760" height="1190" role="img" aria-labelledby="title description">
+  <title id="title">From project and recipe set to plan to layers in pywapor</title>
+  <desc id="description">A project (folder, area, period) and a recipe set (WaPOR-L3) together make a plan. Each recipe takes inputs through preprocessing to a model, and outputs layers. L3-etlook and L3-cfix read the soil moisture of L3-se_root. L3-se_root runs SE_root and outputs L3-RSM-D. L3-etlook runs ETLook and outputs L3-E-D, L3-T-D, L3-I-D, L3-AETI-D. L3-cfix runs C-Fix and outputs L3-NPP-D. L3-ndvi_quality runs NDVI quality and outputs L3-QUAL-NDVI-D.</desc>
+  <rect x="10" y="24" width="740" height="122" rx="14" fill="#f1eef8" fill-opacity="0.85"/>
+  <path d="M129.4 24H736a14 14 0 0 1 14 14V132a14 14 0 0 1 -14 14H24a14 14 0 0 1 -14 -14V38a14 14 0 0 1 14 -14H24.2" fill="none" stroke="#5b4a8a" stroke-width="2" stroke-linejoin="round"/>
+  <text x="32" y="33.1" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="26" font-weight="700" fill="#5b4a8a" text-anchor="start">Project</text>
+  <text x="28" y="64" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="400" fill="#4d5b68" text-anchor="start">where and when</text>
+  <rect x="28" y="78" width="160" height="52" rx="8" fill="#ffffff" fill-opacity="0.85" stroke="#5b4a8a" stroke-width="1.5"/>
+  <text x="40" y="99" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#5b4a8a" text-anchor="start">Folder</text>
+  <text x="40" y="120" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14.5" font-weight="400" fill="#22303c" text-anchor="start">my_project</text>
+  <rect x="196" y="78" width="276" height="52" rx="8" fill="#ffffff" fill-opacity="0.85" stroke="#5b4a8a" stroke-width="1.5"/>
+  <text x="208" y="99" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#5b4a8a" text-anchor="start">Area</text>
+  <text x="208" y="120" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14.5" font-weight="400" fill="#22303c" text-anchor="start">37.30, -0.76, 37.38, -0.68</text>
+  <rect x="480" y="78" width="252" height="52" rx="8" fill="#ffffff" fill-opacity="0.85" stroke="#5b4a8a" stroke-width="1.5"/>
+  <text x="492" y="99" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#5b4a8a" text-anchor="start">Period</text>
+  <text x="492" y="120" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14.5" font-weight="400" fill="#22303c" text-anchor="start">2025-01-01 to 2025-01-10</text>
+  <circle cx="380" cy="177" r="15" fill="#44546a"/>
+  <path d="M373 177h14M380 170v14" fill="none" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="10" y="208" width="740" height="508" rx="14" fill="#e4f0f4" fill-opacity="0.85"/>
+  <path d="M281.7 208H736a14 14 0 0 1 14 14V702a14 14 0 0 1 -14 14H24a14 14 0 0 1 -14 -14V222a14 14 0 0 1 14 -14H20.2" fill="none" stroke="#1f6f8b" stroke-width="2" stroke-linejoin="round"/>
+  <text x="28" y="217.1" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="26" font-weight="700" fill="#1f6f8b" text-anchor="start">Recipe Set</text>
+  <text x="172.7" y="217.1" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="21" font-weight="700" fill="#22303c" text-anchor="start">WaPOR-L3</text>
+  <text x="28" y="248" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="400" fill="#4d5b68" text-anchor="start">what: a group of recipes, for any area and period</text>
+  <rect x="62" y="280" width="670" height="86" rx="10" fill="#fdf1e3" fill-opacity="0.85"/>
+  <path d="M230.5 280H722a10 10 0 0 1 10 10V356a10 10 0 0 1 -10 10H72a10 10 0 0 1 -10 -10V290a10 10 0 0 1 10 -10H72.9" fill="none" stroke="#a85b12" stroke-width="2" stroke-linejoin="round"/>
+  <text x="78" y="285.9" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#a85b12" text-anchor="start">Recipe</text>
+  <text x="141.1" y="285.9" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" font-weight="700" fill="#22303c" text-anchor="start">L3-se_root</text>
+  <text x="78" y="312" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#a85b12" text-anchor="start">Inputs</text>
+  <text x="78" y="333" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#4d5b68" text-anchor="start">VIIRS, Sentinel-2,</text>
+  <text x="78" y="352" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#4d5b68" text-anchor="start">weather, elevation</text>
+  <text x="330" y="312" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#a85b12" text-anchor="start">Preprocessing</text>
+  <text x="330" y="333" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#4d5b68" text-anchor="start">cloud masks,</text>
+  <text x="330" y="352" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#4d5b68" text-anchor="start">sharpening to 20 m</text>
+  <text x="576" y="312" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#a85b12" text-anchor="start">Model</text>
+  <text x="576" y="333" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#4d5b68" text-anchor="start">SE_root</text>
+  <path d="M290 307H307" fill="none" stroke="#a85b12" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M314 307l-8 -4.8v9.6z" fill="#a85b12"/>
+  <path d="M536 307H553" fill="none" stroke="#a85b12" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M560 307l-8 -4.8v9.6z" fill="#a85b12"/>
+  <rect x="62" y="392" width="670" height="104" rx="10" fill="#fdf1e3" fill-opacity="0.85"/>
+  <path d="M222.1 392H722a10 10 0 0 1 10 10V486a10 10 0 0 1 -10 10H72a10 10 0 0 1 -10 -10V402a10 10 0 0 1 10 -10H72.9" fill="none" stroke="#a85b12" stroke-width="2" stroke-linejoin="round"/>
+  <text x="78" y="397.9" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#a85b12" text-anchor="start">Recipe</text>
+  <text x="141.1" y="397.9" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" font-weight="700" fill="#22303c" text-anchor="start">L3-etlook</text>
+  <text x="78" y="424" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#a85b12" text-anchor="start">Inputs</text>
+  <text x="78" y="445" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#4d5b68" text-anchor="start">Sentinel-2, weather,</text>
+  <text x="78" y="464" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#4d5b68" text-anchor="start">soil moisture, radiation,</text>
+  <text x="78" y="483" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#4d5b68" text-anchor="start">rainfall, land cover</text>
+  <text x="330" y="424" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#a85b12" text-anchor="start">Preprocessing</text>
+  <text x="330" y="445" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#4d5b68" text-anchor="start">cloud masks,</text>
+  <text x="330" y="464" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#4d5b68" text-anchor="start">smoothing over time,</text>
+  <text x="330" y="483" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#4d5b68" text-anchor="start">one 20 m grid</text>
+  <text x="576" y="424" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#a85b12" text-anchor="start">Model</text>
+  <text x="576" y="445" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#4d5b68" text-anchor="start">ETLook</text>
+  <path d="M290 419H307" fill="none" stroke="#a85b12" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M314 419l-8 -4.8v9.6z" fill="#a85b12"/>
+  <path d="M536 419H553" fill="none" stroke="#a85b12" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M560 419l-8 -4.8v9.6z" fill="#a85b12"/>
+  <rect x="62" y="522" width="670" height="86" rx="10" fill="#fdf1e3" fill-opacity="0.85"/>
+  <path d="M205.2 522H722a10 10 0 0 1 10 10V598a10 10 0 0 1 -10 10H72a10 10 0 0 1 -10 -10V532a10 10 0 0 1 10 -10H72.9" fill="none" stroke="#a85b12" stroke-width="2" stroke-linejoin="round"/>
+  <text x="78" y="528" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#a85b12" text-anchor="start">Recipe</text>
+  <text x="141.1" y="528" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" font-weight="700" fill="#22303c" text-anchor="start">L3-cfix</text>
+  <text x="78" y="554" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#a85b12" text-anchor="start">Inputs</text>
+  <text x="78" y="575" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#4d5b68" text-anchor="start">Sentinel-2, weather,</text>
+  <text x="78" y="594" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#4d5b68" text-anchor="start">soil moisture, land cover</text>
+  <text x="330" y="554" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#a85b12" text-anchor="start">Preprocessing</text>
+  <text x="330" y="575" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#4d5b68" text-anchor="start">cloud masks,</text>
+  <text x="330" y="594" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#4d5b68" text-anchor="start">smoothing over time</text>
+  <text x="576" y="554" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#a85b12" text-anchor="start">Model</text>
+  <text x="576" y="575" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#4d5b68" text-anchor="start">C-Fix</text>
+  <path d="M290 549H307" fill="none" stroke="#a85b12" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M314 549l-8 -4.8v9.6z" fill="#a85b12"/>
+  <path d="M536 549H553" fill="none" stroke="#a85b12" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M560 549l-8 -4.8v9.6z" fill="#a85b12"/>
+  <rect x="62" y="634" width="670" height="66" rx="10" fill="#fdf1e3" fill-opacity="0.85"/>
+  <path d="M272.6 634H722a10 10 0 0 1 10 10V690a10 10 0 0 1 -10 10H72a10 10 0 0 1 -10 -10V644a10 10 0 0 1 10 -10H72.9" fill="none" stroke="#a85b12" stroke-width="2" stroke-linejoin="round"/>
+  <text x="78" y="640" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#a85b12" text-anchor="start">Recipe</text>
+  <text x="141.1" y="640" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" font-weight="700" fill="#22303c" text-anchor="start">L3-ndvi_quality</text>
+  <text x="78" y="666" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#a85b12" text-anchor="start">Inputs</text>
+  <text x="78" y="687" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#4d5b68" text-anchor="start">Sentinel-2</text>
+  <text x="330" y="666" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#a85b12" text-anchor="start">Preprocessing</text>
+  <text x="330" y="687" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#4d5b68" text-anchor="start">cloud masks</text>
+  <text x="576" y="666" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#a85b12" text-anchor="start">Model</text>
+  <text x="576" y="687" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#4d5b68" text-anchor="start">NDVI quality</text>
+  <path d="M290 661H307" fill="none" stroke="#a85b12" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M314 661l-8 -4.8v9.6z" fill="#a85b12"/>
+  <path d="M536 661H553" fill="none" stroke="#a85b12" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M560 661l-8 -4.8v9.6z" fill="#a85b12"/>
+  <g opacity="0.5">
+  <path d="M61 335H46V444H53" fill="none" stroke="#a85b12" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M61 444l-9 -5.4v10.8z" fill="#a85b12"/>
+  </g>
+  <g opacity="0.5">
+  <path d="M61 311H30V565H53" fill="none" stroke="#a85b12" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M61 565l-9 -5.4v10.8z" fill="#a85b12"/>
+  </g>
+  <circle cx="380" cy="747" r="15" fill="#44546a"/>
+  <path d="M373 743h14M373 751h14" fill="none" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="10" y="778" width="740" height="160" rx="14" fill="#f3f5f8" fill-opacity="0.85"/>
+  <path d="M94.2 778H736a14 14 0 0 1 14 14V924a14 14 0 0 1 -14 14H24a14 14 0 0 1 -14 -14V792a14 14 0 0 1 14 -14H24.2" fill="none" stroke="#44546a" stroke-width="2" stroke-linejoin="round"/>
+  <text x="32" y="787.1" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="26" font-weight="700" fill="#44546a" text-anchor="start">Plan</text>
+  <text x="28" y="818" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="400" fill="#4d5b68" text-anchor="start">what a run builds: these recipes, over this area and period</text>
+  <rect x="28" y="834" width="704" height="36" rx="8" fill="#f1eef8" fill-opacity="0.85" stroke="#5b4a8a" stroke-width="1.5"/>
+  <text x="40" y="857" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="15" font-weight="700" fill="#22303c" text-anchor="start">my_project</text>
+  <text x="142" y="857" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#4d5b68" text-anchor="start">its area and period</text>
+  <rect x="10" y="978" width="740" height="202" rx="14" fill="#f5fbf7" fill-opacity="0.85"/>
+  <path d="M216.6 978H736a14 14 0 0 1 14 14V1166a14 14 0 0 1 -14 14H24a14 14 0 0 1 -14 -14V992a14 14 0 0 1 14 -14H118.2" fill="none" stroke="#2f7d4f" stroke-width="2" stroke-linejoin="round"/>
+  <text x="126" y="987.1" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="26" font-weight="700" fill="#2f7d4f" text-anchor="start">Layers</text>
+  <text x="28" y="1161" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="400" fill="#4d5b68" text-anchor="start">the output of a recipe: one variable each, per dekad</text>
+  <rect x="28" y="882" width="146" height="40" rx="8" fill="#fdf1e3" fill-opacity="0.85" stroke="#a85b12" stroke-width="1.5"/>
+  <text x="101" y="907" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14.5" font-weight="700" fill="#22303c" text-anchor="middle">L3-se_root</text>
+  <path d="M101 923V995" fill="none" stroke="#2f7d4f" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M101 1002l-5.4 -9h10.8z" fill="#2f7d4f"/>
+  <rect x="28" y="1004" width="146" height="126" rx="8" fill="#e3f3e8" fill-opacity="0.85" stroke="#2f7d4f" stroke-width="1.5"/>
+  <text x="101" y="1050" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="15" font-weight="700" fill="#22303c" text-anchor="middle">L3-RSM-D</text>
+  <text x="101" y="1074" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#4d5b68" text-anchor="middle">root zone</text>
+  <text x="101" y="1093" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#4d5b68" text-anchor="middle">soil moisture</text>
+  <rect x="184" y="882" width="236" height="40" rx="8" fill="#fdf1e3" fill-opacity="0.85" stroke="#a85b12" stroke-width="1.5"/>
+  <text x="302" y="907" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14.5" font-weight="700" fill="#22303c" text-anchor="middle">L3-etlook</text>
+  <path d="M302 923V995" fill="none" stroke="#2f7d4f" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M302 1002l-5.4 -9h10.8z" fill="#2f7d4f"/>
+  <rect x="184" y="1004" width="236" height="126" rx="10" fill="#f5fbf7" fill-opacity="0.85" stroke="#2f7d4f" stroke-width="1.5"/>
+  <rect x="190" y="1010" width="109" height="54.5" rx="8" fill="#e3f3e8" fill-opacity="0.85" stroke="#2f7d4f" stroke-width="1.5"/>
+  <text x="244.5" y="1034" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="15" font-weight="700" fill="#22303c" text-anchor="middle">L3-E-D</text>
+  <text x="244.5" y="1054" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#4d5b68" text-anchor="middle">evaporation</text>
+  <rect x="305" y="1010" width="109" height="54.5" rx="8" fill="#e3f3e8" fill-opacity="0.85" stroke="#2f7d4f" stroke-width="1.5"/>
+  <text x="359.5" y="1034" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="15" font-weight="700" fill="#22303c" text-anchor="middle">L3-T-D</text>
+  <text x="359.5" y="1054" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#4d5b68" text-anchor="middle">transpiration</text>
+  <rect x="190" y="1069.5" width="109" height="54.5" rx="8" fill="#e3f3e8" fill-opacity="0.85" stroke="#2f7d4f" stroke-width="1.5"/>
+  <text x="244.5" y="1093.5" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="15" font-weight="700" fill="#22303c" text-anchor="middle">L3-I-D</text>
+  <text x="244.5" y="1113.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#4d5b68" text-anchor="middle">interception</text>
+  <rect x="305" y="1069.5" width="109" height="54.5" rx="8" fill="#e3f3e8" fill-opacity="0.85" stroke="#2f7d4f" stroke-width="1.5"/>
+  <text x="359.5" y="1093.5" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="15" font-weight="700" fill="#22303c" text-anchor="middle">L3-AETI-D</text>
+  <text x="359.5" y="1113.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#4d5b68" text-anchor="middle">E + T + I</text>
+  <rect x="430" y="882" width="146" height="40" rx="8" fill="#fdf1e3" fill-opacity="0.85" stroke="#a85b12" stroke-width="1.5"/>
+  <text x="503" y="907" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14.5" font-weight="700" fill="#22303c" text-anchor="middle">L3-cfix</text>
+  <path d="M503 923V995" fill="none" stroke="#2f7d4f" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M503 1002l-5.4 -9h10.8z" fill="#2f7d4f"/>
+  <rect x="430" y="1004" width="146" height="126" rx="8" fill="#e3f3e8" fill-opacity="0.85" stroke="#2f7d4f" stroke-width="1.5"/>
+  <text x="503" y="1050" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="15" font-weight="700" fill="#22303c" text-anchor="middle">L3-NPP-D</text>
+  <text x="503" y="1074" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#4d5b68" text-anchor="middle">net primary</text>
+  <text x="503" y="1093" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#4d5b68" text-anchor="middle">production</text>
+  <rect x="586" y="882" width="146" height="40" rx="8" fill="#fdf1e3" fill-opacity="0.85" stroke="#a85b12" stroke-width="1.5"/>
+  <text x="659" y="907" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14.5" font-weight="700" fill="#22303c" text-anchor="middle">L3-ndvi_quality</text>
+  <path d="M659 923V995" fill="none" stroke="#2f7d4f" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M659 1002l-5.4 -9h10.8z" fill="#2f7d4f"/>
+  <rect x="586" y="1004" width="146" height="126" rx="8" fill="#e3f3e8" fill-opacity="0.85" stroke="#2f7d4f" stroke-width="1.5"/>
+  <text x="659" y="1050" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="15" font-weight="700" fill="#22303c" text-anchor="middle">L3-QUAL-NDVI-D</text>
+  <text x="659" y="1074" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#4d5b68" text-anchor="middle">age of</text>
+  <text x="659" y="1093" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#4d5b68" text-anchor="middle">the NDVI</text>
 </svg>

@@ -36,6 +36,10 @@ kept in the repository: the README, the API from the docstrings
 (`docs/api.rst`) and the scripts in `examples` (`docs/examples.rst`). A new
 public name or example has to be added to those two pages, and a test says so.
 
+`python tools/draw_vocabulary.py` draws the diagram of projects, recipe sets,
+plans and layers in `docs/images`. Its texts are in the script, which stops when
+the names of the recipes or their layers are no longer the released ones.
+
 ## Releases
 
 `./tag_release.sh [major|minor|patch|<version>]` builds the documentation as

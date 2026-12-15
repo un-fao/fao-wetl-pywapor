@@ -98,6 +98,8 @@ that follows the run, and daily values.
 
 ## Models, recipes and layers
 
+![A project (a folder, an area and a period) plus a recipe set (WaPOR-L3 and its four recipes) is a plan; each recipe in the plan makes one or more layers.](https://raw.githubusercontent.com/un-fao/fao-wetl-pywapor/main/docs/images/vocabulary.png)
+
 | Word | Meaning |
 |---|---|
 | layer | an output, by its WaPOR code: `L3-T-D` |

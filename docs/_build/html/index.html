@@ -245,7 +245,7 @@ has the API and the examples. Code written for version 3 does not run on
 version 4.</p>
 <section id="installation">
 <h2>Installation<a class="headerlink" href="#installation" title="Link to this heading">¶</a></h2>
-<p>pywapor needs Python 3.13 or later. It is installed in two steps, the same on
+<p>pywapor needs Python 3.12 or later. It is installed in two steps, the same on
 Windows, Linux and macOS: <a class="reference external" href="https://gdal.org">GDAL</a> and what is built on it with
 conda, then pywapor with pip.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>conda<span class="w"> </span>create<span class="w"> </span>-n<span class="w"> </span>pywapor<span class="w"> </span>-c<span class="w"> </span>conda-forge<span class="w"> </span><span class="nv">python</span><span class="o">=</span><span class="m">3</span>.13<span class="w"> </span>gdal<span class="w"> </span>libgdal-jp2openjpeg<span class="w"> </span>libgdal-netcdf<span class="w"> </span>libgdal-hdf5<span class="w"> </span>rasterio<span class="w"> </span>pyresample<span class="w"> </span>pykdtree
@@ -256,6 +256,59 @@ pip<span class="w"> </span>install<span class="w"> </span>pywapor
 <p>pip alone is not enough: PyPI has no ready-made GDAL. The three <code class="docutils literal notranslate"><span class="pre">libgdal-</span></code>
 packages let GDAL read the satellite and weather files (JPEG 2000, netCDF and
 HDF5), which conda’s <code class="docutils literal notranslate"><span class="pre">gdal</span></code> does not do by itself.</p>
+<p>The first project of a session looks on PyPI for a newer pywapor, and warns when
+there is one. Set the environment variable <code class="docutils literal notranslate"><span class="pre">PYWAPOR_NO_UPDATE_CHECK=1</span></code> to turn
+that off.</p>
+<section id="google-colab">
+<h3>Google Colab<a class="headerlink" href="#google-colab" title="Link to this heading">¶</a></h3>
+<p>Colab has GDAL already, so there pip is enough:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="o">%</span><span class="n">pip</span> <span class="n">install</span> <span class="s2">"pywapor @ git+https://github.com/un-fao/fao-wetl-pywapor.git@dev"</span>
+</pre></div>
+</div>
+<p>pip may end with an error about dependency conflicts with <code class="docutils literal notranslate"><span class="pre">google-colab</span></code>
+(pandas) and <code class="docutils literal notranslate"><span class="pre">datasets</span></code> (fsspec). pywapor is installed all the same, and does not
+use either package. Restart the runtime if Colab asks for it.</p>
+<p><code class="docutils literal notranslate"><span class="pre">project.set_passwords()</span></code> asks for the logins in the notebook, but they are lost
+when Colab deletes the runtime. To keep them, save them as Colab secrets: click
+the key icon in the left sidebar, add the names below with their values, and turn
+on <em>Notebook access</em> for each. Secrets belong to your Google account and are not
+shared with the notebook.</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Secret</p></th>
+<th class="head"><p>Where to get it</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ECMWF_DATASTORES_KEY</span></code></p></td>
+<td><p>the personal access token on your <a class="reference external" href="https://cds.climate.copernicus.eu/profile">Climate Data Store profile</a>. Also accept the licences of <a class="reference external" href="https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels?tab=download">ERA5</a> and <a class="reference external" href="https://cds.climate.copernicus.eu/datasets/sis-agrometeorological-indicators?tab=download">AgERA5</a>, at the bottom of each page</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">CDSE_S3_ACCESS_KEY</span></code>, <code class="docutils literal notranslate"><span class="pre">CDSE_S3_SECRET_KEY</span></code></p></td>
+<td><p>the <a class="reference external" href="https://eodata-s3keysmanager.dataspace.copernicus.eu/">Copernicus Data Space key manager</a>. The account also needs <a class="reference external" href="https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/ccm-how-to-register">access to the Copernicus DEM</a></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">LAADS_TOKEN</span></code></p></td>
+<td><p><em>Generate Token</em> on your <a class="reference external" href="https://urs.earthdata.nasa.gov/">NASA Earthdata profile</a>. Also approve <em>NASA GESDISC DATA ARCHIVE</em> there, under <em>Applications</em></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">LSASAF_USERNAME</span></code>, <code class="docutils literal notranslate"><span class="pre">LSASAF_PASSWORD</span></code></p></td>
+<td><p>your <a class="reference external" href="https://lsa-saf.eumetsat.int">LSA SAF</a> account</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Then run this in every new session, before <code class="docutils literal notranslate"><span class="pre">project.run()</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">google.colab</span><span class="w"> </span><span class="kn">import</span> <span class="n">userdata</span>
+
+<span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"ECMWF_DATASTORES_KEY"</span><span class="p">,</span> <span class="s2">"CDSE_S3_ACCESS_KEY"</span><span class="p">,</span> <span class="s2">"CDSE_S3_SECRET_KEY"</span><span class="p">,</span>
+             <span class="s2">"LAADS_TOKEN"</span><span class="p">,</span> <span class="s2">"LSASAF_USERNAME"</span><span class="p">,</span> <span class="s2">"LSASAF_PASSWORD"</span><span class="p">]:</span>
+    <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">userdata</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The Earthdata token (60 days) and the Copernicus Data Space keys expire: replace
+the secret when they do. The project folder is deleted with the runtime too, so
+copy what you want to keep to Google Drive or download it.</p>
+</section>
 </section>
 <section id="a-first-run">
 <h2>A first run<a class="headerlink" href="#a-first-run" title="Link to this heading">¶</a></h2>
@@ -281,6 +334,7 @@ that follows the run, and daily values.</p>
 </section>
 <section id="models-recipes-and-layers">
 <h2>Models, recipes and layers<a class="headerlink" href="#models-recipes-and-layers" title="Link to this heading">¶</a></h2>
+<p><img alt="A project (a folder, an area and a period) plus a recipe set (WaPOR-L3 and its four recipes) is a plan; each recipe in the plan makes one or more layers." src="https://raw.githubusercontent.com/un-fao/fao-wetl-pywapor/main/docs/images/vocabulary.png" /></p>
 <div class="table-wrapper colwidths-auto docutils container">
 <table class="docutils align-default">
 <thead>
@@ -456,7 +510,10 @@ same, so keep them with the layers that matter.</p></li>
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">pywapor</a><ul>
-<li><a class="reference internal" href="#installation">Installation</a></li>
+<li><a class="reference internal" href="#installation">Installation</a><ul>
+<li><a class="reference internal" href="#google-colab">Google Colab</a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#a-first-run">A first run</a></li>
 <li><a class="reference internal" href="#models-recipes-and-layers">Models, recipes and layers</a></li>
 <li><a class="reference internal" href="#changing-a-parameter">Changing a parameter</a></li>
