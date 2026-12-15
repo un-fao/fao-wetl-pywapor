@@ -56,12 +56,12 @@ RECIPES = (
     Recipe(
         "L3-se_root", "SE_root",
         inputs=("VIIRS, Sentinel-2,", "weather, elevation"),
-        preprocessing=("cloud masks,", "sharpening to 20 m"),
+        preprocessing=("cloud masks,", "smoothing over time,", "sharpening to 20 m"),
         layers={"L3-RSM-D": ("root zone", "soil moisture")},
     ),
     Recipe(
         "L3-etlook", "ETLook",
-        inputs=("Sentinel-2, weather,", "soil moisture, radiation,", "rainfall, land cover"),
+        inputs=("Sentinel-2, weather,", "soil moisture, radiation,", "rainfall, land cover, elevation"),
         preprocessing=("cloud masks,", "smoothing over time,", "one 20 m grid"),
         layers={
             "L3-E-D": ("evaporation",),
@@ -72,7 +72,7 @@ RECIPES = (
     ),
     Recipe(
         "L3-cfix", "C-Fix",
-        inputs=("Sentinel-2, weather,", "soil moisture, land cover"),
+        inputs=("Sentinel-2, weather,", "soil moisture, radiation,", "land cover, elevation"),
         preprocessing=("cloud masks,", "smoothing over time"),
         layers={"L3-NPP-D": ("net primary", "production")},
     ),
@@ -90,7 +90,7 @@ SOIL_MOISTURE_TO = ("L3-etlook", "L3-cfix")
 
 # --- How it looks ----------------------------------------------------------
 
-WIDTH, HEIGHT = 760, 1190
+WIDTH, HEIGHT = 760, 1226
 PNG_SCALE = 2.5
 BOX_OPACITY = 0.85
 
@@ -192,7 +192,7 @@ def draw_project(d: Drawing) -> None:
 
 
 def draw_recipe_set(d: Drawing) -> None:
-    d.labelled_box(10, 208, 740, 508, SET, "Recipe Set", 26, name=RECIPE_SET, inset=18)
+    d.labelled_box(10, 208, 740, 544, SET, "Recipe Set", 26, name=RECIPE_SET, inset=18)
     d.text(28, 248, "what: a group of recipes, for any area and period", 17, MUTED)
     color = RECIPE[0]
     middle = {}
@@ -219,32 +219,32 @@ def draw_recipe_set(d: Drawing) -> None:
 
 
 def draw_plan_and_layers(d: Drawing) -> None:
-    d.labelled_box(10, 778, 740, 160, PLAN, "Plan", 26)
-    d.text(28, 818, "what a run builds: these recipes, over this area and period", 17, MUTED)
-    d.box(28, 834, 704, 36, PROJECT)
-    d.text(40, 857, FOLDER, 15, bold=True, mono=True)
-    d.text(142, 857, "its area and period", 15, MUTED)
+    d.labelled_box(10, 814, 740, 160, PLAN, "Plan", 26)
+    d.text(28, 854, "what a run builds: these recipes, over this area and period", 17, MUTED)
+    d.box(28, 870, 704, 36, PROJECT)
+    d.text(40, 893, FOLDER, 15, bold=True, mono=True)
+    d.text(142, 893, "its area and period", 15, MUTED)
     # The label stands right of the first arrow.
-    d.labelled_box(10, 978, 740, 202, LAYERS, "Layers", 26, inset=116)
-    d.text(28, 1161, "the output of a recipe: one variable each, per dekad", 17, MUTED)
+    d.labelled_box(10, 1014, 740, 202, LAYERS, "Layers", 26, inset=116)
+    d.text(28, 1197, "the output of a recipe: one variable each, per dekad", 17, MUTED)
 
     x = 28
     for recipe in RECIPES:
         w = 146 if len(recipe.layers) == 1 else 236
         center = x + w / 2
-        d.box(x, 882, w, 40, RECIPE)
-        d.text(center, 907, recipe.name, 14.5, bold=True, mono=True, anchor="middle")
-        d.line(f"M{_n(center)} 923V995", LAYER[0])
-        d.head(center, 1002, LAYER[0], down=True)
+        d.box(x, 918, w, 40, RECIPE)
+        d.text(center, 943, recipe.name, 14.5, bold=True, mono=True, anchor="middle")
+        d.line(f"M{_n(center)} 959V1031", LAYER[0])
+        d.head(center, 1038, LAYER[0], down=True)
         if len(recipe.layers) == 1:
             (code, lines), = recipe.layers.items()
-            d.box(x, 1004, w, 126, LAYER)
-            d.text(center, 1050, code, 15, bold=True, mono=True, anchor="middle")
-            d.lines(center, 1074, lines, anchor="middle")
+            d.box(x, 1040, w, 126, LAYER)
+            d.text(center, 1086, code, 15, bold=True, mono=True, anchor="middle")
+            d.lines(center, 1110, lines, anchor="middle")
         else:
-            d.box(x, 1004, w, 126, LAYERS, radius=10)
+            d.box(x, 1040, w, 126, LAYERS, radius=10)
             for i, (code, lines) in enumerate(recipe.layers.items()):
-                left, top = x + 6 + (i % 2) * 115, 1010 + (i // 2) * 59.5
+                left, top = x + 6 + (i % 2) * 115, 1046 + (i // 2) * 59.5
                 d.box(left, top, 109, 54.5, LAYER)
                 d.text(left + 54.5, top + 24, code, 15, bold=True, mono=True, anchor="middle")
                 d.lines(left + 54.5, top + 44, lines, anchor="middle")
@@ -256,7 +256,7 @@ def draw() -> str:
     draw_project(d)
     d.sign(WIDTH // 2, 177, "+")
     draw_recipe_set(d)
-    d.sign(WIDTH // 2, 747, "=")
+    d.sign(WIDTH // 2, 783, "=")
     draw_plan_and_layers(d)
     return d.svg(
         "From project and recipe set to plan to layers in pywapor",
