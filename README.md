@@ -14,19 +14,19 @@ version 4.
 
 ## Installation
 
-pywapor needs Python 3.13 or later. With conda, in a new environment:
+pywapor needs Python 3.13 or later. It is installed in two steps, the same on
+Windows, Linux and macOS: [GDAL](https://gdal.org) and what is built on it with
+conda, then pywapor with pip.
 
 ```bash
-conda create -n pywapor -c conda-forge pywapor
+conda create -n pywapor -c conda-forge python=3.13 gdal libgdal-jp2openjpeg libgdal-netcdf libgdal-hdf5 rasterio pyresample pykdtree
+conda activate pywapor
+pip install pywapor
 ```
 
-With pip, install [GDAL](https://gdal.org) yourself first, with its headers: pip
-only builds the Python bindings, which have to be of the same version as the
-library.
-
-```bash
-pip install "gdal==$(gdal-config --version)" pywapor
-```
+pip alone is not enough: PyPI has no ready-made GDAL. The three `libgdal-`
+packages let GDAL read the satellite and weather files (JPEG 2000, netCDF and
+HDF5), which conda's `gdal` does not do by itself.
 
 ## A first run
 

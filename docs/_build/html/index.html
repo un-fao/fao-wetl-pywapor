@@ -245,16 +245,17 @@ has the API and the examples. Code written for version 3 does not run on
 version 4.</p>
 <section id="installation">
 <h2>Installation<a class="headerlink" href="#installation" title="Link to this heading">¶</a></h2>
-<p>pywapor needs Python 3.13 or later. With conda, in a new environment:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>conda<span class="w"> </span>create<span class="w"> </span>-n<span class="w"> </span>pywapor<span class="w"> </span>-c<span class="w"> </span>conda-forge<span class="w"> </span>pywapor
+<p>pywapor needs Python 3.13 or later. It is installed in two steps, the same on
+Windows, Linux and macOS: <a class="reference external" href="https://gdal.org">GDAL</a> and what is built on it with
+conda, then pywapor with pip.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>conda<span class="w"> </span>create<span class="w"> </span>-n<span class="w"> </span>pywapor<span class="w"> </span>-c<span class="w"> </span>conda-forge<span class="w"> </span><span class="nv">python</span><span class="o">=</span><span class="m">3</span>.13<span class="w"> </span>gdal<span class="w"> </span>libgdal-jp2openjpeg<span class="w"> </span>libgdal-netcdf<span class="w"> </span>libgdal-hdf5<span class="w"> </span>rasterio<span class="w"> </span>pyresample<span class="w"> </span>pykdtree
+conda<span class="w"> </span>activate<span class="w"> </span>pywapor
+pip<span class="w"> </span>install<span class="w"> </span>pywapor
 </pre></div>
 </div>
-<p>With pip, install <a class="reference external" href="https://gdal.org">GDAL</a> yourself first, with its headers: pip
-only builds the Python bindings, which have to be of the same version as the
-library.</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"gdal==</span><span class="k">$(</span>gdal-config<span class="w"> </span>--version<span class="k">)</span><span class="s2">"</span><span class="w"> </span>pywapor
-</pre></div>
-</div>
+<p>pip alone is not enough: PyPI has no ready-made GDAL. The three <code class="docutils literal notranslate"><span class="pre">libgdal-</span></code>
+packages let GDAL read the satellite and weather files (JPEG 2000, netCDF and
+HDF5), which conda’s <code class="docutils literal notranslate"><span class="pre">gdal</span></code> does not do by itself.</p>
 </section>
 <section id="a-first-run">
 <h2>A first run<a class="headerlink" href="#a-first-run" title="Link to this heading">¶</a></h2>
