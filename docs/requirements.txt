@@ -1,0 +1,6 @@
+# What the docs are built with (build_docs.sh installs these in docs/.venv).
+# pywapor itself is read from ../src and imports none of its libraries at load,
+# so they are not needed here.
+sphinx>=8,<10
+furo
+myst-parser>=4

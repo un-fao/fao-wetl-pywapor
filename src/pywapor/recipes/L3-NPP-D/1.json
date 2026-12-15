@@ -1,0 +1,1867 @@
+{
+ "format": 1,
+ "recipe": "L3-NPP-D",
+ "revision": 1,
+ "level": 3,
+ "title": "Net primary production, 20 m, per dekad",
+ "comment": "The wiki's 'Net Primary Production' with surflux's C-Fix: NPPmax per day from the minimum and maximum temperature, the radiation and the year's CO2; its mean per dekad; times the fAPAR of the dekad's NDVI (the wiki's quartic), the soil moisture stress of the dekad's soil moisture and the light use efficiency of the pixel's WorldCover class. The inputs it shares with L3-AETI-D (NDVI, soil moisture, mean temperature, radiation, elevation) are that recipe's, spec for spec, so their slots are the same stores. At Mwea over the first dekad of 2025 it is 0.071 gC/m2/day under WaPOR's layer on 5.09, 0.164 off a pixel, r 0.97.",
+ "grid": {
+  "kind": "utm"
+ },
+ "example": {
+  "name": "Mwea, Kenya",
+  "bb": [
+   37.255,
+   -0.806,
+   37.455,
+   -0.605
+  ],
+  "period": [
+   "2025-01-01",
+   "2025-03-31"
+  ]
+ },
+ "reads": {
+  "L3-RSM-D": 1
+ },
+ "rules": [
+  {
+   "name": "radiation outside MSG's 0 degree disc",
+   "comment": "The daily solar radiation is LSA SAF's where MSG's 0 degree disc sees and GEOS-5's hourly means elsewhere. The box is where this recipe takes the disc for seeing: within 60 degrees of 0 N 0 E either way. WaPOR's own limit is not published.",
+   "unless_inside": [
+    {
+     "x_range": [
+      -60,
+      60
+     ],
+     "y_range": [
+      -60,
+      60
+     ]
+    }
+   ],
+   "set": [
+    {
+     "stage": "daily",
+     "path": [
+      "daily_surface_downwelling_shortwave_flux_in_air",
+      "products"
+     ],
+     "value": [
+      "geos5.fp-radiation-mean"
+     ]
+    }
+   ]
+  }
+ ],
+ "stages": [
+  {
+   "name": "daily",
+   "config": {
+    "masks": {
+     "comment": "As L3-AETI-D: WaPOR's level 3 cloud mask, KappaMask's class clear less the pixels within 40 m of one that is not, on the products of the day.",
+     "sentinel-2-aws.20m": "kappamask"
+    },
+    "time": {
+     "axis": "daily",
+     "hour": 12,
+     "clock": "local_solar",
+     "comment": "As L3-AETI-D: one step per date of the period, which is whole dekads, at local solar noon. NPPmax is made per day (the wiki's 'Net Primary Production', 'Processing approach')."
+    },
+    "normalized_difference_vegetation_index": {
+     "comment": "As L3-AETI-D, the same slot: Sentinel-2's bands 8 and 4 under the mask, Whittaker at 1000 on days, lifted once after Chen et al. (2004), read 60 days before the period and 70 after, what the smoother leaves empty filled after Weiss et al. (2014). The wiki's fAPAR is made from it ('Photosynthetically Active Radiation': 'smoothed and gap-filled NDVIs are used as input, no further processing of the fAPAR is needed'). Sentinel-2's own 20 m grid, which is WaPOR's: the grid of the cube.",
+     "products": [
+      "sentinel-2-aws.20m"
+     ],
+     "space_dim": null,
+     "time_dim": {
+      "variable": "time",
+      "method": {
+       "name": "whittaker",
+       "lmbda_days": 1000,
+       "lift": "upper",
+       "bounds": "valid_range",
+       "lead_in_days": 60,
+       "look_ahead_days": 70
+      }
+     },
+     "gapfill": {
+      "name": "weiss",
+      "calendar": 5,
+      "bounds": "valid_range",
+      "when": "after"
+     }
+    },
+    "relative_root_zone_soil_moisture": {
+     "comment": "As L3-AETI-D, the same slot: the daily soil moisture of L3-RSM-D (its slot derived:days). The dekad's mean of it gives the soil moisture stress.",
+     "products": [
+      {
+       "upstream": "days"
+      }
+     ],
+     "space_dim": {
+      "variable": "normalized_difference_vegetation_index",
+      "method": {
+       "name": "reproject",
+       "resampling": "nearest"
+      }
+     },
+     "time_dim": {
+      "variable": "time",
+      "method": "linear"
+     }
+    },
+    "daily_mean_air_temperature": {
+     "comment": "As L3-AETI-D, the same slot: ERA5's hourly 2 m temperature, the mean of 00 to 23 UTC, lowered by 6 K per km above production's coarse elevation. C-Fix reads it for the autotrophic respiration only, whose slope on it is 0 (the fraction kept is 0.5), so it moves nothing; surflux asks for it.",
+     "variable": "air_temperature",
+     "products": [
+      "era5.single-levels-cds"
+     ],
+     "space_dim": {
+      "variable": "normalized_difference_vegetation_index",
+      "method": {
+       "name": "lapse_rate",
+       "elevation": "surface_altitude",
+       "lapse_rate": -0.006,
+       "reference": {
+        "cells": 0.05
+       }
+      }
+     },
+     "time_dim": {
+      "variable": "time",
+      "method": {
+       "name": "daily",
+       "statistic": "mean",
+       "day": "utc"
+      }
+     }
+    },
+    "daily_minimum_air_temperature": {
+     "comment": "The day's minimum air temperature at 2 m: AgERA5's 24 hour minimum, bilinear to the 20 m pixels and not lowered with the terrain, as the published layers have it. C-Fix makes its daytime temperature from the two, a quarter of the minimum and three quarters of the maximum. Version 2.0, cubit's default: production took 1.1, which ended on 10 June 2026 and leaves the CDS at the end of 2026; the two differ. One value per local day, each target taking its own date's.",
+     "variable": "air_temperature",
+     "products": [
+      "agera5.24h-min"
+     ],
+     "space_dim": {
+      "variable": "normalized_difference_vegetation_index",
+      "method": {
+       "name": "reproject",
+       "resampling": "bilinear"
+      }
+     },
+     "time_dim": {
+      "variable": "time",
+      "method": {
+       "name": "daily",
+       "statistic": "mean",
+       "day": "utc"
+      }
+     }
+    },
+    "daily_maximum_air_temperature": {
+     "comment": "The day's maximum air temperature at 2 m: AgERA5's 24 hour maximum, bilinear to the 20 m pixels and not lowered with the terrain, as the published layers have it. C-Fix makes its daytime temperature from the two, a quarter of the minimum and three quarters of the maximum. Version 2.0, cubit's default: production took 1.1, which ended on 10 June 2026 and leaves the CDS at the end of 2026; the two differ. One value per local day, each target taking its own date's.",
+     "variable": "air_temperature",
+     "products": [
+      "agera5.24h-max"
+     ],
+     "space_dim": {
+      "variable": "normalized_difference_vegetation_index",
+      "method": {
+       "name": "reproject",
+       "resampling": "bilinear"
+      }
+     },
+     "time_dim": {
+      "variable": "time",
+      "method": {
+       "name": "daily",
+       "statistic": "mean",
+       "day": "utc"
+      }
+     }
+    },
+    "daily_surface_downwelling_shortwave_flux_in_air": {
+     "comment": "As L3-AETI-D, the same slot: LSA SAF's daily flux (MDIDSSF) where MSG's 0 degree disc sees, the UTC day's mean, bilinear; GEOS-5's hourly means elsewhere (the rule). On a flat surface: slope and aspect are not made, as in L3-AETI-D.",
+     "variable": "surface_downwelling_shortwave_flux_in_air",
+     "products": [
+      "msg.lsasaf-mdidssf"
+     ],
+     "space_dim": {
+      "variable": "normalized_difference_vegetation_index",
+      "method": {
+       "name": "reproject",
+       "resampling": "bilinear"
+      }
+     },
+     "time_dim": {
+      "variable": "time",
+      "method": {
+       "name": "daily",
+       "statistic": "mean",
+       "day": "utc"
+      }
+     }
+    },
+    "surface_altitude": {
+     "comment": "As L3-AETI-D, the same slot: GLO-30, bilinear to the 20 m pixel. For the mean temperature's lapse rate only.",
+     "products": [
+      "copernicus-dem.glo30"
+     ],
+     "space_dim": {
+      "variable": "normalized_difference_vegetation_index",
+      "method": {
+       "name": "reproject",
+       "resampling": "bilinear"
+      }
+     },
+     "time_dim": null
+    }
+   },
+   "quality": true,
+   "upstream": [
+    {
+     "recipe": "L3-RSM-D",
+     "stage": "days",
+     "slot": "days"
+    }
+   ],
+   "read_from": {
+    "raw:sentinel-2-aws.20m": {
+     "recipe": "L3-RSM-D",
+     "stage": "overpasses"
+    },
+    "raw:era5.single-levels-cds": {
+     "recipe": "L3-RSM-D",
+     "stage": "overpasses"
+    }
+   },
+   "derive": [
+    {
+     "name": "npp_max",
+     "comment": "NPPmax per day, in gC/m2/day per kgDM/GJ of light use efficiency: C-Fix up to there, with ETLook's published constants and 0.45 gC/gDM, the wiki's (surflux has 0.4). The NDVI and the soil moisture of each day travel with it to the dekads.",
+     "variables": [
+      "maximum_net_primary_production",
+      "normalized_difference_vegetation_index",
+      "relative_root_zone_soil_moisture"
+     ],
+     "quality_of": {
+      "normalized_difference_vegetation_index": [
+       "normalized_difference_vegetation_index"
+      ],
+      "relative_root_zone_soil_moisture": [
+       "relative_root_zone_soil_moisture"
+      ]
+     },
+     "steps": [
+      {
+       "step": "model",
+       "model": "cfix",
+       "args": {
+        "fapar": "quartic"
+       },
+       "units": "convert",
+       "outputs": [
+        "maximum_net_primary_production"
+       ],
+       "params": {
+        "activation_energy": 52750,
+        "autotrophic_respiration_fraction_intercept": 0.5,
+        "autotrophic_respiration_fraction_slope": 0.0,
+        "carbon_dioxide_denaturation_entropy": 704.98,
+        "carbon_dry_matter_conversion_factor": 0.45,
+        "deactivation_energy": 211000,
+        "oxygen_concentration": 20.9,
+        "reference_carbon_dioxide_level": 281
+       }
+      },
+      {
+       "step": "keep",
+       "variables": [
+        "normalized_difference_vegetation_index",
+        "relative_root_zone_soil_moisture"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dekads",
+   "config": {
+    "time": {
+     "axis": "dekadal",
+     "comment": "One step per dekad of the period, stamped at its first day, as WaPOR stamps its layers."
+    },
+    "maximum_net_primary_production": {
+     "comment": "The dekad's mean of the daily NPPmax (derived:npp_max): the wiki's NPPmax,10. A dekad with a day missing is empty. Its grid is the plan's: L3-RSM-D's 20 m, Sentinel-2's.",
+     "products": [
+      {
+       "upstream": "npp_max"
+      }
+     ],
+     "space_dim": {
+      "variable": null,
+      "method": null
+     },
+     "time_dim": {
+      "variable": "time",
+      "method": {
+       "name": "mean",
+       "over": "dekad"
+      }
+     }
+    },
+    "normalized_difference_vegetation_index": {
+     "comment": "The dekad's NDVI: the mean of its days. The fAPAR is the wiki's quartic at it, which is as good as the mean of the days' fAPAR.",
+     "products": [
+      {
+       "upstream": "npp_max"
+      }
+     ],
+     "space_dim": {
+      "variable": "maximum_net_primary_production",
+      "method": {
+       "name": "reproject",
+       "resampling": "nearest"
+      }
+     },
+     "time_dim": {
+      "variable": "time",
+      "method": {
+       "name": "mean",
+       "over": "dekad"
+      }
+     }
+    },
+    "relative_root_zone_soil_moisture": {
+     "comment": "The dekad's soil moisture: the mean of its days, which is L3-RSM-D before its cut-off at 0.001.",
+     "products": [
+      {
+       "upstream": "npp_max"
+      }
+     ],
+     "space_dim": {
+      "variable": "maximum_net_primary_production",
+      "method": {
+       "name": "reproject",
+       "resampling": "nearest"
+      }
+     },
+     "time_dim": {
+      "variable": "time",
+      "method": {
+       "name": "mean",
+       "over": "dekad"
+      }
+     }
+    },
+    "radiation_use_efficiency": {
+     "comment": "The wiki's light use efficiency per class of ESA WorldCover 2021 for level 3 ('Light Use Efficiency', table 1: cropland 2.70 kgDM/GJ, herbaceous wetland as cropland), at the pixel's most common class, as the land cover statics of L3-AETI-D. 0 on water.",
+     "products": [
+      "esa-worldcover.10m"
+     ],
+     "space_dim": {
+      "variable": "maximum_net_primary_production",
+      "method": {
+       "name": "reproject",
+       "resampling": "mode"
+      }
+     },
+     "time_dim": null
+    }
+   },
+   "quality": true,
+   "upstream": [
+    {
+     "stage": "daily",
+     "slot": "npp_max"
+    }
+   ],
+   "derive": [
+    {
+     "name": "stored",
+     "comment": "NPP = NPPmax,10 x fAPAR x SM x LUE (the wiki's last equation), as WaPOR stores it: cut off at 0.001 gC/m2/day (the layer is an integer at that scale; cut off rather than rounded: assumed, as the soil moisture). The soil moisture stress is ETLook's, with version 3's tenacity as in L3-AETI-D.",
+     "variables": [
+      "net_primary_production"
+     ],
+     "quality_of": {
+      "net_primary_production": [
+       "maximum_net_primary_production",
+       "normalized_difference_vegetation_index",
+       "relative_root_zone_soil_moisture"
+      ]
+     },
+     "steps": [
+      {
+       "step": "model",
+       "model": "cfix",
+       "args": {
+        "fapar": "quartic"
+       },
+       "units": "convert",
+       "outputs": [
+        "net_primary_production"
+       ],
+       "given": [
+        "maximum_net_primary_production"
+       ],
+       "params": {
+        "soil_tenacity": 2.0
+       }
+      },
+      {
+       "step": "select",
+       "variables": [
+        "net_primary_production"
+       ]
+      },
+      {
+       "step": "floor",
+       "precision": 0.001,
+       "epsilon": 1e-09,
+       "clip_min": 0
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "layers": {
+  "L3-NPP-D": {
+   "stage": "dekads",
+   "slot": "stored",
+   "variable": "net_primary_production"
+  }
+ },
+ "registry": {
+  "comment": "Copied from cubit's variables.json and variable_info.json when this revision was frozen, without their comments.",
+  "variables": {
+   "schema_version": 1,
+   "products": {
+    "agera5.24h-max": {
+     "database": "cds",
+     "geometry": "grid",
+     "resolution_m": 11100,
+     "revisit_days": 1,
+     "source": {
+      "class": "CDS_AGERA5"
+     },
+     "params": {
+      "version": "2_0",
+      "spatial_buffer": 1
+     },
+     "masks": {},
+     "variables": {
+      "air_temperature": {
+       "recipe": "identity",
+       "bands": {
+        "value": "2m_temperature_24_hour_maximum"
+       },
+       "args": {},
+       "mask": null
+      }
+     }
+    },
+    "agera5.24h-min": {
+     "database": "cds",
+     "geometry": "grid",
+     "resolution_m": 11100,
+     "revisit_days": 1,
+     "source": {
+      "class": "CDS_AGERA5"
+     },
+     "params": {
+      "version": "2_0",
+      "spatial_buffer": 1
+     },
+     "masks": {},
+     "variables": {
+      "air_temperature": {
+       "recipe": "identity",
+       "bands": {
+        "value": "2m_temperature_24_hour_minimum"
+       },
+       "args": {},
+       "mask": null
+      }
+     }
+    },
+    "copernicus-dem.glo30": {
+     "database": "cdse",
+     "geometry": "grid",
+     "resolution_m": 30,
+     "static": true,
+     "source": {
+      "class": "CDSE"
+     },
+     "params": {
+      "filters": {},
+      "spatial_buffer": 0,
+      "temporal_buffer": false
+     },
+     "masks": {},
+     "variables": {
+      "surface_altitude": {
+       "recipe": "identity",
+       "bands": {
+        "value": "cop-dem-glo-30-dged-cog.data"
+       },
+       "args": {},
+       "mask": null
+      }
+     }
+    },
+    "era5.single-levels-cds": {
+     "database": "cds",
+     "geometry": "grid",
+     "resolution_m": 27750,
+     "revisit_days": 0.0417,
+     "source": {
+      "class": "CDS_ERA5"
+     },
+     "params": {
+      "spatial_buffer": 1
+     },
+     "masks": {},
+     "variables": {
+      "air_temperature": {
+       "recipe": "identity",
+       "bands": {
+        "value": "2m_temperature"
+       },
+       "args": {},
+       "mask": null
+      },
+      "dew_point_temperature": {
+       "recipe": "identity",
+       "bands": {
+        "value": "2m_dewpoint_temperature"
+       },
+       "args": {},
+       "mask": null
+      },
+      "surface_air_pressure": {
+       "recipe": "identity",
+       "bands": {
+        "value": "surface_pressure"
+       },
+       "args": {},
+       "mask": null
+      },
+      "air_pressure_at_mean_sea_level": {
+       "recipe": "identity",
+       "bands": {
+        "value": "mean_sea_level_pressure"
+       },
+       "args": {},
+       "mask": null
+      },
+      "atmosphere_mass_content_of_water_vapor": {
+       "recipe": "identity",
+       "bands": {
+        "value": "total_column_water_vapour"
+       },
+       "args": {},
+       "mask": null
+      },
+      "wind_speed": {
+       "recipe": "wind_speed_2m",
+       "bands": {
+        "u": "10m_u_component_of_wind",
+        "v": "10m_v_component_of_wind"
+       },
+       "args": {
+        "height": 10
+       },
+       "mask": null
+      },
+      "wind_speed_at_10m": {
+       "recipe": "wind_speed",
+       "bands": {
+        "u": "10m_u_component_of_wind",
+        "v": "10m_v_component_of_wind"
+       },
+       "args": {},
+       "mask": null
+      },
+      "eastward_wind": {
+       "recipe": "wind_component_2m",
+       "bands": {
+        "value": "10m_u_component_of_wind"
+       },
+       "args": {
+        "height": 10
+       },
+       "mask": null
+      },
+      "northward_wind": {
+       "recipe": "wind_component_2m",
+       "bands": {
+        "value": "10m_v_component_of_wind"
+       },
+       "args": {
+        "height": 10
+       },
+       "mask": null
+      },
+      "surface_downwelling_shortwave_flux_in_air": {
+       "recipe": "identity",
+       "bands": {
+        "value": "mean_surface_downward_short_wave_radiation_flux"
+       },
+       "args": {},
+       "mask": null
+      }
+     }
+    },
+    "esa-worldcover.10m": {
+     "database": "cdse",
+     "geometry": "grid",
+     "resolution_m": 10,
+     "static": true,
+     "source": {
+      "class": "VITO"
+     },
+     "params": {
+      "mirror": "aws",
+      "spatial_buffer": 50
+     },
+     "masks": {},
+     "variables": {
+      "land_cover_class": {
+       "recipe": "identity",
+       "bands": {
+        "value": "ESA_WORLDCOVER_10M_2021_V2.MAP"
+       },
+       "args": {},
+       "mask": null
+      },
+      "land_cover_fraction": {
+       "recipe": "one_hot",
+       "bands": {
+        "value": "ESA_WORLDCOVER_10M_2021_V2.MAP"
+       },
+       "args": {
+        "classes": [
+         10,
+         20,
+         30,
+         40,
+         50,
+         60,
+         70,
+         80,
+         90,
+         95,
+         100
+        ],
+        "dim": "land_cover"
+       },
+       "mask": null
+      },
+      "maximum_obstacle_height": {
+       "recipe": "lookup",
+       "bands": {
+        "value": "ESA_WORLDCOVER_10M_2021_V2.MAP"
+       },
+       "args": {
+        "table": {
+         "10": 5,
+         "20": 1,
+         "30": 0.2,
+         "40": 1.5,
+         "50": 10,
+         "60": 0.1,
+         "70": 0.1,
+         "80": 0.1,
+         "90": 2,
+         "95": 2,
+         "100": 0.3
+        }
+       },
+       "mask": null
+      },
+      "minimum_stomatal_resistance": {
+       "recipe": "lookup",
+       "bands": {
+        "value": "ESA_WORLDCOVER_10M_2021_V2.MAP"
+       },
+       "args": {
+        "table": {
+         "10": 200,
+         "20": 175,
+         "30": 150,
+         "40": 125,
+         "50": 400,
+         "60": 100,
+         "70": 100,
+         "80": 100,
+         "90": 150,
+         "95": 150,
+         "100": 180
+        }
+       },
+       "mask": null
+      },
+      "land_mask": {
+       "recipe": "lookup",
+       "bands": {
+        "value": "ESA_WORLDCOVER_10M_2021_V2.MAP"
+       },
+       "args": {
+        "table": {
+         "10": 1,
+         "20": 1,
+         "30": 1,
+         "40": 1,
+         "50": 1,
+         "60": 3,
+         "70": 1,
+         "80": 2,
+         "90": 1,
+         "95": 1,
+         "100": 1
+        }
+       },
+       "mask": null
+      },
+      "radiation_use_efficiency": {
+       "recipe": "lookup",
+       "bands": {
+        "value": "ESA_WORLDCOVER_10M_2021_V2.MAP"
+       },
+       "args": {
+        "table": {
+         "10": 2.23,
+         "20": 2.1,
+         "30": 2.39,
+         "40": 2.7,
+         "50": 1.42,
+         "60": 1.42,
+         "70": 0,
+         "80": 0,
+         "90": 2.7,
+         "95": 1.43,
+         "100": 1.43
+        }
+       },
+       "mask": null
+      }
+     }
+    },
+    "geos5.fp-radiation-mean": {
+     "database": "geos5_fp",
+     "geometry": "grid",
+     "resolution_m": 34700,
+     "revisit_days": 0.0417,
+     "source": {
+      "class": "GEOS5_FP"
+     },
+     "params": {
+      "spatial_buffer": 1
+     },
+     "masks": {},
+     "variables": {
+      "surface_downwelling_shortwave_flux_in_air": {
+       "recipe": "identity",
+       "bands": {
+        "value": "swgdn_tavg1"
+       },
+       "args": {},
+       "mask": null
+      }
+     }
+    },
+    "msg.lsasaf-mdidssf": {
+     "database": "lsasaf",
+     "geometry": "grid",
+     "resolution_m": 5550,
+     "revisit_days": 1,
+     "source": {
+      "class": "LSASAF_MDIDSSF"
+     },
+     "params": {
+      "disc": "MSG",
+      "spatial_buffer": 2
+     },
+     "variables": {
+      "surface_downwelling_shortwave_flux_in_air": {
+       "recipe": "weighted_sum",
+       "bands": {
+        "integral": "DSSF"
+       },
+       "args": {
+        "weights": {
+         "integral": 1.1574074074074073e-05
+        }
+       },
+       "quality": {
+        "rule": "at_most",
+        "band": "weight_missing_values_percent",
+        "value": 0
+       }
+      }
+     }
+    },
+    "sentinel-2-aws.20m": {
+     "database": "cdse",
+     "geometry": "grid",
+     "resolution_m": 20,
+     "revisit_days": 2.5,
+     "source": {
+      "class": "EARTHSEARCH"
+     },
+     "params": {
+      "filters": {},
+      "spatial_buffer": 0,
+      "temporal_buffer": false
+     },
+     "masks": {
+      "clear_sky": {
+       "rule": "keep_values",
+       "band": "sentinel-2-l2a.scl",
+       "values": [
+        2,
+        4,
+        5,
+        6,
+        7
+       ],
+       "quality": {
+        "rule": "keep_values",
+        "values": [
+         4,
+         5,
+         6
+        ]
+       }
+      },
+      "kappamask": {
+       "rule": "keep_values",
+       "band": "kappamask.classes_20m",
+       "values": [
+        1
+       ],
+       "margin": 40
+      }
+     },
+     "computed_bands": {
+      "kappamask.classes_20m": {
+       "function": "kappamask",
+       "version": 1,
+       "offset_since": "2022-01-25"
+      }
+     },
+     "variables": {
+      "normalized_difference_vegetation_index": {
+       "recipe": "normalized_difference",
+       "bands": {
+        "a": "sentinel-2-l2a.nir_20m",
+        "b": "sentinel-2-l2a.red_20m"
+       },
+       "args": {},
+       "mask": "clear_sky"
+      },
+      "surface_bidirectional_reflectance_blue": {
+       "recipe": "identity",
+       "bands": {
+        "value": "sentinel-2-l2a.blue_20m"
+       },
+       "args": {},
+       "mask": "clear_sky"
+      },
+      "surface_bidirectional_reflectance_green": {
+       "recipe": "identity",
+       "bands": {
+        "value": "sentinel-2-l2a.green_20m"
+       },
+       "args": {},
+       "mask": "clear_sky"
+      },
+      "surface_bidirectional_reflectance_red": {
+       "recipe": "identity",
+       "bands": {
+        "value": "sentinel-2-l2a.red_20m"
+       },
+       "args": {},
+       "mask": "clear_sky"
+      },
+      "surface_bidirectional_reflectance_nir": {
+       "recipe": "identity",
+       "bands": {
+        "value": "sentinel-2-l2a.nir_20m"
+       },
+       "args": {},
+       "mask": "clear_sky"
+      },
+      "surface_bidirectional_reflectance_swir16": {
+       "recipe": "identity",
+       "bands": {
+        "value": "sentinel-2-l2a.swir16"
+       },
+       "args": {},
+       "mask": "clear_sky"
+      },
+      "surface_bidirectional_reflectance_swir22": {
+       "recipe": "identity",
+       "bands": {
+        "value": "sentinel-2-l2a.swir22"
+       },
+       "args": {},
+       "mask": "clear_sky"
+      },
+      "modified_normalized_difference_water_index": {
+       "recipe": "normalized_difference",
+       "bands": {
+        "a": "sentinel-2-l2a.green_20m",
+        "b": "sentinel-2-l2a.swir16"
+       },
+       "args": {},
+       "mask": "clear_sky"
+      },
+      "surface_albedo": {
+       "recipe": "weighted_sum",
+       "bands": {
+        "blue": "sentinel-2-l2a.blue_20m",
+        "green": "sentinel-2-l2a.green_20m",
+        "red": "sentinel-2-l2a.red_20m",
+        "nir": "sentinel-2-l2a.nir_20m"
+       },
+       "args": {
+        "weights": {
+         "blue": 0.171,
+         "green": 0.06,
+         "red": 0.334,
+         "nir": 0.371
+        },
+        "offset": 0.018
+       },
+       "mask": "clear_sky"
+      },
+      "normalized_multiband_drought_index": {
+       "recipe": "linear_ratio",
+       "bands": {
+        "nir": "sentinel-2-l2a.nir_20m",
+        "swir1": "sentinel-2-l2a.swir16",
+        "swir2": "sentinel-2-l2a.swir22"
+       },
+       "args": {
+        "numerator": {
+         "swir1": 1.0,
+         "swir2": -1.0,
+         "nir": -1.0
+        },
+        "denominator": {
+         "swir1": 1.0,
+         "swir2": -1.0,
+         "nir": 1.0
+        },
+        "valid_range": [
+         -1.0,
+         1.0
+        ]
+       },
+       "mask": "clear_sky"
+      },
+      "bare_soil_index": {
+       "recipe": "linear_ratio",
+       "bands": {
+        "blue": "sentinel-2-l2a.blue_20m",
+        "red": "sentinel-2-l2a.red_20m",
+        "nir": "sentinel-2-l2a.nir_20m",
+        "swir1": "sentinel-2-l2a.swir16"
+       },
+       "args": {
+        "numerator": {
+         "nir": 1.0,
+         "blue": 1.0,
+         "swir1": -1.0,
+         "red": -1.0
+        },
+        "denominator": {
+         "nir": 1.0,
+         "blue": 1.0,
+         "swir1": 1.0,
+         "red": 1.0
+        },
+        "valid_range": [
+         -1.0,
+         1.0
+        ]
+       },
+       "mask": "clear_sky"
+      },
+      "bare_index": {
+       "recipe": "linear_ratio",
+       "bands": {
+        "blue": "sentinel-2-l2a.blue_20m",
+        "red": "sentinel-2-l2a.red_20m",
+        "nir": "sentinel-2-l2a.nir_20m",
+        "swir2": "sentinel-2-l2a.swir22"
+       },
+       "args": {
+        "numerator": {
+         "swir2": 1.0,
+         "red": 1.0,
+         "nir": -1.0,
+         "blue": -1.0
+        },
+        "denominator": {
+         "swir2": 1.0,
+         "red": 1.0,
+         "nir": 1.0,
+         "blue": 1.0
+        },
+        "valid_range": [
+         -1.0,
+         1.0
+        ]
+       },
+       "mask": "clear_sky"
+      },
+      "plant_senescence_reflectance_index": {
+       "recipe": "linear_ratio",
+       "bands": {
+        "blue": "sentinel-2-l2a.blue_20m",
+        "red": "sentinel-2-l2a.red_20m",
+        "red_edge_740": "sentinel-2-l2a.rededge2"
+       },
+       "args": {
+        "numerator": {
+         "red": 1.0,
+         "blue": -1.0
+        },
+        "denominator": {
+         "red_edge_740": 1.0
+        },
+        "valid_range": [
+         -1.0,
+         1.0
+        ]
+       },
+       "mask": "clear_sky"
+      },
+      "visible_atmospherically_resistant_index_red_edge": {
+       "recipe": "linear_ratio",
+       "bands": {
+        "blue": "sentinel-2-l2a.blue_20m",
+        "red": "sentinel-2-l2a.red_20m",
+        "red_edge_740": "sentinel-2-l2a.rededge2"
+       },
+       "args": {
+        "numerator": {
+         "red_edge_740": 1.0,
+         "red": -1.7,
+         "blue": 0.7
+        },
+        "denominator": {
+         "red_edge_740": 1.0,
+         "red": 2.3,
+         "blue": -1.3
+        },
+        "valid_range": [
+         -1.0,
+         1.0
+        ]
+       },
+       "mask": "clear_sky"
+      },
+      "scene_classification": {
+       "recipe": "identity",
+       "bands": {
+        "value": "sentinel-2-l2a.scl"
+       },
+       "args": {},
+       "mask": null
+      },
+      "kappamask_classification": {
+       "recipe": "identity",
+       "bands": {
+        "value": "kappamask.classes_20m"
+       },
+       "args": {},
+       "mask": null
+      },
+      "cloud_binary_mask": {
+       "recipe": "is_in",
+       "bands": {
+        "value": "kappamask.classes_20m"
+       },
+       "args": {
+        "values": [
+         4
+        ]
+       },
+       "mask": null
+      }
+     }
+    }
+   }
+  },
+  "variable_info": {
+   "schema_version": 1,
+   "variables": {
+    "normalized_difference_vegetation_index": {
+     "short_name": "NDVI",
+     "long_name": "Normalized difference vegetation index",
+     "units": "1",
+     "dtype": "float32",
+     "valid_range": [
+      -1.0,
+      1.0
+     ],
+     "precision": 0.0001
+    },
+    "modified_normalized_difference_water_index": {
+     "short_name": "MNDWI",
+     "long_name": "Modified normalized difference water index",
+     "units": "1",
+     "dtype": "float32",
+     "valid_range": [
+      -1.0,
+      1.0
+     ],
+     "precision": 0.0001
+    },
+    "surface_bidirectional_reflectance_blue": {
+     "standard_name": "surface_bidirectional_reflectance",
+     "short_name": "B02",
+     "long_name": "Blue surface reflectance",
+     "units": "1",
+     "dtype": "float32",
+     "valid_range": [
+      -0.2,
+      1.6
+     ],
+     "precision": 0.0001
+    },
+    "surface_bidirectional_reflectance_green": {
+     "standard_name": "surface_bidirectional_reflectance",
+     "short_name": "B03",
+     "long_name": "Green surface reflectance",
+     "units": "1",
+     "dtype": "float32",
+     "valid_range": [
+      -0.2,
+      1.6
+     ],
+     "precision": 0.0001
+    },
+    "surface_bidirectional_reflectance_red": {
+     "standard_name": "surface_bidirectional_reflectance",
+     "short_name": "B04",
+     "long_name": "Red surface reflectance",
+     "units": "1",
+     "dtype": "float32",
+     "valid_range": [
+      -0.2,
+      1.6
+     ],
+     "precision": 0.0001
+    },
+    "surface_bidirectional_reflectance_nir": {
+     "standard_name": "surface_bidirectional_reflectance",
+     "short_name": "B08",
+     "long_name": "NIR surface reflectance",
+     "units": "1",
+     "dtype": "float32",
+     "valid_range": [
+      -0.2,
+      1.6
+     ],
+     "precision": 0.0001
+    },
+    "surface_bidirectional_reflectance_swir16": {
+     "standard_name": "surface_bidirectional_reflectance",
+     "short_name": "B11",
+     "long_name": "SWIR 1.6 um surface reflectance",
+     "units": "1",
+     "dtype": "float32",
+     "valid_range": [
+      -0.2,
+      1.6
+     ],
+     "precision": 0.0001
+    },
+    "surface_bidirectional_reflectance_swir22": {
+     "standard_name": "surface_bidirectional_reflectance",
+     "short_name": "B12",
+     "long_name": "SWIR 2.2 um surface reflectance",
+     "units": "1",
+     "dtype": "float32",
+     "valid_range": [
+      -0.2,
+      1.6
+     ],
+     "precision": 0.0001
+    },
+    "toa_brightness_temperature_i05": {
+     "standard_name": "toa_brightness_temperature",
+     "short_name": "I05",
+     "long_name": "VIIRS I05 (11.45 um) brightness temperature",
+     "units": "K",
+     "dtype": "float32",
+     "valid_range": [
+      200.0,
+      400.0
+     ],
+     "precision": 0.01
+    },
+    "toa_brightness_temperature_i04": {
+     "standard_name": "toa_brightness_temperature",
+     "short_name": "I04",
+     "long_name": "VIIRS I04 (3.74 um) brightness temperature",
+     "units": "K",
+     "dtype": "float32",
+     "valid_range": [
+      200.0,
+      400.0
+     ],
+     "precision": 0.01
+    },
+    "surface_albedo": {
+     "standard_name": "surface_albedo",
+     "short_name": "ALBEDO",
+     "long_name": "Surface albedo",
+     "units": "1",
+     "dtype": "float32",
+     "valid_range": [
+      -0.2,
+      1.6
+     ],
+     "precision": 0.0001
+    },
+    "normalized_multiband_drought_index": {
+     "short_name": "NMDI",
+     "long_name": "Normalized multi-band drought index",
+     "units": "1",
+     "dtype": "float32",
+     "valid_range": [
+      -1.0,
+      1.0
+     ],
+     "precision": 0.0001
+    },
+    "bare_soil_index": {
+     "short_name": "BSI",
+     "long_name": "Bare soil index",
+     "units": "1",
+     "dtype": "float32",
+     "valid_range": [
+      -1.0,
+      1.0
+     ],
+     "precision": 0.0001
+    },
+    "bare_index": {
+     "short_name": "BI",
+     "long_name": "Bare soil index with SWIR2 (ETLook's bare_index)",
+     "units": "1",
+     "dtype": "float32",
+     "valid_range": [
+      -1.0,
+      1.0
+     ],
+     "precision": 0.0001
+    },
+    "plant_senescence_reflectance_index": {
+     "short_name": "PSRI",
+     "long_name": "Plant senescence reflectance index",
+     "units": "1",
+     "dtype": "float32",
+     "valid_range": [
+      -1.0,
+      1.0
+     ],
+     "precision": 0.0001
+    },
+    "visible_atmospherically_resistant_index_red_edge": {
+     "short_name": "VARI_RE",
+     "long_name": "Visible atmospherically resistant index, red edge",
+     "units": "1",
+     "dtype": "float32",
+     "valid_range": [
+      -1.0,
+      1.0
+     ],
+     "precision": 0.0001
+    },
+    "lwe_precipitation_rate": {
+     "standard_name": "lwe_precipitation_rate",
+     "short_name": "pr",
+     "long_name": "Precipitation rate (liquid water equivalent)",
+     "units": "mm day-1",
+     "dtype": "float32",
+     "valid_range": [
+      0.0,
+      2000.0
+     ],
+     "precision": 0.1
+    },
+    "number_of_observations": {
+     "standard_name": "number_of_observations",
+     "short_name": "n_obs",
+     "long_name": "Number of observations",
+     "units": "1",
+     "dtype": "float32",
+     "valid_range": [
+      0.0,
+      300.0
+     ],
+     "precision": 0.01
+    },
+    "relative_root_zone_soil_moisture": {
+     "short_name": "se_root",
+     "long_name": "Relative root zone soil moisture",
+     "units": "1",
+     "dtype": "float32",
+     "valid_range": [
+      0.0,
+      1.0
+     ],
+     "precision": 0.0001
+    },
+    "daily_evaporation": {
+     "short_name": "E",
+     "long_name": "Daily evaporation",
+     "units": "mm day-1",
+     "dtype": "float32",
+     "valid_range": [
+      -5.0,
+      30.0
+     ],
+     "precision": 0.001
+    },
+    "daily_transpiration": {
+     "short_name": "T",
+     "long_name": "Daily transpiration",
+     "units": "mm day-1",
+     "dtype": "float32",
+     "valid_range": [
+      -5.0,
+      30.0
+     ],
+     "precision": 0.001
+    },
+    "daily_interception": {
+     "short_name": "I",
+     "long_name": "Daily interception",
+     "units": "mm day-1",
+     "dtype": "float32",
+     "valid_range": [
+      -5.0,
+      30.0
+     ],
+     "precision": 0.001
+    },
+    "daily_actual_evapotranspiration": {
+     "short_name": "AETI",
+     "long_name": "Daily actual evapotranspiration and interception",
+     "units": "mm day-1",
+     "dtype": "float32",
+     "valid_range": [
+      -5.0,
+      30.0
+     ],
+     "precision": 0.001
+    },
+    "surface_altitude": {
+     "standard_name": "surface_altitude",
+     "short_name": "orog",
+     "long_name": "Elevation",
+     "units": "m",
+     "dtype": "float32",
+     "valid_range": [
+      -500.0,
+      9000.0
+     ],
+     "precision": 0.25
+    },
+    "air_temperature": {
+     "standard_name": "air_temperature",
+     "short_name": "tas",
+     "long_name": "Air temperature at 2 m",
+     "units": "K",
+     "dtype": "float32",
+     "valid_range": [
+      183.15,
+      333.15
+     ],
+     "precision": 0.01
+    },
+    "dew_point_temperature": {
+     "standard_name": "dew_point_temperature",
+     "short_name": "tdps",
+     "long_name": "Dewpoint temperature at 2 m",
+     "units": "K",
+     "dtype": "float32",
+     "valid_range": [
+      183.15,
+      333.15
+     ],
+     "precision": 0.01
+    },
+    "surface_air_pressure": {
+     "standard_name": "surface_air_pressure",
+     "short_name": "ps",
+     "long_name": "Surface air pressure",
+     "units": "Pa",
+     "dtype": "float32",
+     "valid_range": [
+      30000.0,
+      110000.0
+     ],
+     "precision": 10.0
+    },
+    "air_pressure_at_mean_sea_level": {
+     "standard_name": "air_pressure_at_mean_sea_level",
+     "short_name": "psl",
+     "long_name": "Mean sea level pressure",
+     "units": "Pa",
+     "dtype": "float32",
+     "valid_range": [
+      85000.0,
+      110000.0
+     ],
+     "precision": 10.0
+    },
+    "wind_speed": {
+     "standard_name": "wind_speed",
+     "short_name": "sfcWind",
+     "long_name": "Wind speed at 2 m",
+     "units": "m s-1",
+     "dtype": "float32",
+     "valid_range": [
+      0.0,
+      60.0
+     ],
+     "precision": 0.01
+    },
+    "wind_speed_at_10m": {
+     "standard_name": "wind_speed",
+     "short_name": "sfcWind10m",
+     "long_name": "Wind speed at 10 m",
+     "units": "m s-1",
+     "dtype": "float32",
+     "valid_range": [
+      0.0,
+      80.0
+     ],
+     "precision": 0.01
+    },
+    "eastward_wind": {
+     "standard_name": "eastward_wind",
+     "short_name": "uas",
+     "long_name": "Eastward wind at 2 m",
+     "units": "m s-1",
+     "dtype": "float32",
+     "valid_range": [
+      -60.0,
+      60.0
+     ],
+     "precision": 0.01
+    },
+    "northward_wind": {
+     "standard_name": "northward_wind",
+     "short_name": "vas",
+     "long_name": "Northward wind at 2 m",
+     "units": "m s-1",
+     "dtype": "float32",
+     "valid_range": [
+      -60.0,
+      60.0
+     ],
+     "precision": 0.01
+    },
+    "atmosphere_mass_content_of_water_vapor": {
+     "standard_name": "atmosphere_mass_content_of_water_vapor",
+     "short_name": "prw",
+     "long_name": "Total column water vapour",
+     "units": "kg m-2",
+     "dtype": "float32",
+     "valid_range": [
+      0.0,
+      100.0
+     ],
+     "precision": 0.01
+    },
+    "aerosol_optical_thickness_at_550nm": {
+     "standard_name": "atmosphere_optical_thickness_due_to_ambient_aerosol_particles",
+     "short_name": "od550aer",
+     "long_name": "Aerosol optical depth at 550 nm",
+     "units": "1",
+     "dtype": "float32",
+     "valid_range": [
+      0.0,
+      10.0
+     ],
+     "precision": 0.001
+    },
+    "surface_downwelling_shortwave_flux_in_air": {
+     "standard_name": "surface_downwelling_shortwave_flux_in_air",
+     "short_name": "rsds",
+     "long_name": "Surface downward shortwave radiation, horizontal surface",
+     "units": "W m-2",
+     "dtype": "float32",
+     "valid_range": [
+      0.0,
+      1500.0
+     ],
+     "precision": 0.1
+    },
+    "relative_humidity": {
+     "standard_name": "relative_humidity",
+     "short_name": "hurs",
+     "long_name": "Relative humidity at 2 m",
+     "units": "1",
+     "dtype": "float32",
+     "valid_range": [
+      0.0,
+      1.1
+     ],
+     "precision": 0.0001
+    },
+    "water_vapor_partial_pressure_in_air": {
+     "standard_name": "water_vapor_partial_pressure_in_air",
+     "short_name": "vap",
+     "long_name": "Vapour pressure at 2 m",
+     "units": "Pa",
+     "dtype": "float32",
+     "valid_range": [
+      0.0,
+      8000.0
+     ],
+     "precision": 1.0
+    },
+    "reference_evapotranspiration_rate": {
+     "short_name": "et0",
+     "long_name": "Reference evapotranspiration (FAO-56)",
+     "units": "mm day-1",
+     "dtype": "float32",
+     "valid_range": [
+      0.0,
+      30.0
+     ],
+     "precision": 0.01
+    },
+    "scene_classification": {
+     "short_name": "SCL",
+     "long_name": "Scene classification layer",
+     "units": "1",
+     "dtype": "uint8",
+     "valid_range": null,
+     "precision": null
+    },
+    "kappamask_classification": {
+     "short_name": "kappamask",
+     "long_name": "KappaMask classification",
+     "units": "1",
+     "dtype": "uint8",
+     "valid_range": null,
+     "precision": null
+    },
+    "cloud_binary_mask": {
+     "standard_name": "cloud_binary_mask",
+     "short_name": "cloud",
+     "long_name": "Cloud binary mask",
+     "units": "1",
+     "dtype": "uint8",
+     "valid_range": null,
+     "precision": null
+    },
+    "yearly_air_temperature_amplitude": {
+     "short_name": "t_amp",
+     "long_name": "Yearly air temperature amplitude",
+     "units": "K",
+     "dtype": "float32",
+     "valid_range": [
+      0.0,
+      32.0
+     ],
+     "precision": 0.001
+    },
+    "net_primary_productivity_of_biomass_expressed_as_carbon": {
+     "standard_name": "net_primary_productivity_of_biomass_expressed_as_carbon",
+     "short_name": "NPP",
+     "long_name": "Net primary production",
+     "units": "g m-2 day-1",
+     "dtype": "float32",
+     "valid_range": [
+      0.0,
+      32.767
+     ],
+     "precision": 0.001
+    },
+    "start_of_growing_season_day_of_year": {
+     "short_name": "SOSD",
+     "long_name": "Start of growing season, day of year",
+     "units": "1",
+     "dtype": "float32",
+     "valid_range": [
+      -366,
+      731
+     ],
+     "precision": 1
+    },
+    "end_of_growing_season_day_of_year": {
+     "short_name": "EOSD",
+     "long_name": "End of growing season, day of year",
+     "units": "1",
+     "dtype": "float32",
+     "valid_range": [
+      -366,
+      731
+     ],
+     "precision": 1
+    },
+    "growing_season_quality_flag": {
+     "short_name": "QA",
+     "long_name": "Growing season quality flag",
+     "units": "1",
+     "dtype": "float32",
+     "valid_range": null,
+     "precision": null
+    },
+    "optimum_air_temperature_for_plant_growth": {
+     "short_name": "t_opt",
+     "long_name": "Optimum air temperature for plant growth",
+     "units": "degC",
+     "dtype": "float32",
+     "valid_range": [
+      5.0,
+      35.0
+     ],
+     "precision": 0.001
+    },
+    "vapor_pressure_deficit_stress_slope": {
+     "short_name": "vpd_slope",
+     "long_name": "Slope of the vapour pressure deficit stress curve",
+     "units": "mbar-1",
+     "dtype": "float32",
+     "valid_range": [
+      -2.0,
+      0.0
+     ],
+     "precision": 0.001
+    },
+    "longwave_transmissivity_term_slope": {
+     "short_name": "lw_slope",
+     "long_name": "Slope of the transmissivity term in the FAO-56 net longwave relation",
+     "units": "1",
+     "dtype": "float32",
+     "valid_range": [
+      -32.768,
+      32.767
+     ],
+     "precision": 0.001
+    },
+    "longwave_transmissivity_term_offset": {
+     "short_name": "lw_offset",
+     "long_name": "Offset of the transmissivity term in the FAO-56 net longwave relation",
+     "units": "1",
+     "dtype": "float32",
+     "valid_range": [
+      -32.768,
+      32.767
+     ],
+     "precision": 0.001
+    },
+    "water_soil_heat_flux_net_radiation_slope": {
+     "short_name": "rn_slope",
+     "long_name": "Slope of the net radiation to heat storage relation over water",
+     "units": "1",
+     "dtype": "float32",
+     "valid_range": [
+      0.0,
+      20.0
+     ],
+     "precision": 0.001
+    },
+    "water_soil_heat_flux_net_radiation_offset": {
+     "short_name": "rn_offset",
+     "long_name": "Offset of the net radiation to heat storage relation over water",
+     "units": "W m-2",
+     "dtype": "float32",
+     "valid_range": [
+      -3000.0,
+      0.0
+     ],
+     "precision": 0.1
+    },
+    "land_mask": {
+     "short_name": "land_mask",
+     "long_name": "Land/water class for ETLook",
+     "units": "1",
+     "dtype": "float32",
+     "valid_range": [
+      1.0,
+      3.0
+     ],
+     "precision": 1.0
+    },
+    "land_cover_class": {
+     "short_name": "lcc",
+     "long_name": "Land cover class of ESA WorldCover",
+     "units": "1",
+     "dtype": "float32",
+     "valid_range": [
+      10.0,
+      100.0
+     ],
+     "precision": 1.0,
+     "flag_values": [
+      10,
+      20,
+      30,
+      40,
+      50,
+      60,
+      70,
+      80,
+      90,
+      95,
+      100
+     ],
+     "flag_meanings": "tree_cover shrubland grassland cropland built_up bare_or_sparse_vegetation snow_and_ice permanent_water_bodies herbaceous_wetland mangroves moss_and_lichen"
+    },
+    "land_cover_fraction": {
+     "standard_name": "area_fraction",
+     "short_name": "lc_fraction",
+     "long_name": "Share of the pixel in each land cover class",
+     "units": "1",
+     "dtype": "float32",
+     "valid_range": [
+      0.0,
+      1.0
+     ],
+     "precision": 0.001
+    },
+    "minimum_stomatal_resistance": {
+     "short_name": "rs_min",
+     "long_name": "Minimum bulk stomatal resistance",
+     "units": "s m-1",
+     "dtype": "float32",
+     "valid_range": [
+      0.0,
+      1000.0
+     ],
+     "precision": 1.0
+    },
+    "net_primary_production": {
+     "short_name": "npp",
+     "long_name": "Net primary production",
+     "units": "g m-2 day-1",
+     "dtype": "float32",
+     "valid_range": [
+      0.0,
+      32.0
+     ],
+     "precision": 0.001
+    },
+    "radiation_use_efficiency": {
+     "short_name": "lue",
+     "long_name": "Light use efficiency",
+     "units": "g MJ-1",
+     "dtype": "float32",
+     "valid_range": [
+      0.0,
+      10.0
+     ],
+     "precision": 0.01
+    },
+    "maximum_obstacle_height": {
+     "short_name": "z_obst_max",
+     "long_name": "Maximum obstacle height",
+     "units": "m",
+     "dtype": "float32",
+     "valid_range": [
+      0.0,
+      25.4
+     ],
+     "precision": 0.1
+    },
+    "orographic_roughness_length": {
+     "short_name": "z_oro",
+     "long_name": "Orographic roughness length",
+     "units": "m",
+     "dtype": "float32",
+     "valid_range": [
+      0.0,
+      100.0
+     ],
+     "precision": 1e-06
+    },
+    "surface_albedo_bare_soil": {
+     "standard_name": "surface_albedo",
+     "short_name": "r0_bare",
+     "long_name": "Dry bare soil surface albedo",
+     "units": "1",
+     "dtype": "float32",
+     "valid_range": [
+      0.0,
+      2.55
+     ],
+     "precision": 0.001
+    },
+    "surface_albedo_full_vegetation": {
+     "standard_name": "surface_albedo",
+     "short_name": "r0_full",
+     "long_name": "Surface albedo under full vegetation cover",
+     "units": "1",
+     "dtype": "float32",
+     "valid_range": [
+      0.0,
+      2.55
+     ],
+     "precision": 0.001
+    },
+    "sensor_zenith_angle": {
+     "standard_name": "sensor_zenith_angle",
+     "short_name": "vza",
+     "long_name": "Sensor zenith angle at the pixel",
+     "units": "degree",
+     "dtype": "float32",
+     "valid_range": [
+      0.0,
+      90.0
+     ],
+     "precision": 0.01
+    },
+    "cloud_mask_class": {
+     "short_name": "cloud_mask",
+     "long_name": "Cloud mask class",
+     "units": "1",
+     "dtype": "float32",
+     "valid_range": [
+      0.0,
+      3.0
+     ],
+     "precision": 1.0
+    },
+    "distance_to_cloud": {
+     "short_name": "cloud_distance",
+     "long_name": "Distance to the nearest pixel the cloud mask drops",
+     "units": "m",
+     "dtype": "float32",
+     "valid_range": [
+      0.0,
+      30000.0
+     ],
+     "precision": 1.0
+    },
+    "days_since_valid_land_surface_temperature": {
+     "short_name": "qual_lst",
+     "long_name": "Days since the last valid land surface temperature",
+     "units": "d",
+     "dtype": "float32",
+     "valid_range": [
+      0.0,
+      3650.0
+     ],
+     "precision": 1.0
+    }
+   }
+  }
+ }
+}

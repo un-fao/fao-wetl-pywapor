@@ -1,0 +1,74 @@
+{
+ "format": 1,
+ "recipe": "L3-QUAL-NDVI-D",
+ "level": 3,
+ "title": "Dekads since a pixel's NDVI was last seen, 20 m",
+ "comment": "Sentinel-2's NDVI of every pass on its own grid, with a value where KappaMask has the pixel clear and 40 m from what is not; a pixel is seen in a dekad when any pass has a value for it, and the count is the dekads since. The count is of the passes the project's period holds: it is empty until a pixel is first seen, so start the period well before the dekads that matter.",
+ "grid": {
+  "kind": "utm"
+ },
+ "example": {
+  "name": "Mwea, Kenya",
+  "bb": [
+   37.255,
+   -0.806,
+   37.455,
+   -0.605
+  ],
+  "period": [
+   "2022-10-01",
+   "2022-12-31"
+  ]
+ },
+ "reads": {},
+ "rules": [],
+ "stages": [
+  {
+   "name": "passes",
+   "config": {
+    "masks": {
+     "comment": "Steps 1 to 4 of the recipe: KappaMask's class clear, less the pixels within 40 m of one that is not, on the product's own sub-tiles. Without this key cubit masks with Sen2Cor's scene classification.",
+     "sentinel-2-aws.20m": "kappamask"
+    },
+    "normalized_difference_vegetation_index": {
+     "comment": "The observations the layer counts: one time step per pass, on Sentinel-2's own 20 m grid, with a value where the pass sees the pixel. Not smoothed, not gap-filled. sentinel-2-aws.20m is the product of the day (the open AWS archive), which is what WaPOR read; sentinel-2.20m is the Copernicus archive's reprocessed one.",
+     "products": [
+      "sentinel-2-aws.20m"
+     ],
+     "space_dim": null,
+     "time_dim": null
+    }
+   },
+   "write": [
+    "discovery",
+    "raw",
+    "url",
+    "derived"
+   ],
+   "derive": [
+    {
+     "name": "quality",
+     "variables": [
+      "dekads_since_valid_normalized_difference_vegetation_index"
+     ],
+     "steps": [
+      {
+       "step": "model",
+       "model": "quality",
+       "outputs": [
+        "dekads_since_valid_normalized_difference_vegetation_index"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "layers": {
+  "L3-QUAL-NDVI-D": {
+   "stage": "passes",
+   "slot": "quality",
+   "variable": "dekads_since_valid_normalized_difference_vegetation_index"
+  }
+ }
+}

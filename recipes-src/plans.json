@@ -1,0 +1,9 @@
+{
+ "comment": "The named plans: which recipes each holds. tools/freeze_recipe.py copies this into the index, leaving out recipes that have no revision yet.",
+ "WaPOR-L3": [
+  "L3-RSM-D",
+  "L3-AETI-D",
+  "L3-NPP-D",
+  "L3-QUAL-NDVI-D"
+ ]
+}

@@ -1,0 +1,118 @@
+{
+ "format": 1,
+ "recipes": {
+  "L3-RSM-D": {
+   "revisions": {
+    "1": {
+     "sha256": "686f62373d20f9cfeb776de9f0aa1b5d848cb002c4458c979b6ff7e916b177c6",
+     "retired": null,
+     "sources": [
+      "copernicus-dem.glo30",
+      "era5.single-levels-cds",
+      "geos5.fp",
+      "sentinel-2-aws.20m",
+      "viirs.snpp",
+      "wapor-3.pywapor-l2v3"
+     ],
+     "logins": [
+      "cds",
+      "cdse_s3",
+      "laads_https"
+     ]
+    }
+   },
+   "level": 3,
+   "title": "Relative root zone soil moisture, 20 m, per dekad",
+   "layers": [
+    "L3-RSM-D"
+   ]
+  },
+  "L3-AETI-D": {
+   "revisions": {
+    "1": {
+     "sha256": "9612f3e0c3ec90e36f345f68f168deda94d97768e4755c782fa6960304e887a2",
+     "retired": null,
+     "sources": [
+      "agera5.24h-mean",
+      "copernicus-dem.glo30",
+      "era5.single-levels-cds",
+      "esa-worldcover.10m",
+      "geos5.fp",
+      "geos5.fp-radiation-mean",
+      "imerg.late-microwave",
+      "msg.lsasaf-mdidssf",
+      "sentinel-2-aws.20m",
+      "wapor-3.pywapor-l0v3"
+     ],
+     "logins": [
+      "cds",
+      "cdse_s3",
+      "laads_https",
+      "lsasaf"
+     ]
+    }
+   },
+   "level": 3,
+   "title": "Evaporation, transpiration, interception and their sum, 20 m, per dekad",
+   "layers": [
+    "L3-AETI-D",
+    "L3-E-D",
+    "L3-I-D",
+    "L3-T-D"
+   ]
+  },
+  "L3-QUAL-NDVI-D": {
+   "revisions": {
+    "1": {
+     "sha256": "051fb8527a4fc44d8352b68b51f683faead83f58a551f9d2ba656807fe041239",
+     "retired": null,
+     "sources": [
+      "sentinel-2-aws.20m"
+     ],
+     "logins": []
+    }
+   },
+   "level": 3,
+   "title": "Dekads since a pixel's NDVI was last seen, 20 m",
+   "layers": [
+    "L3-QUAL-NDVI-D"
+   ]
+  },
+  "L3-NPP-D": {
+   "revisions": {
+    "1": {
+     "sha256": "1d9f72d163f77c78fb38b8fd07fbbc07ee8197b10c2ee0759f152e606310a1b6",
+     "retired": null,
+     "sources": [
+      "agera5.24h-max",
+      "agera5.24h-min",
+      "copernicus-dem.glo30",
+      "era5.single-levels-cds",
+      "esa-worldcover.10m",
+      "geos5.fp-radiation-mean",
+      "msg.lsasaf-mdidssf",
+      "sentinel-2-aws.20m"
+     ],
+     "logins": [
+      "cds",
+      "cdse_s3",
+      "lsasaf"
+     ]
+    }
+   },
+   "level": 3,
+   "title": "Net primary production, 20 m, per dekad",
+   "layers": [
+    "L3-NPP-D"
+   ]
+  }
+ },
+ "plans": {
+  "WaPOR-L3": [
+   "L3-RSM-D",
+   "L3-AETI-D",
+   "L3-NPP-D",
+   "L3-QUAL-NDVI-D"
+  ]
+ }
+}

@@ -1,0 +1,1098 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="./">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="Examples" href="examples.html"><link rel="prev" title="pywapor" href="index.html">
+
+    <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
+        <title>API - pywapor (development version)</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/furo-extensions.css?v=8dab3a3b" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="index.html"><div class="brand">pywapor (development version)</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="index.html">
+  
+  <span class="sidebar-brand-text">pywapor (development version)</span>
+  
+</a><form class="sidebar-search-container" method="get" action="search.html" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <ul class="current">
+<li class="toctree-l1 current current-page"><a class="current reference internal" href="#">API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="FEATURES.html">Features per version</a></li>
+<li class="toctree-l1"><a class="reference internal" href="CHANGELOG.html">Changelog</a></li>
+</ul>
+
+</div>
+</div>
+
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="view-this-page">
+  <a class="muted-link" href="_sources/api.rst.txt" title="View this page">
+    <svg><use href="#svg-eye"></use></svg>
+    <span class="visually-hidden">View this page</span>
+  </a>
+</div>
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section id="module-pywapor">
+<span id="api"></span><h1>API<a class="headerlink" href="#module-pywapor" title="Link to this heading">¶</a></h1>
+<p>pywapor: WaPOR’s layers, made with lazy-dino, cubit and surflux:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">pywapor</span>
+
+<span class="n">project</span> <span class="o">=</span> <span class="n">pywapor</span><span class="o">.</span><span class="n">Project</span><span class="p">(</span><span class="n">folder</span><span class="p">,</span> <span class="p">[</span><span class="n">xmin</span><span class="p">,</span> <span class="n">ymin</span><span class="p">,</span> <span class="n">xmax</span><span class="p">,</span> <span class="n">ymax</span><span class="p">],</span> <span class="p">[</span><span class="s2">"2025-01-01"</span><span class="p">,</span> <span class="s2">"2025-03-31"</span><span class="p">])</span>
+<span class="n">project</span><span class="o">.</span><span class="n">load_plan</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"WaPOR-L3"</span><span class="p">)</span>
+<span class="n">project</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+<span class="n">project</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">"L3-T-D"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">pywapor.plans()</span></code> and <code class="docutils literal notranslate"><span class="pre">pywapor.recipes()</span></code> say what there is. A <em>recipe</em>
+is how one or more layers are made (<a class="reference internal" href="#module-pywapor.recipe" title="pywapor.recipe"><code class="xref py py-mod docutils literal notranslate"><span class="pre">pywapor.recipe</span></code></a>), a <em>plan</em> a set
+of recipes (<a class="reference internal" href="#pywapor.Plan" title="pywapor.Plan"><code class="xref py py-class docutils literal notranslate"><span class="pre">pywapor.Plan</span></code></a>), a <em>project</em> a plan over a box and a
+period in a folder (<a class="reference internal" href="#pywapor.Project" title="pywapor.Project"><code class="xref py py-class docutils literal notranslate"><span class="pre">pywapor.Project</span></code></a>). <code class="docutils literal notranslate"><span class="pre">pywapor.collect</span></code> reads the
+sources themselves and <code class="docutils literal notranslate"><span class="pre">pywapor.models</span></code> holds the models.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="pywapor.plans">
+<span class="sig-prename descclassname"><span class="pre">pywapor.</span></span><span class="sig-name descname"><span class="pre">plans</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#pywapor.plans" title="Link to this definition">¶</a></dt>
+<dd><p>The named plans, <code class="docutils literal notranslate"><span class="pre">{plan:</span> <span class="pre">[recipe,</span> <span class="pre">...]}</span></code>: what <code class="docutils literal notranslate"><span class="pre">Plan.from_name</span></code> takes.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict[str, list[str]]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pywapor.recipes">
+<span class="sig-prename descclassname"><span class="pre">pywapor.</span></span><span class="sig-name descname"><span class="pre">recipes</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#pywapor.recipes" title="Link to this definition">¶</a></dt>
+<dd><p>The recipes: <code class="docutils literal notranslate"><span class="pre">{recipe:</span> <span class="pre">{&quot;revisions&quot;,</span> <span class="pre">&quot;latest&quot;,</span> <span class="pre">&quot;level&quot;,</span> <span class="pre">&quot;title&quot;,</span> <span class="pre">&quot;layers&quot;,</span> <span class="pre">&quot;reads&quot;,</span> <span class="pre">&quot;sources&quot;,</span> <span class="pre">&quot;logins&quot;}}</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">sources</span></code> are the datasets the latest revision reads and <code class="docutils literal notranslate"><span class="pre">logins</span></code>
+the accounts those need (lazy-dino’s provider names, as
+<code class="docutils literal notranslate"><span class="pre">pywapor.collect.login</span></code> takes them).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict[str, dict]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pywapor.browse">
+<span class="sig-prename descclassname"><span class="pre">pywapor.</span></span><span class="sig-name descname"><span class="pre">browse</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">folders</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pywapor.browse" title="Link to this definition">¶</a></dt>
+<dd><p>A page over what is in project folders: their stores by area and period, and the runs that made them.</p>
+<p>Any number of folders, whatever projects were run in them. Takes
+<code class="docutils literal notranslate"><span class="pre">port</span></code>, <code class="docutils literal notranslate"><span class="pre">host</span></code> and <code class="docutils literal notranslate"><span class="pre">open_browser</span></code>; prints its address.</p>
+</dd></dl>
+
+<section id="module-pywapor.project">
+<span id="project"></span><h2>Project<a class="headerlink" href="#module-pywapor.project" title="Link to this heading">¶</a></h2>
+<p>A project: a folder, a bounding box and a period, and the plan loaded into it:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">project</span> <span class="o">=</span> <span class="n">pywapor</span><span class="o">.</span><span class="n">Project</span><span class="p">(</span><span class="s2">"/data/mwea"</span><span class="p">,</span> <span class="p">[</span><span class="mf">37.25</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.81</span><span class="p">,</span> <span class="mf">37.46</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.60</span><span class="p">],</span>
+                          <span class="p">[</span><span class="s2">"2025-01-01"</span><span class="p">,</span> <span class="s2">"2025-03-31"</span><span class="p">])</span>
+<span class="n">project</span><span class="o">.</span><span class="n">load_plan</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"WaPOR-L3"</span><span class="p">)</span>
+<span class="n">project</span><span class="o">.</span><span class="n">set_passwords</span><span class="p">()</span>                  <span class="c1"># only the logins this plan still needs</span>
+<span class="n">project</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+<span class="n">transpiration</span> <span class="o">=</span> <span class="n">project</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">"L3-T-D"</span><span class="p">)</span>   <span class="c1"># a lazy xarray.Dataset</span>
+</pre></div>
+</div>
+<p>The folder holds the stores, which are addressed by what they hold: a second
+project over another box or period can share it, and what both read is
+there once. It also holds <code class="docutils literal notranslate"><span class="pre">pywapor.json</span></code>, the revisions its recipes were
+used at (<code class="xref py py-mod docutils literal notranslate"><span class="pre">pywapor.pins</span></code>).</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="pywapor.Project">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pywapor.</span></span><span class="sig-name descname"><span class="pre">Project</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">folder</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bb</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">period</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">options</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pywapor.Project" title="Link to this definition">¶</a></dt>
+<dd><p>A folder, a bounding box and a period; see the module’s docstring.</p>
+<p><code class="docutils literal notranslate"><span class="pre">bb</span></code> is <code class="docutils literal notranslate"><span class="pre">[xmin,</span> <span class="pre">ymin,</span> <span class="pre">xmax,</span> <span class="pre">ymax]</span></code> in degrees. <code class="docutils literal notranslate"><span class="pre">period</span></code> is
+<code class="docutils literal notranslate"><span class="pre">[first</span> <span class="pre">day,</span> <span class="pre">last</span> <span class="pre">day]</span></code>, both included, as dates or <code class="docutils literal notranslate"><span class="pre">&quot;YYYY-MM-DD&quot;</span></code>,
+and is widened to whole dekads. <code class="docutils literal notranslate"><span class="pre">options</span></code> are cubit’s for how a run
+goes: <code class="docutils literal notranslate"><span class="pre">{&quot;memory_limit_gb&quot;:</span> <span class="pre">8}</span></code> has every slot built on as many
+threads as keep it under that.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>folder</strong> (<em>str</em><em> | </em><em>os.PathLike</em>)</p></li>
+<li><p><strong>bb</strong> (<em>Sequence</em><em>[</em><em>float</em><em>]</em>)</p></li>
+<li><p><strong>period</strong> (<em>Sequence</em><em>[</em><em>Any</em><em>]</em>)</p></li>
+<li><p><strong>options</strong> (<em>Mapping</em><em>[</em><em>str</em><em>, </em><em>Any</em><em>] </em><em>| </em><em>None</em>)</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="pywapor.Project.load_plan">
+<span class="sig-name descname"><span class="pre">load_plan</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">plan</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">json</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pywapor.Project.load_plan" title="Link to this definition">¶</a></dt>
+<dd><p>Load a plan: a <a class="reference internal" href="#pywapor.Plan" title="pywapor.Plan"><code class="xref py py-class docutils literal notranslate"><span class="pre">pywapor.Plan</span></code></a>, a named plan (<code class="docutils literal notranslate"><span class="pre">name=</span></code>) or a plan file (<code class="docutils literal notranslate"><span class="pre">json=</span></code>).</p>
+<p>Replaces the plan that was loaded. Each recipe is taken at the
+revision this folder has used it at before; one it has not is at
+the revision the plan says, or its latest, and the folder keeps that
+from here on. Nothing is built: <a class="reference internal" href="#pywapor.Project.run" title="pywapor.Project.run"><code class="xref py py-meth docutils literal notranslate"><span class="pre">run()</span></code></a> does that.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>plan</strong> (<a class="reference internal" href="#pywapor.Plan" title="pywapor.plan.Plan"><em>Plan</em></a><em> | </em><em>str</em><em> | </em><em>PathLike</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>name</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>json</strong> (<em>str</em><em> | </em><em>PathLike</em><em> | </em><em>None</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#pywapor.plan.BoundPlan" title="pywapor.plan.BoundPlan"><em>BoundPlan</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pywapor.Project.plan">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">plan</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#pywapor.plan.BoundPlan" title="pywapor.plan.BoundPlan"><span class="pre">BoundPlan</span></a></span><a class="headerlink" href="#pywapor.Project.plan" title="Link to this definition">¶</a></dt>
+<dd><p>The loaded plan, over this project’s box and period.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pywapor.Project.upgrade">
+<span class="sig-name descname"><span class="pre">upgrade</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#pywapor.Project.upgrade" title="Link to this definition">¶</a></dt>
+<dd><p>Move this folder to the latest revision of every recipe it has used.</p>
+<p><code class="docutils literal notranslate"><span class="pre">{recipe:</span> <span class="pre">(from,</span> <span class="pre">to)}</span></code> for those that moved. The stores of the
+earlier revisions stay where they are, and an explicit revision in a
+plan still opens them from another folder’s pins; what the new
+revisions read the same way (downloads, mostly) is not built again.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict[str, tuple[int, int]]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pywapor.Project.set_passwords">
+<span class="sig-name descname"><span class="pre">set_passwords</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">again</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pywapor.Project.set_passwords" title="Link to this definition">¶</a></dt>
+<dd><p>Ask for the logins the loaded plan needs and does not have; what it needs, as it stands.</p>
+<p>Only for the sources whose stores are not in the folder yet. A login
+is kept by lazy-dino (its credentials file, or the environment) and
+asked for once; <code class="docutils literal notranslate"><span class="pre">again=True</span></code> asks for every one anew. Optional:
+<a class="reference internal" href="#pywapor.Project.run" title="pywapor.Project.run"><code class="xref py py-meth docutils literal notranslate"><span class="pre">run()</span></code></a> checks the same logins before it downloads anything, and
+asks where it can.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>again</strong> (<em>bool</em>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>dict[str, dict]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pywapor.Project.live">
+<span class="sig-name descname"><span class="pre">live</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pywapor.Project.live" title="Link to this definition">¶</a></dt>
+<dd><p>A page that follows this project’s run: cubit’s live view of the loaded plan.</p>
+<p>Prints its address. Takes <code class="docutils literal notranslate"><span class="pre">port</span></code>, <code class="docutils literal notranslate"><span class="pre">host</span></code> and <code class="docutils literal notranslate"><span class="pre">open_browser</span></code>.
+Made for the plan as it is loaded now: call it again after changing
+the plan.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>Any</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pywapor.Project.run">
+<span class="sig-name descname"><span class="pre">run</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">layers</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pywapor.Project.run" title="Link to this definition">¶</a></dt>
+<dd><p>Build the loaded plan: download, align, model, store.</p>
+<p>Everything, or with <code class="docutils literal notranslate"><span class="pre">layers</span></code> only those and what they are made
+from (<code class="docutils literal notranslate"><span class="pre">project.run(&quot;L3-RSM-D&quot;)</span></code>). What is in the folder already is
+read, not built again, so a run that stopped goes on where it was.
+A slot that fails does not stop the others: the result says what is
+built and what is not, and why.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>layers</strong> (<em>str</em>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#pywapor.project.RunResult" title="pywapor.project.RunResult"><em>RunResult</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pywapor.Project.open">
+<span class="sig-name descname"><span class="pre">open</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">layer</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">daily</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pywapor.Project.open" title="Link to this definition">¶</a></dt>
+<dd><p>A layer as a lazy <code class="docutils literal notranslate"><span class="pre">xarray.Dataset</span></code>, from the folder.</p>
+<p>The layer’s variable under its CF-style name, on the recipe’s grid,
+a step a dekad at the dekad’s first day; beside it, where the recipe
+makes them, <code class="docutils literal notranslate"><span class="pre">&lt;name&gt;_flag</span></code> (how each value came to be) and
+<code class="docutils literal notranslate"><span class="pre">&lt;name&gt;_distance</span></code> (days to the nearest observation).
+<code class="docutils literal notranslate"><span class="pre">daily=True</span></code> gives the daily series the dekads are the mean of,
+for the layers that have one. The attributes say which recipe and
+revision made it.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>layer</strong> (<em>str</em>)</p></li>
+<li><p><strong>daily</strong> (<em>bool</em>)</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="pywapor.project.RunResult">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pywapor.project.</span></span><span class="sig-name descname"><span class="pre">RunResult</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">layers</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stages</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pywapor.project.RunResult" title="Link to this definition">¶</a></dt>
+<dd><p>What <code class="xref py py-meth docutils literal notranslate"><span class="pre">Project.run()</span></code> returns: <code class="docutils literal notranslate"><span class="pre">{layer:</span> <span class="pre">built?}</span></code>, and what went wrong.</p>
+<p><code class="docutils literal notranslate"><span class="pre">failed</span></code>, <code class="docutils literal notranslate"><span class="pre">skipped</span></code> and <code class="docutils literal notranslate"><span class="pre">pending</span></code> are <code class="docutils literal notranslate"><span class="pre">{slot:</span> <span class="pre">reason}</span></code>: the slots
+that could not be built, those left because one above them failed, and
+those waiting on orders at the Climate Data Store. <code class="docutils literal notranslate"><span class="pre">stages</span></code> holds
+cubit’s own result per stage.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>layers</strong> (<em>Mapping</em><em>[</em><em>str</em><em>, </em><em>bool</em><em>]</em>)</p></li>
+<li><p><strong>stages</strong> (<em>Mapping</em><em>[</em><em>str</em><em>, </em><em>Any</em><em>]</em>)</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py property">
+<dt class="sig sig-object py" id="pywapor.project.RunResult.ok">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">ok</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">bool</span></span><a class="headerlink" href="#pywapor.project.RunResult.ok" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pywapor.project.RunResult.raise_for_failures">
+<span class="sig-name descname"><span class="pre">raise_for_failures</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#pywapor.project.RunResult.raise_for_failures" title="Link to this definition">¶</a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#pywapor.project.RunResult" title="pywapor.project.RunResult"><em>RunResult</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="pywapor.NotBuilt">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pywapor.</span></span><span class="sig-name descname"><span class="pre">NotBuilt</span></span><a class="headerlink" href="#pywapor.NotBuilt" title="Link to this definition">¶</a></dt>
+<dd><p>A layer that is opened before it was run.</p>
+</dd></dl>
+
+</section>
+<section id="module-pywapor.plan">
+<span id="plan"></span><h2>Plan<a class="headerlink" href="#module-pywapor.plan" title="Link to this heading">¶</a></h2>
+<p>Plans: which recipes are built.</p>
+<p>A plan is a set of recipes, each at one revision:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">plan</span> <span class="o">=</span> <span class="n">pywapor</span><span class="o">.</span><span class="n">Plan</span><span class="o">.</span><span class="n">from_name</span><span class="p">(</span><span class="s2">"WaPOR-L3"</span><span class="p">)</span>
+<span class="n">plan</span> <span class="o">=</span> <span class="n">pywapor</span><span class="o">.</span><span class="n">Plan</span><span class="o">.</span><span class="n">from_recipes</span><span class="p">([</span><span class="s2">"L3-T-D"</span><span class="p">])</span>       <span class="c1"># a layer's name is its recipe's</span>
+<span class="n">plan</span> <span class="o">=</span> <span class="n">pywapor</span><span class="o">.</span><span class="n">Plan</span><span class="o">.</span><span class="n">from_json</span><span class="p">(</span><span class="s2">"my_plan.json"</span><span class="p">)</span>
+
+<span class="n">plan</span><span class="o">.</span><span class="n">add_recipe</span><span class="p">(</span><span class="s2">"L3-QUAL-NDVI-D"</span><span class="p">)</span>
+<span class="n">plan</span><span class="o">.</span><span class="n">remove_recipe</span><span class="p">(</span><span class="s2">"L3-AETI-D"</span><span class="p">)</span>                    <span class="c1"># and every recipe that reads it</span>
+<span class="n">plan</span><span class="o">.</span><span class="n">recipes</span>                                       <span class="c1"># {"L3-RSM-D": 1, ...}</span>
+<span class="n">plan</span><span class="o">.</span><span class="n">layers</span>                                        <span class="c1"># {"L3-RSM-D": "L3-RSM-D", ...}</span>
+</pre></div>
+</div>
+<p><strong>Revisions.</strong> A recipe named without a revision is at the revision of the
+project folder it is loaded into, where that folder has used the recipe
+before, and at its latest otherwise (<code class="xref py py-mod docutils literal notranslate"><span class="pre">pywapor.pins</span></code>). A recipe reads
+another at one revision, and a plan holds one revision a recipe: asking for
+<code class="docutils literal notranslate"><span class="pre">L3-AETI-D</span></code> at revision 1 has <code class="docutils literal notranslate"><span class="pre">L3-RSM-D</span></code> at the revision that one reads.</p>
+<p><strong>Custom recipes.</strong> <code class="docutils literal notranslate"><span class="pre">params=</span></code> changes model parameters, and a plan file
+written with <code class="docutils literal notranslate"><span class="pre">to_json(...,</span> <span class="pre">full=True)</span></code> holds its recipes in full, to edit.
+Either makes the recipe custom: labelled <code class="docutils literal notranslate"><span class="pre">L3-AETI-D&#64;1+custom.&lt;hash&gt;</span></code>, with
+stores of its own. Removing a recipe or a slot does not: what is left has
+the values it had.</p>
+<p>A plan loaded into a project (<code class="docutils literal notranslate"><span class="pre">project.load_plan(plan)</span></code>, then
+<code class="docutils literal notranslate"><span class="pre">project.plan</span></code>) is <strong>bound</strong>: it has the project’s box and period, and so
+the cubit plans underneath (<a class="reference internal" href="#pywapor.plan.BoundPlan.cubit" title="pywapor.plan.BoundPlan.cubit"><code class="xref py py-attr docutils literal notranslate"><span class="pre">BoundPlan.cubit</span></code></a>), every slot
+(<a class="reference internal" href="#pywapor.plan.BoundPlan.slots" title="pywapor.plan.BoundPlan.slots"><code class="xref py py-attr docutils literal notranslate"><span class="pre">BoundPlan.slots</span></code></a>) and what is on disk.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="pywapor.Plan">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pywapor.</span></span><span class="sig-name descname"><span class="pre">Plan</span></span><a class="headerlink" href="#pywapor.Plan" title="Link to this definition">¶</a></dt>
+<dd><p>A set of recipes; see the module’s docstring.</p>
+<dl class="field-list simple">
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pywapor.Plan.name">
+<span class="sig-name descname"><span class="pre">name</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#pywapor.Plan.name" title="Link to this definition">¶</a></dt>
+<dd><p>The named plan this is, while nothing was changed.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pywapor.Plan.from_name">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_name</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pywapor.Plan.from_name" title="Link to this definition">¶</a></dt>
+<dd><p>One of the named plans (<a class="reference internal" href="#pywapor.plans" title="pywapor.plans"><code class="xref py py-func docutils literal notranslate"><span class="pre">pywapor.plans()</span></code></a>); <code class="docutils literal notranslate"><span class="pre">WaPOR-L3</span></code> is the one of 4.0.0.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>name</strong> (<em>str</em>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#pywapor.Plan" title="pywapor.plan.Plan"><em>Plan</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pywapor.Plan.from_recipes">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_recipes</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">names</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">revisions</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">params</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pywapor.Plan.from_recipes" title="Link to this definition">¶</a></dt>
+<dd><p>A plan of these recipes and what they read.</p>
+<p><code class="docutils literal notranslate"><span class="pre">names</span></code> are recipes or layers. <code class="docutils literal notranslate"><span class="pre">revisions</span></code> is <code class="docutils literal notranslate"><span class="pre">{name:</span> <span class="pre">revision}</span></code>
+and <code class="docutils literal notranslate"><span class="pre">params</span></code> <code class="docutils literal notranslate"><span class="pre">{name:</span> <span class="pre">{parameter:</span> <span class="pre">value}}</span></code>, for any recipe of the
+plan, those read included.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>names</strong> (<em>Sequence</em><em>[</em><em>str</em><em>] </em><em>| </em><em>str</em>)</p></li>
+<li><p><strong>revisions</strong> (<em>Mapping</em><em>[</em><em>str</em><em>, </em><em>int</em><em>] </em><em>| </em><em>None</em>)</p></li>
+<li><p><strong>params</strong> (<em>Mapping</em><em>[</em><em>str</em><em>, </em><em>Mapping</em><em>[</em><em>str</em><em>, </em><em>Any</em><em>]</em><em>] </em><em>| </em><em>None</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#pywapor.Plan" title="pywapor.plan.Plan"><em>Plan</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pywapor.Plan.from_json">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_json</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">source</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pywapor.Plan.from_json" title="Link to this definition">¶</a></dt>
+<dd><p>A plan from a file <a class="reference internal" href="#pywapor.Plan.to_json" title="pywapor.Plan.to_json"><code class="xref py py-meth docutils literal notranslate"><span class="pre">to_json()</span></code></a> wrote, edited or not.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>source</strong> (<em>str</em><em> | </em><em>PathLike</em><em> | </em><em>Mapping</em>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#pywapor.Plan" title="pywapor.plan.Plan"><em>Plan</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pywapor.Plan.add_recipe">
+<span class="sig-name descname"><span class="pre">add_recipe</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">revision</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">params</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pywapor.Plan.add_recipe" title="Link to this definition">¶</a></dt>
+<dd><p>Add a recipe, by its name or a layer’s, and the recipes it reads.</p>
+<p>Again for a recipe the plan has: its revision and parameters are set
+anew. <code class="docutils literal notranslate"><span class="pre">params</span></code> change model parameters and make the recipe custom.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>name</strong> (<em>str</em>)</p></li>
+<li><p><strong>revision</strong> (<em>int</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>params</strong> (<em>Mapping</em><em>[</em><em>str</em><em>, </em><em>Any</em><em>] </em><em>| </em><em>None</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#pywapor.Plan" title="pywapor.plan.Plan"><em>Plan</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pywapor.Plan.remove_recipe">
+<span class="sig-name descname"><span class="pre">remove_recipe</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pywapor.Plan.remove_recipe" title="Link to this definition">¶</a></dt>
+<dd><p>Remove a recipe and every recipe that reads it; the names removed.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>name</strong> (<em>str</em>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>list[str]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pywapor.Plan.remove">
+<span class="sig-name descname"><span class="pre">remove</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">slot</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pywapor.Plan.remove" title="Link to this definition">¶</a></dt>
+<dd><p>Leave a slot unbuilt, and everything made from it.</p>
+<p><code class="docutils literal notranslate"><span class="pre">slot</span></code> is <code class="docutils literal notranslate"><span class="pre">&lt;recipe&gt;/&lt;stage&gt;/&lt;label&gt;</span></code>, as <code class="xref py py-attr docutils literal notranslate"><span class="pre">BoundPlan.slots</span></code>
+lists them: <code class="docutils literal notranslate"><span class="pre">&quot;L3-AETI-D/dekads/derived:stored&quot;</span></code>. On a plan that is
+not loaded into a project the name is kept and checked at loading.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>slot</strong> (<em>str</em>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>list[str]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pywapor.Plan.to_json">
+<span class="sig-name descname"><span class="pre">to_json</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">full</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pywapor.Plan.to_json" title="Link to this definition">¶</a></dt>
+<dd><p>The plan as JSON, written to <code class="docutils literal notranslate"><span class="pre">path</span></code> when one is given.</p>
+<p>Each recipe with its revision, so the file says the same later; a
+recipe with parameters changed with those, an edited one in full.
+<code class="docutils literal notranslate"><span class="pre">full=True</span></code> writes every recipe in full: the file to edit for a
+custom recipe, read back by <a class="reference internal" href="#pywapor.Plan.from_json" title="pywapor.Plan.from_json"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_json()</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>path</strong> (<em>str</em><em> | </em><em>PathLike</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>full</strong> (<em>bool</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>dict</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pywapor.Plan.recipes">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">recipes</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#pywapor.Plan.recipes" title="Link to this definition">¶</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">{recipe:</span> <span class="pre">revision}</span></code>, those read first; <code class="docutils literal notranslate"><span class="pre">&quot;1+custom.&lt;hash&gt;&quot;</span></code> for a custom one.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pywapor.Plan.layers">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">layers</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#pywapor.Plan.layers" title="Link to this definition">¶</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">{layer:</span> <span class="pre">recipe}</span></code>: what the plan makes, and so what can be opened.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="pywapor.plan.BoundPlan">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pywapor.plan.</span></span><span class="sig-name descname"><span class="pre">BoundPlan</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">plan</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">project</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pywapor.plan.BoundPlan" title="Link to this definition">¶</a></dt>
+<dd><p>A plan loaded into a project: over its box and period, in its folder.</p>
+<p>Everything a <a class="reference internal" href="#pywapor.Plan" title="pywapor.plan.Plan"><code class="xref py py-class docutils literal notranslate"><span class="pre">Plan</span></code></a> is, and the cubit plans underneath. Changing
+it (<code class="docutils literal notranslate"><span class="pre">add_recipe</span></code>, <code class="docutils literal notranslate"><span class="pre">remove_recipe</span></code>, <code class="docutils literal notranslate"><span class="pre">remove</span></code>) changes what the
+project runs.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>plan</strong> (<a class="reference internal" href="#pywapor.Plan" title="pywapor.plan.Plan"><em>Plan</em></a>)</p></li>
+<li><p><strong>project</strong> (<em>Any</em>)</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py property">
+<dt class="sig sig-object py" id="pywapor.plan.BoundPlan.cubit">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">cubit</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#pywapor.plan.BoundPlan.cubit" title="Link to this definition">¶</a></dt>
+<dd><p>The cubit plans underneath, <code class="docutils literal notranslate"><span class="pre">{&quot;&lt;recipe&gt;.&lt;stage&gt;&quot;:</span> <span class="pre">cubit.Plan}</span></code>, each after those it reads.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pywapor.plan.BoundPlan.rules">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">rules</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#pywapor.plan.BoundPlan.rules" title="Link to this definition">¶</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">{recipe:</span> <span class="pre">[rule,</span> <span class="pre">...]}</span></code>: the choices its recipes made for this box.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pywapor.plan.BoundPlan.slots">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">slots</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#pywapor.plan.BoundPlan.slots" title="Link to this definition">¶</a></dt>
+<dd><p>Every slot, <code class="docutils literal notranslate"><span class="pre">&lt;recipe&gt;/&lt;stage&gt;/&lt;label&gt;</span></code>, in the order they are built.</p>
+<p><code class="docutils literal notranslate"><span class="pre">raw:</span></code> is a source as downloaded, <code class="docutils literal notranslate"><span class="pre">aligned:</span></code> a variable on the
+recipe’s grid and time steps, <code class="docutils literal notranslate"><span class="pre">cube</span></code> those together and
+<code class="docutils literal notranslate"><span class="pre">derived:</span></code> what a model or a step made of the cube.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pywapor.plan.BoundPlan.removed">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">removed</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#pywapor.plan.BoundPlan.removed" title="Link to this definition">¶</a></dt>
+<dd><p>The slots left unbuilt: those removed and everything made from them.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pywapor.plan.BoundPlan.remove">
+<span class="sig-name descname"><span class="pre">remove</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">slot</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pywapor.plan.BoundPlan.remove" title="Link to this definition">¶</a></dt>
+<dd><p>Leave a slot unbuilt, and everything made from it; the slots that go.</p>
+<p><code class="docutils literal notranslate"><span class="pre">slot</span></code> is one of <a class="reference internal" href="#pywapor.plan.BoundPlan.slots" title="pywapor.plan.BoundPlan.slots"><code class="xref py py-attr docutils literal notranslate"><span class="pre">slots</span></code></a>. Nothing is deleted: a store that
+is on disk stays, and is read by what still needs it.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>slot</strong> (<em>str</em>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>list[str]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pywapor.plan.BoundPlan.run">
+<span class="sig-name descname"><span class="pre">run</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">layers</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pywapor.plan.BoundPlan.run" title="Link to this definition">¶</a></dt>
+<dd><p>Build what the plan asks for; <code class="docutils literal notranslate"><span class="pre">{&quot;&lt;recipe&gt;.&lt;stage&gt;&quot;:</span> <span class="pre">cubit's</span> <span class="pre">result}</span></code>.</p>
+<p>Every stage, or with <code class="docutils literal notranslate"><span class="pre">layers</span></code> those the layers are in and what
+they read. Use <a class="reference internal" href="#pywapor.Project.run" title="pywapor.Project.run"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pywapor.Project.run()</span></code></a>, which is this.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>layers</strong> (<em>str</em>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>dict[str, <em>Any</em>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pywapor.plan.BoundPlan.credentials">
+<span class="sig-name descname"><span class="pre">credentials</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#pywapor.plan.BoundPlan.credentials" title="Link to this definition">¶</a></dt>
+<dd><p>The logins a run would read with: <code class="docutils literal notranslate"><span class="pre">{provider:</span> <span class="pre">{&quot;slots&quot;,</span> <span class="pre">&quot;resolved&quot;,</span> <span class="pre">...}}</span></code>.</p>
+<p>Only those of the stores that are not on disk yet, as cubit has it.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict[str, dict]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pywapor.plan.BoundPlan.status">
+<span class="sig-name descname"><span class="pre">status</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#pywapor.plan.BoundPlan.status" title="Link to this definition">¶</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">{slot:</span> <span class="pre">state}</span></code>: <code class="docutils literal notranslate"><span class="pre">built</span></code>, <code class="docutils literal notranslate"><span class="pre">to</span> <span class="pre">build</span></code>, <code class="docutils literal notranslate"><span class="pre">removed</span></code> or <code class="docutils literal notranslate"><span class="pre">not</span> <span class="pre">stored</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict[str, str]</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="pywapor.PlanError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pywapor.</span></span><span class="sig-name descname"><span class="pre">PlanError</span></span><a class="headerlink" href="#pywapor.PlanError" title="Link to this definition">¶</a></dt>
+<dd><p>A plan that does not hold together, or a name it does not have.</p>
+</dd></dl>
+
+</section>
+<section id="module-pywapor.recipe">
+<span id="recipe"></span><h2>Recipe<a class="headerlink" href="#module-pywapor.recipe" title="Link to this heading">¶</a></h2>
+<p>Recipes: how layers are made, as data.</p>
+<p>A recipe says how one or more layers are made: which sources, aligned how,
+through which model with which parameters, stored how. It ships as JSON, one
+file a <strong>revision</strong> (<code class="docutils literal notranslate"><span class="pre">recipes/&lt;NAME&gt;/&lt;N&gt;.json</span></code>), and a released revision is
+never edited: <code class="docutils literal notranslate"><span class="pre">recipes/index.json</span></code> holds its sha256 and
+<code class="xref py py-func docutils literal notranslate"><span class="pre">check_index()</span></code> fails when the file no longer matches. An improvement is
+a new revision, and the old one stays loadable, so data made with it can be
+made again – by today’s code, with every fix since.</p>
+<p>What is in a revision (<code class="docutils literal notranslate"><span class="pre">format</span></code> 1):</p>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">stages</span></code></dt><dd><p>The chain of cubit plans, in order. Each has a cubit <code class="docutils literal notranslate"><span class="pre">config</span></code>, the
+derived slots made from its cube (<code class="docutils literal notranslate"><span class="pre">derive</span></code>, as lists of
+<code class="xref py py-mod docutils literal notranslate"><span class="pre">pywapor.steps</span></code>), the slots of earlier stages it reads
+(<code class="docutils literal notranslate"><span class="pre">upstream</span></code>, <code class="docutils literal notranslate"><span class="pre">read_from</span></code>) and, where a later stage’s smoother reads
+further than the period, how much further (<code class="docutils literal notranslate"><span class="pre">period</span></code>).</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">registry</span></code></dt><dd><p>The entries of cubit’s <code class="docutils literal notranslate"><span class="pre">variables.json</span></code> and <code class="docutils literal notranslate"><span class="pre">variable_info.json</span></code> the
+configs read, copied in when the revision was frozen. They are handed to
+cubit, so a default that changes there does not move this revision.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">grid</span></code></dt><dd><p>How a bounding box becomes cubit’s extent and CRS (<code class="xref py py-mod docutils literal notranslate"><span class="pre">pywapor.grids</span></code>).</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">rules</span></code></dt><dd><p>Choices that depend on where the box is: a source that only covers part
+of the world, and its stand-in elsewhere.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">reads</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">{recipe:</span> <span class="pre">revision}</span></code> of the recipes whose slots it takes.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">layers</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">{layer:</span> <span class="pre">{stage,</span> <span class="pre">slot,</span> <span class="pre">variable[,</span> <span class="pre">daily]}}</span></code>: where each layer is, and
+its daily series where there is one.</p>
+</dd>
+</dl>
+<p>A recipe with parameters changed (<code class="docutils literal notranslate"><span class="pre">Plan.from_recipes(...,</span> <span class="pre">params=...)</span></code>) or
+loaded from an edited file is <strong>custom</strong>: its label ends in <code class="docutils literal notranslate"><span class="pre">+custom.&lt;hash&gt;</span></code>
+and its derived slots are keyed by that hash, so its stores are its own.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="pywapor.Recipe">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pywapor.</span></span><span class="sig-name descname"><span class="pre">Recipe</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">custom</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">params</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pywapor.Recipe" title="Link to this definition">¶</a></dt>
+<dd><p>One recipe at one revision, released or custom.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>data</strong> (<em>Mapping</em>)</p></li>
+<li><p><strong>custom</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>params</strong> (<em>Mapping</em>)</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py property">
+<dt class="sig sig-object py" id="pywapor.Recipe.name">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">name</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></span><a class="headerlink" href="#pywapor.Recipe.name" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pywapor.Recipe.revision">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">revision</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><a class="headerlink" href="#pywapor.Recipe.revision" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pywapor.Recipe.label">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">label</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></span><a class="headerlink" href="#pywapor.Recipe.label" title="Link to this definition">¶</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">L3-RSM-D&#64;1</span></code>, or <code class="docutils literal notranslate"><span class="pre">L3-RSM-D&#64;1+custom.1a2b3c4d</span></code>.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pywapor.Recipe.level">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">level</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><a class="headerlink" href="#pywapor.Recipe.level" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pywapor.Recipe.layers">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">layers</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">dict</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#pywapor.Recipe.layers" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pywapor.Recipe.reads">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">reads</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#pywapor.Recipe.reads" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pywapor.Recipe.stages">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">stages</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">dict</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#pywapor.Recipe.stages" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pywapor.Recipe.stage">
+<span class="sig-name descname"><span class="pre">stage</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pywapor.Recipe.stage" title="Link to this definition">¶</a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>name</strong> (<em>str</em>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>dict</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pywapor.Recipe.load">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">load</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">revision</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pywapor.Recipe.load" title="Link to this definition">¶</a></dt>
+<dd><p>A released revision of <code class="docutils literal notranslate"><span class="pre">name</span></code>; the latest when none is given.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>name</strong> (<em>str</em>)</p></li>
+<li><p><strong>revision</strong> (<em>int</em><em> | </em><em>None</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#pywapor.Recipe" title="pywapor.recipe.Recipe"><em>Recipe</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pywapor.Recipe.from_data">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_data</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pywapor.Recipe.from_data" title="Link to this definition">¶</a></dt>
+<dd><p>A recipe from its JSON: released when it is a revision as shipped, custom otherwise.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>data</strong> (<em>Mapping</em>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#pywapor.Recipe" title="pywapor.recipe.Recipe"><em>Recipe</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pywapor.Recipe.with_params">
+<span class="sig-name descname"><span class="pre">with_params</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">params</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pywapor.Recipe.with_params" title="Link to this definition">¶</a></dt>
+<dd><p>This recipe with model parameters changed: a custom recipe.</p>
+<p>Each name is set in every <code class="docutils literal notranslate"><span class="pre">model</span></code> step that has it (the soil
+moisture and the ETLook steps share <code class="docutils literal notranslate"><span class="pre">..._at_full_vegetation</span></code>); a
+name no step has is refused with the ones there are.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>params</strong> (<em>Mapping</em><em>[</em><em>str</em><em>, </em><em>Any</em><em>]</em>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#pywapor.Recipe" title="pywapor.recipe.Recipe"><em>Recipe</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pywapor.Recipe.bound_to">
+<span class="sig-name descname"><span class="pre">bound_to</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bb</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pywapor.Recipe.bound_to" title="Link to this definition">¶</a></dt>
+<dd><p>This recipe’s JSON over the box <code class="docutils literal notranslate"><span class="pre">bb</span></code>, and the names of the rules that applied.</p>
+<p>A rule is a choice that depends on where the box is: a source that
+covers part of the world only, and what stands in for it elsewhere.
+<code class="docutils literal notranslate"><span class="pre">unless_inside</span></code> lists boxes; the rule applies when <code class="docutils literal notranslate"><span class="pre">bb</span></code> is not
+wholly inside one of them (<code class="docutils literal notranslate"><span class="pre">inside</span></code>: when it is). What it does is
+<code class="docutils literal notranslate"><span class="pre">set</span></code>: a value at a path in a stage’s config.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>tuple[dict, list[str]]</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="pywapor.RecipeError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pywapor.</span></span><span class="sig-name descname"><span class="pre">RecipeError</span></span><a class="headerlink" href="#pywapor.RecipeError" title="Link to this definition">¶</a></dt>
+<dd><p>A recipe or revision that does not exist, or is not what it says.</p>
+</dd></dl>
+
+</section>
+<section id="module-pywapor.collect">
+<span id="data-sources"></span><h2>Data sources<a class="headerlink" href="#module-pywapor.collect" title="Link to this heading">¶</a></h2>
+<p>The sources, as lazy-dino reads them: lazy <code class="docutils literal notranslate"><span class="pre">xarray</span></code> datasets, nothing downloaded until computed:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">ds</span> <span class="o">=</span> <span class="n">pywapor</span><span class="o">.</span><span class="n">collect</span><span class="o">.</span><span class="n">WAPOR3</span><span class="p">([</span><span class="s2">"L3-AETI-D"</span><span class="p">],</span> <span class="n">time_range</span><span class="o">=</span><span class="p">(</span><span class="s2">"2025-01-01"</span><span class="p">,</span> <span class="s2">"2025-03-31"</span><span class="p">),</span>
+                            <span class="n">x_range</span><span class="o">=</span><span class="p">(</span><span class="mf">37.25</span><span class="p">,</span> <span class="mf">37.46</span><span class="p">),</span> <span class="n">y_range</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mf">0.81</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.60</span><span class="p">))</span><span class="o">.</span><span class="n">dataset</span>
+<span class="n">pywapor</span><span class="o">.</span><span class="n">collect</span><span class="o">.</span><span class="n">login</span><span class="p">(</span><span class="s2">"lsasaf"</span><span class="p">)</span>          <span class="c1"># enter and keep a login</span>
+</pre></div>
+</div>
+<p>Every dataset class and function lazy-dino exports is here under its own
+name (<code class="docutils literal notranslate"><span class="pre">pywapor.collect.WAPOR3</span></code> is <code class="docutils literal notranslate"><span class="pre">lazy_dino.WAPOR3</span></code>), so its
+documentation is lazy-dino’s.</p>
+</section>
+<section id="module-pywapor.models">
+<span id="models"></span><h2>Models<a class="headerlink" href="#module-pywapor.models" title="Link to this heading">¶</a></h2>
+<p>The models, as surflux has them:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">model</span> <span class="o">=</span> <span class="n">pywapor</span><span class="o">.</span><span class="n">models</span><span class="o">.</span><span class="n">etlook</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="s2">"v2"</span><span class="p">)</span>
+<span class="n">fluxes</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">apply_to</span><span class="p">(</span><span class="n">ds</span><span class="p">,</span> <span class="n">outputs</span><span class="o">=</span><span class="p">[</span><span class="s2">"daily_transpiration"</span><span class="p">],</span> <span class="n">params</span><span class="o">=</span><span class="p">{</span><span class="o">...</span><span class="p">})</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">etlook</span></code> (evaporation, transpiration and interception a day), <code class="docutils literal notranslate"><span class="pre">se_root</span></code>
+(relative root zone soil moisture at an overpass), <code class="docutils literal notranslate"><span class="pre">quality</span></code> (the quality
+layers) and <code class="docutils literal notranslate"><span class="pre">cfix</span></code> (net primary production). <code class="docutils literal notranslate"><span class="pre">names</span></code> maps the names
+pywapor 3 gave its variables to the ones used here.</p>
+</section>
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="examples.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">Examples</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="index.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">Home</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2026, FAO
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">API</a><ul>
+<li><a class="reference internal" href="#pywapor.plans"><code class="docutils literal notranslate"><span class="pre">plans()</span></code></a></li>
+<li><a class="reference internal" href="#pywapor.recipes"><code class="docutils literal notranslate"><span class="pre">recipes()</span></code></a></li>
+<li><a class="reference internal" href="#pywapor.browse"><code class="docutils literal notranslate"><span class="pre">browse()</span></code></a></li>
+<li><a class="reference internal" href="#module-pywapor.project">Project</a><ul>
+<li><a class="reference internal" href="#pywapor.Project"><code class="docutils literal notranslate"><span class="pre">Project</span></code></a><ul>
+<li><a class="reference internal" href="#pywapor.Project.load_plan"><code class="docutils literal notranslate"><span class="pre">Project.load_plan()</span></code></a></li>
+<li><a class="reference internal" href="#pywapor.Project.plan"><code class="docutils literal notranslate"><span class="pre">Project.plan</span></code></a></li>
+<li><a class="reference internal" href="#pywapor.Project.upgrade"><code class="docutils literal notranslate"><span class="pre">Project.upgrade()</span></code></a></li>
+<li><a class="reference internal" href="#pywapor.Project.set_passwords"><code class="docutils literal notranslate"><span class="pre">Project.set_passwords()</span></code></a></li>
+<li><a class="reference internal" href="#pywapor.Project.live"><code class="docutils literal notranslate"><span class="pre">Project.live()</span></code></a></li>
+<li><a class="reference internal" href="#pywapor.Project.run"><code class="docutils literal notranslate"><span class="pre">Project.run()</span></code></a></li>
+<li><a class="reference internal" href="#pywapor.Project.open"><code class="docutils literal notranslate"><span class="pre">Project.open()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#pywapor.project.RunResult"><code class="docutils literal notranslate"><span class="pre">RunResult</span></code></a><ul>
+<li><a class="reference internal" href="#pywapor.project.RunResult.ok"><code class="docutils literal notranslate"><span class="pre">RunResult.ok</span></code></a></li>
+<li><a class="reference internal" href="#pywapor.project.RunResult.raise_for_failures"><code class="docutils literal notranslate"><span class="pre">RunResult.raise_for_failures()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#pywapor.NotBuilt"><code class="docutils literal notranslate"><span class="pre">NotBuilt</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#module-pywapor.plan">Plan</a><ul>
+<li><a class="reference internal" href="#pywapor.Plan"><code class="docutils literal notranslate"><span class="pre">Plan</span></code></a><ul>
+<li><a class="reference internal" href="#pywapor.Plan.name"><code class="docutils literal notranslate"><span class="pre">Plan.name</span></code></a></li>
+<li><a class="reference internal" href="#pywapor.Plan.from_name"><code class="docutils literal notranslate"><span class="pre">Plan.from_name()</span></code></a></li>
+<li><a class="reference internal" href="#pywapor.Plan.from_recipes"><code class="docutils literal notranslate"><span class="pre">Plan.from_recipes()</span></code></a></li>
+<li><a class="reference internal" href="#pywapor.Plan.from_json"><code class="docutils literal notranslate"><span class="pre">Plan.from_json()</span></code></a></li>
+<li><a class="reference internal" href="#pywapor.Plan.add_recipe"><code class="docutils literal notranslate"><span class="pre">Plan.add_recipe()</span></code></a></li>
+<li><a class="reference internal" href="#pywapor.Plan.remove_recipe"><code class="docutils literal notranslate"><span class="pre">Plan.remove_recipe()</span></code></a></li>
+<li><a class="reference internal" href="#pywapor.Plan.remove"><code class="docutils literal notranslate"><span class="pre">Plan.remove()</span></code></a></li>
+<li><a class="reference internal" href="#pywapor.Plan.to_json"><code class="docutils literal notranslate"><span class="pre">Plan.to_json()</span></code></a></li>
+<li><a class="reference internal" href="#pywapor.Plan.recipes"><code class="docutils literal notranslate"><span class="pre">Plan.recipes</span></code></a></li>
+<li><a class="reference internal" href="#pywapor.Plan.layers"><code class="docutils literal notranslate"><span class="pre">Plan.layers</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#pywapor.plan.BoundPlan"><code class="docutils literal notranslate"><span class="pre">BoundPlan</span></code></a><ul>
+<li><a class="reference internal" href="#pywapor.plan.BoundPlan.cubit"><code class="docutils literal notranslate"><span class="pre">BoundPlan.cubit</span></code></a></li>
+<li><a class="reference internal" href="#pywapor.plan.BoundPlan.rules"><code class="docutils literal notranslate"><span class="pre">BoundPlan.rules</span></code></a></li>
+<li><a class="reference internal" href="#pywapor.plan.BoundPlan.slots"><code class="docutils literal notranslate"><span class="pre">BoundPlan.slots</span></code></a></li>
+<li><a class="reference internal" href="#pywapor.plan.BoundPlan.removed"><code class="docutils literal notranslate"><span class="pre">BoundPlan.removed</span></code></a></li>
+<li><a class="reference internal" href="#pywapor.plan.BoundPlan.remove"><code class="docutils literal notranslate"><span class="pre">BoundPlan.remove()</span></code></a></li>
+<li><a class="reference internal" href="#pywapor.plan.BoundPlan.run"><code class="docutils literal notranslate"><span class="pre">BoundPlan.run()</span></code></a></li>
+<li><a class="reference internal" href="#pywapor.plan.BoundPlan.credentials"><code class="docutils literal notranslate"><span class="pre">BoundPlan.credentials()</span></code></a></li>
+<li><a class="reference internal" href="#pywapor.plan.BoundPlan.status"><code class="docutils literal notranslate"><span class="pre">BoundPlan.status()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#pywapor.PlanError"><code class="docutils literal notranslate"><span class="pre">PlanError</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#module-pywapor.recipe">Recipe</a><ul>
+<li><a class="reference internal" href="#pywapor.Recipe"><code class="docutils literal notranslate"><span class="pre">Recipe</span></code></a><ul>
+<li><a class="reference internal" href="#pywapor.Recipe.name"><code class="docutils literal notranslate"><span class="pre">Recipe.name</span></code></a></li>
+<li><a class="reference internal" href="#pywapor.Recipe.revision"><code class="docutils literal notranslate"><span class="pre">Recipe.revision</span></code></a></li>
+<li><a class="reference internal" href="#pywapor.Recipe.label"><code class="docutils literal notranslate"><span class="pre">Recipe.label</span></code></a></li>
+<li><a class="reference internal" href="#pywapor.Recipe.level"><code class="docutils literal notranslate"><span class="pre">Recipe.level</span></code></a></li>
+<li><a class="reference internal" href="#pywapor.Recipe.layers"><code class="docutils literal notranslate"><span class="pre">Recipe.layers</span></code></a></li>
+<li><a class="reference internal" href="#pywapor.Recipe.reads"><code class="docutils literal notranslate"><span class="pre">Recipe.reads</span></code></a></li>
+<li><a class="reference internal" href="#pywapor.Recipe.stages"><code class="docutils literal notranslate"><span class="pre">Recipe.stages</span></code></a></li>
+<li><a class="reference internal" href="#pywapor.Recipe.stage"><code class="docutils literal notranslate"><span class="pre">Recipe.stage()</span></code></a></li>
+<li><a class="reference internal" href="#pywapor.Recipe.load"><code class="docutils literal notranslate"><span class="pre">Recipe.load()</span></code></a></li>
+<li><a class="reference internal" href="#pywapor.Recipe.from_data"><code class="docutils literal notranslate"><span class="pre">Recipe.from_data()</span></code></a></li>
+<li><a class="reference internal" href="#pywapor.Recipe.with_params"><code class="docutils literal notranslate"><span class="pre">Recipe.with_params()</span></code></a></li>
+<li><a class="reference internal" href="#pywapor.Recipe.bound_to"><code class="docutils literal notranslate"><span class="pre">Recipe.bound_to()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#pywapor.RecipeError"><code class="docutils literal notranslate"><span class="pre">RecipeError</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#module-pywapor.collect">Data sources</a></li>
+<li><a class="reference internal" href="#module-pywapor.models">Models</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/scripts/furo.js?v=46bd48cc"></script>
+    </body>
+</html>
