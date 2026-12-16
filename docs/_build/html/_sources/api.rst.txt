@@ -47,6 +47,8 @@ The plan of a project (``project.plan``)
 
 .. autoexception:: pywapor.PlanError
 
+.. autoexception:: pywapor.NoData
+
 Recipe
 ------
 

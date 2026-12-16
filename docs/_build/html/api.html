@@ -6,7 +6,7 @@
 <link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="Examples" href="examples.html"><link rel="prev" title="pywapor" href="index.html">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
-        <title>API - pywapor 4.0.0rc2</title>
+        <title>API - pywapor 4.0.0rc3</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -161,7 +161,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="index.html"><div class="brand">pywapor 4.0.0rc2</div></a>
+      <a href="index.html"><div class="brand">pywapor 4.0.0rc3</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -182,7 +182,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="index.html">
   
-  <span class="sidebar-brand-text">pywapor 4.0.0rc2</span>
+  <span class="sidebar-brand-text">pywapor 4.0.0rc3</span>
   
 </a><form class="sidebar-search-container" method="get" action="search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -238,7 +238,7 @@
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">pywapor</span>
 
 <span class="n">project</span> <span class="o">=</span> <span class="n">pywapor</span><span class="o">.</span><span class="n">Project</span><span class="p">(</span><span class="n">folder</span><span class="p">,</span> <span class="p">[</span><span class="n">xmin</span><span class="p">,</span> <span class="n">ymin</span><span class="p">,</span> <span class="n">xmax</span><span class="p">,</span> <span class="n">ymax</span><span class="p">],</span> <span class="p">[</span><span class="s2">"2025-01-01"</span><span class="p">,</span> <span class="s2">"2025-03-31"</span><span class="p">])</span>
-<span class="n">project</span><span class="o">.</span><span class="n">load_recipes</span><span class="p">(</span><span class="s2">"WaPOR-L3"</span><span class="p">)</span>
+<span class="n">project</span><span class="o">.</span><span class="n">load_recipes</span><span class="p">(</span><span class="s2">"WaPOR3-L3-D"</span><span class="p">)</span>
 <span class="n">project</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
 <span class="n">project</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">"L3-T-D"</span><span class="p">)</span>
 </pre></div>
@@ -286,7 +286,7 @@ the accounts those need, by the names <code class="docutils literal notranslate"
 <p>A project: a folder, a bounding box and a period, and the recipes loaded into it:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">project</span> <span class="o">=</span> <span class="n">pywapor</span><span class="o">.</span><span class="n">Project</span><span class="p">(</span><span class="s2">"/data/mwea"</span><span class="p">,</span> <span class="p">[</span><span class="mf">37.25</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.81</span><span class="p">,</span> <span class="mf">37.46</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.60</span><span class="p">],</span>
                           <span class="p">[</span><span class="s2">"2025-01-01"</span><span class="p">,</span> <span class="s2">"2025-03-31"</span><span class="p">])</span>
-<span class="n">project</span><span class="o">.</span><span class="n">load_recipes</span><span class="p">(</span><span class="s2">"WaPOR-L3"</span><span class="p">)</span>
+<span class="n">project</span><span class="o">.</span><span class="n">load_recipes</span><span class="p">(</span><span class="s2">"WaPOR3-L3-D"</span><span class="p">)</span>
 <span class="n">project</span><span class="o">.</span><span class="n">set_passwords</span><span class="p">()</span>                  <span class="c1"># only the logins this plan still needs</span>
 <span class="n">project</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
 <span class="n">transpiration</span> <span class="o">=</span> <span class="n">project</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">"L3-T-D"</span><span class="p">)</span>   <span class="c1"># a lazy xarray.Dataset</span>
@@ -331,6 +331,27 @@ from here on. Nothing is built: <a class="reference internal" href="#pywapor.Pro
 <li><p><strong>recipes</strong> (<a class="reference internal" href="#pywapor.RecipeSet" title="pywapor.recipe_set.RecipeSet"><em>RecipeSet</em></a><em> | </em><em>str</em><em> | </em><em>PathLike</em><em> | </em><em>None</em>)</p></li>
 <li><p><strong>name</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
 <li><p><strong>json</strong> (<em>str</em><em> | </em><em>PathLike</em><em> | </em><em>None</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#pywapor.Plan" title="pywapor.plan.Plan"><em>Plan</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pywapor.Project.add_recipe">
+<span class="sig-name descname"><span class="pre">add_recipe</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">revision</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">params</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pywapor.Project.add_recipe" title="Link to this definition">¶</a></dt>
+<dd><p>Add a recipe, and those it reads, to the plan; the plan.</p>
+<p><code class="docutils literal notranslate"><span class="pre">project.add_recipe(&quot;WaPOR3-L3-D-reference&quot;)</span></code> has a run download WaPOR’s own
+layers too. As <code class="docutils literal notranslate"><span class="pre">project.plan.add_recipe</span></code>, but also without a plan:
+it then makes one of this recipe alone.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>name</strong> (<em>str</em>)</p></li>
+<li><p><strong>revision</strong> (<em>int</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>params</strong> (<em>Mapping</em><em>[</em><em>str</em><em>, </em><em>Any</em><em>] </em><em>| </em><em>None</em>)</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
@@ -401,6 +422,11 @@ from (<code class="docutils literal notranslate"><span class="pre">project.run(&
 read, not built again, so a run that stopped goes on where it was.
 A slot that fails does not stop the others: the result says what is
 built and what is not, and why.</p>
+<p>Before anything is ordered or downloaded, the days the run reads
+are compared with those each source has, and <a class="reference internal" href="#pywapor.NoData" title="pywapor.NoData"><code class="xref py py-class docutils literal notranslate"><span class="pre">pywapor.NoData</span></code></a> names
+every source that falls short. A run reads more days than the period’s:
+the smoothing takes those before and after it. What a source has is
+looked up, which takes some seconds; where that fails the run goes on.</p>
 <p>Every run has a log file in the folder, <code class="docutils literal notranslate"><span class="pre">logs/&lt;when&gt;_&lt;process&gt;.log</span></code>:
 the steps, the warnings and each error in full, without logins. It is
 the file to send with a question. The last 20 are kept.</p>
@@ -483,7 +509,7 @@ with every error in full.</p>
 <span id="recipe-set"></span><h2>Recipe set<a class="headerlink" href="#module-pywapor.recipe_set" title="Link to this heading">¶</a></h2>
 <p>Recipe sets: which recipes are used.</p>
 <p>A recipe set holds recipes, each at one revision:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">recipes</span> <span class="o">=</span> <span class="n">pywapor</span><span class="o">.</span><span class="n">RecipeSet</span><span class="o">.</span><span class="n">from_name</span><span class="p">(</span><span class="s2">"WaPOR-L3"</span><span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">recipes</span> <span class="o">=</span> <span class="n">pywapor</span><span class="o">.</span><span class="n">RecipeSet</span><span class="o">.</span><span class="n">from_name</span><span class="p">(</span><span class="s2">"WaPOR3-L3-D"</span><span class="p">)</span>
 <span class="n">recipes</span> <span class="o">=</span> <span class="n">pywapor</span><span class="o">.</span><span class="n">RecipeSet</span><span class="o">.</span><span class="n">from_layers</span><span class="p">([</span><span class="s2">"L3-T-D"</span><span class="p">])</span>      <span class="c1"># the recipes that make these layers</span>
 <span class="n">recipes</span> <span class="o">=</span> <span class="n">pywapor</span><span class="o">.</span><span class="n">RecipeSet</span><span class="o">.</span><span class="n">from_recipes</span><span class="p">([</span><span class="s2">"L3-etlook"</span><span class="p">])</span>
 <span class="n">recipes</span> <span class="o">=</span> <span class="n">pywapor</span><span class="o">.</span><span class="n">RecipeSet</span><span class="o">.</span><span class="n">from_json</span><span class="p">(</span><span class="s2">"my_recipes.json"</span><span class="p">)</span>
@@ -522,7 +548,7 @@ plan, <code class="docutils literal notranslate"><span class="pre">project.plan<
 <dl class="py method">
 <dt class="sig sig-object py" id="pywapor.RecipeSet.from_name">
 <span class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_name</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pywapor.RecipeSet.from_name" title="Link to this definition">¶</a></dt>
-<dd><p>One of the named recipe sets (<a class="reference internal" href="#pywapor.recipe_sets" title="pywapor.recipe_sets"><code class="xref py py-func docutils literal notranslate"><span class="pre">pywapor.recipe_sets()</span></code></a>); <code class="docutils literal notranslate"><span class="pre">WaPOR-L3</span></code> is the one of 4.0.0.</p>
+<dd><p>One of the named recipe sets (<a class="reference internal" href="#pywapor.recipe_sets" title="pywapor.recipe_sets"><code class="xref py py-func docutils literal notranslate"><span class="pre">pywapor.recipe_sets()</span></code></a>); <code class="docutils literal notranslate"><span class="pre">WaPOR3-L3-D</span></code> is the one of 4.0.0.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>name</strong> (<em>str</em>)</p>
@@ -682,7 +708,7 @@ custom recipe, read back by <a class="reference internal" href="#pywapor.RecipeS
 <p><code class="docutils literal notranslate"><span class="pre">project.load_recipes(...)</span></code> makes a recipe set (<a class="reference internal" href="#module-pywapor.recipe_set" title="pywapor.recipe_set"><code class="xref py py-mod docutils literal notranslate"><span class="pre">pywapor.recipe_set</span></code></a>)
 into a plan: the same recipes over the project’s box and period, in its
 folder. So a plan has slots, and knows which are on disk:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">project</span><span class="o">.</span><span class="n">load_recipes</span><span class="p">(</span><span class="s2">"WaPOR-L3"</span><span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">project</span><span class="o">.</span><span class="n">load_recipes</span><span class="p">(</span><span class="s2">"WaPOR3-L3-D"</span><span class="p">)</span>
 <span class="n">project</span><span class="o">.</span><span class="n">plan</span>                                     <span class="c1"># printed: what is on disk and what a run builds</span>
 <span class="n">project</span><span class="o">.</span><span class="n">plan</span><span class="o">.</span><span class="n">slots</span>                               <span class="c1"># every store of the plan, by name</span>
 <span class="n">project</span><span class="o">.</span><span class="n">plan</span><span class="o">.</span><span class="n">remove_slot</span><span class="p">(</span><span class="s2">"L3-etlook/dekads/derived:stored"</span><span class="p">)</span>
@@ -753,6 +779,12 @@ is on disk stays, and is read by what still needs it.</p>
 <dd><p>No plan yet, or a slot it does not have.</p>
 </dd></dl>
 
+<dl class="py exception">
+<dt class="sig sig-object py" id="pywapor.NoData">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pywapor.</span></span><span class="sig-name descname"><span class="pre">NoData</span></span><a class="headerlink" href="#pywapor.NoData" title="Link to this definition">¶</a></dt>
+<dd><p>A run would read days that a source has no data for.</p>
+</dd></dl>
+
 </section>
 <section id="module-pywapor.recipe">
 <span id="recipe"></span><h2>Recipe<a class="headerlink" href="#module-pywapor.recipe" title="Link to this heading">¶</a></h2>
@@ -773,10 +805,13 @@ too: a recipe <code class="docutils literal notranslate"><span class="pre">L3-et
 alone is always the layer made as WaPOR makes it, and no two recipes make the
 same layer. <code class="xref py py-func docutils literal notranslate"><span class="pre">check_index()</span></code> holds the shipped recipes to this. None of
 4.0.0 is a variant.</p>
+<p>A recipe that runs no model is named after what it reads:
+<code class="docutils literal notranslate"><span class="pre">WaPOR3-L3-D-reference</span></code> downloads the dekadal layers of WaPOR 3 as FAO publishes them,
+to compare with. Its variant is <code class="docutils literal notranslate"><span class="pre">reference</span></code>, so its layers are <code class="docutils literal notranslate"><span class="pre">L3-T-D-reference</span></code> and so on.</p>
 <p>What is in a revision (<code class="docutils literal notranslate"><span class="pre">format</span></code> 1):</p>
 <dl class="simple">
-<dt><code class="docutils literal notranslate"><span class="pre">model</span></code>, <code class="docutils literal notranslate"><span class="pre">variant</span></code></dt><dd><p>The model, by its name in <a class="reference internal" href="#module-pywapor.models" title="pywapor.models"><code class="xref py py-mod docutils literal notranslate"><span class="pre">pywapor.models</span></code></a>, and the variant where
-the recipe is one.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">model</span></code>, <code class="docutils literal notranslate"><span class="pre">variant</span></code></dt><dd><p>The model, by its name in <a class="reference internal" href="#module-pywapor.models" title="pywapor.models"><code class="xref py py-mod docutils literal notranslate"><span class="pre">pywapor.models</span></code></a> (null for a recipe that
+runs none), and the variant where the recipe is one.</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">stages</span></code></dt><dd><p>What is built, in order. Each stage has a <code class="docutils literal notranslate"><span class="pre">config</span></code> (its variables,
 their sources and how they are put on one grid and time axis), the
@@ -839,8 +874,8 @@ and its derived slots are keyed by that hash, so its stores are its own.</p>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="pywapor.Recipe.model">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">model</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></span><a class="headerlink" href="#pywapor.Recipe.model" title="Link to this definition">¶</a></dt>
-<dd><p>The model it runs, by its name in <a class="reference internal" href="#module-pywapor.models" title="pywapor.models"><code class="xref py py-mod docutils literal notranslate"><span class="pre">pywapor.models</span></code></a>.</p>
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">model</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#pywapor.Recipe.model" title="Link to this definition">¶</a></dt>
+<dd><p>The model it runs, by its name in <a class="reference internal" href="#module-pywapor.models" title="pywapor.models"><code class="xref py py-mod docutils literal notranslate"><span class="pre">pywapor.models</span></code></a>; None for a recipe that only reads.</p>
 </dd></dl>
 
 <dl class="py property">
@@ -1031,6 +1066,7 @@ pywapor 3 gave its variables to the ones used here.</p>
 <li><a class="reference internal" href="#module-pywapor.project">Project</a><ul>
 <li><a class="reference internal" href="#pywapor.Project"><code class="docutils literal notranslate"><span class="pre">Project</span></code></a><ul>
 <li><a class="reference internal" href="#pywapor.Project.load_recipes"><code class="docutils literal notranslate"><span class="pre">Project.load_recipes()</span></code></a></li>
+<li><a class="reference internal" href="#pywapor.Project.add_recipe"><code class="docutils literal notranslate"><span class="pre">Project.add_recipe()</span></code></a></li>
 <li><a class="reference internal" href="#pywapor.Project.plan"><code class="docutils literal notranslate"><span class="pre">Project.plan</span></code></a></li>
 <li><a class="reference internal" href="#pywapor.Project.upgrade"><code class="docutils literal notranslate"><span class="pre">Project.upgrade()</span></code></a></li>
 <li><a class="reference internal" href="#pywapor.Project.set_passwords"><code class="docutils literal notranslate"><span class="pre">Project.set_passwords()</span></code></a></li>
@@ -1075,6 +1111,7 @@ pywapor 3 gave its variables to the ones used here.</p>
 </ul>
 </li>
 <li><a class="reference internal" href="#pywapor.PlanError"><code class="docutils literal notranslate"><span class="pre">PlanError</span></code></a></li>
+<li><a class="reference internal" href="#pywapor.NoData"><code class="docutils literal notranslate"><span class="pre">NoData</span></code></a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#module-pywapor.recipe">Recipe</a><ul>
@@ -1110,7 +1147,7 @@ pywapor 3 gave its variables to the ones used here.</p>
       
     </aside>
   </div>
-</div><script src="_static/documentation_options.js?v=14b649f4"></script>
+</div><script src="_static/documentation_options.js?v=b0cecded"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>

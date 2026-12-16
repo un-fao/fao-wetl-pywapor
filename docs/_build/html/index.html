@@ -6,7 +6,7 @@
 <link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="API" href="api.html">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
-        <title>pywapor 4.0.0rc2</title>
+        <title>pywapor 4.0.0rc3</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -161,7 +161,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="#"><div class="brand">pywapor 4.0.0rc2</div></a>
+      <a href="#"><div class="brand">pywapor 4.0.0rc3</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -182,7 +182,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="#">
   
-  <span class="sidebar-brand-text">pywapor 4.0.0rc2</span>
+  <span class="sidebar-brand-text">pywapor 4.0.0rc3</span>
   
 </a><form class="sidebar-search-container" method="get" action="search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -257,6 +257,9 @@ pip<span class="w"> </span>install<span class="w"> </span>pywapor
 packages let GDAL read the satellite and weather files (JPEG 2000, netCDF and
 HDF5), which conda’s <code class="docutils literal notranslate"><span class="pre">gdal</span></code> does not do by itself. <code class="docutils literal notranslate"><span class="pre">h5py</span></code> is in the list because
 on Windows pip’s version keeps GDAL from reading netCDF.</p>
+<p>Activate the environment before you start Python, a notebook too. Without that,
+<code class="docutils literal notranslate"><span class="pre">PROJ_DATA</span></code> can point to the map projections of another environment. pywapor then
+uses those of its own environment, and warns.</p>
 <p>The first project of a session looks on PyPI for a newer pywapor, and warns when
 there is one. Set the environment variable <code class="docutils literal notranslate"><span class="pre">PYWAPOR_NO_UPDATE_CHECK=1</span></code> to turn
 that off.</p>
@@ -319,7 +322,7 @@ copy what you want to keep to Google Drive or download it.</p>
 <span class="n">period</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"2025-01-01"</span><span class="p">,</span> <span class="s2">"2025-01-10"</span><span class="p">]</span>
 
 <span class="n">project</span> <span class="o">=</span> <span class="n">pywapor</span><span class="o">.</span><span class="n">Project</span><span class="p">(</span><span class="s2">"my_project"</span><span class="p">,</span> <span class="n">bb</span><span class="p">,</span> <span class="n">period</span><span class="p">)</span>
-<span class="n">project</span><span class="o">.</span><span class="n">load_recipes</span><span class="p">(</span><span class="s2">"WaPOR-L3"</span><span class="p">)</span>
+<span class="n">project</span><span class="o">.</span><span class="n">load_recipes</span><span class="p">(</span><span class="s2">"WaPOR3-L3-D"</span><span class="p">)</span>
 <span class="n">project</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
 
 <span class="n">transpiration</span> <span class="o">=</span> <span class="n">project</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">"L3-T-D"</span><span class="p">)</span>   <span class="c1"># an xarray.Dataset</span>
@@ -330,6 +333,9 @@ new area takes long: the soil moisture is smoothed over time, so it also
 downloads the thermal images of the 60 days before the period and the 70 days
 after it. A run that stops goes on where it was, and a second period in the
 same folder reuses what overlaps.</p>
+<p>For those 70 days a recent period cannot be run yet. <code class="docutils literal notranslate"><span class="pre">run</span></code> looks this up before
+it downloads anything: if a source has no data for part of what is read, it stops
+with the dates of each such source and the periods that can be run.</p>
 <p>Every run writes a log file in the project folder, <code class="docutils literal notranslate"><span class="pre">my_project/logs</span></code>, with its
 steps, its warnings and every error in full. Send that file along when you report
 a problem. Your logins are masked in it, but do look it over before you post it
@@ -339,7 +345,7 @@ that follows the run, and daily values.</p>
 </section>
 <section id="models-recipes-and-layers">
 <h2>Models, recipes and layers<a class="headerlink" href="#models-recipes-and-layers" title="Link to this heading">¶</a></h2>
-<p><img alt="A project (a folder, an area and a period) plus a recipe set (WaPOR-L3 and its four recipes) is a plan; each recipe in the plan makes one or more layers." src="https://raw.githubusercontent.com/un-fao/fao-wetl-pywapor/main/docs/images/vocabulary.png" /></p>
+<p><img alt="A project (a folder, an area and a period) plus a recipe set (WaPOR3-L3-D and its four recipes) is a plan; each recipe in the plan makes one or more layers." src="https://raw.githubusercontent.com/un-fao/fao-wetl-pywapor/main/docs/images/vocabulary.png" /></p>
 <div class="table-wrapper colwidths-auto docutils container">
 <table class="docutils align-default">
 <thead>
@@ -358,7 +364,7 @@ that follows the run, and daily values.</p>
 <td><p>a recipe’s number, <code class="docutils literal notranslate"><span class="pre">L3-etlook&#64;1</span></code>. A revision never changes once released</p></td>
 </tr>
 <tr class="row-odd"><td><p>recipe set</p></td>
-<td><p>a group of recipes, without an area or period: <code class="docutils literal notranslate"><span class="pre">WaPOR-L3</span></code></p></td>
+<td><p>a group of recipes, without an area or period: <code class="docutils literal notranslate"><span class="pre">WaPOR3-L3-D</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p>plan</p></td>
 <td><p>what a project builds: a recipe set over the project’s box and period</p></td>
@@ -370,7 +376,7 @@ that follows the run, and daily values.</p>
 </table>
 </div>
 <p>A recipe is named after its level and its model, as <code class="docutils literal notranslate"><span class="pre">pywapor.models</span></code> has it.
-4.0.0 has these, together the recipe set <code class="docutils literal notranslate"><span class="pre">WaPOR-L3</span></code> (20 m):</p>
+4.0.0 has these, together the recipe set <code class="docutils literal notranslate"><span class="pre">WaPOR3-L3-D</span></code> (20 m):</p>
 <div class="table-wrapper colwidths-auto docutils container">
 <table class="docutils align-default">
 <thead>
@@ -399,10 +405,22 @@ that follows the run, and daily values.</p>
 </tbody>
 </table>
 </div>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">pywapor</span><span class="o">.</span><span class="n">recipe_sets</span><span class="p">()</span>                             <span class="c1"># WaPOR-L3 and its recipes</span>
+<p>A fifth recipe, <code class="docutils literal notranslate"><span class="pre">WaPOR3-L3-D-reference</span></code>, is in no set. It runs no model: it downloads the
+same layers as FAO publishes them, for the project’s box and period, where WaPOR
+has a level 3 area. Their names end in <code class="docutils literal notranslate"><span class="pre">-reference</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">project</span><span class="o">.</span><span class="n">load_recipes</span><span class="p">(</span><span class="s2">"WaPOR3-L3-D"</span><span class="p">)</span>
+<span class="n">project</span><span class="o">.</span><span class="n">add_recipe</span><span class="p">(</span><span class="s2">"WaPOR3-L3-D-reference"</span><span class="p">)</span>
+<span class="n">project</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+
+<span class="n">own</span><span class="p">,</span> <span class="n">wapor</span> <span class="o">=</span> <span class="n">project</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">"L3-T-D"</span><span class="p">),</span> <span class="n">project</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">"L3-T-D-reference"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>They stay on WaPOR’s grid, which is in the northern UTM zone everywhere. South of
+the equator, add 10 000 000 to their <code class="docutils literal notranslate"><span class="pre">y</span></code> to lay them on your own.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">pywapor</span><span class="o">.</span><span class="n">recipe_sets</span><span class="p">()</span>                             <span class="c1"># WaPOR3-L3-D and its recipes</span>
 <span class="n">pywapor</span><span class="o">.</span><span class="n">recipes</span><span class="p">()</span>                                 <span class="c1"># model, revisions, layers, sources and logins of each recipe</span>
 
-<span class="n">recipes</span> <span class="o">=</span> <span class="n">pywapor</span><span class="o">.</span><span class="n">RecipeSet</span><span class="o">.</span><span class="n">from_name</span><span class="p">(</span><span class="s2">"WaPOR-L3"</span><span class="p">)</span>
+<span class="n">recipes</span> <span class="o">=</span> <span class="n">pywapor</span><span class="o">.</span><span class="n">RecipeSet</span><span class="o">.</span><span class="n">from_name</span><span class="p">(</span><span class="s2">"WaPOR3-L3-D"</span><span class="p">)</span>
 <span class="n">recipes</span> <span class="o">=</span> <span class="n">pywapor</span><span class="o">.</span><span class="n">RecipeSet</span><span class="o">.</span><span class="n">from_layers</span><span class="p">([</span><span class="s2">"L3-T-D"</span><span class="p">])</span>        <span class="c1"># the recipe that makes it, and what that reads</span>
 <span class="n">recipes</span> <span class="o">=</span> <span class="n">pywapor</span><span class="o">.</span><span class="n">RecipeSet</span><span class="o">.</span><span class="n">from_recipes</span><span class="p">([</span><span class="s2">"L3-etlook"</span><span class="p">])</span>    <span class="c1"># the same, by the recipe's name</span>
 <span class="n">recipes</span><span class="o">.</span><span class="n">add_recipe</span><span class="p">(</span><span class="s2">"L3-ndvi_quality"</span><span class="p">)</span>
@@ -535,7 +553,7 @@ same, so keep them with the layers that matter.</p></li>
       
     </aside>
   </div>
-</div><script src="_static/documentation_options.js?v=14b649f4"></script>
+</div><script src="_static/documentation_options.js?v=b0cecded"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>

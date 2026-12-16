@@ -6,7 +6,7 @@
 <link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="prev" title="Examples" href="examples.html">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
-        <title>Changelog - pywapor 4.0.0rc2</title>
+        <title>Changelog - pywapor 4.0.0rc3</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -161,7 +161,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="index.html"><div class="brand">pywapor 4.0.0rc2</div></a>
+      <a href="index.html"><div class="brand">pywapor 4.0.0rc3</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -182,7 +182,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="index.html">
   
-  <span class="sidebar-brand-text">pywapor 4.0.0rc2</span>
+  <span class="sidebar-brand-text">pywapor 4.0.0rc3</span>
   
 </a><form class="sidebar-search-container" method="get" action="search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -291,9 +291,40 @@ warnings and every error in full, with logins masked. The last 20 are kept.
 <td><p>1</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">L3-QUAL-NDVI-D</span></code></p></td>
 </tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">WaPOR3-L3-D-reference</span></code></p></td>
+<td><p>1</p></td>
+<td><p>WaPOR’s own: <code class="docutils literal notranslate"><span class="pre">L3-RSM-D-reference</span></code>, <code class="docutils literal notranslate"><span class="pre">L3-E-D-reference</span></code>, <code class="docutils literal notranslate"><span class="pre">L3-T-D-reference</span></code>, <code class="docutils literal notranslate"><span class="pre">L3-I-D-reference</span></code>, <code class="docutils literal notranslate"><span class="pre">L3-AETI-D-reference</span></code>, <code class="docutils literal notranslate"><span class="pre">L3-NPP-D-reference</span></code>, <code class="docutils literal notranslate"><span class="pre">L3-QUAL-NDVI-D-reference</span></code></p></td>
+</tr>
 </tbody>
 </table>
 </div>
+</section>
+<section id="since-4-0-0rc2">
+<h3>Since 4.0.0rc2<a class="headerlink" href="#since-4-0-0rc2" title="Link to this heading">¶</a></h3>
+<p>No value and no store changes: a project folder of rc2 goes on as it is.</p>
+<ul class="simple">
+<li><p>The recipe set <code class="docutils literal notranslate"><span class="pre">WaPOR-L3</span></code> is now called <code class="docutils literal notranslate"><span class="pre">WaPOR3-L3-D</span></code>: change the name in
+<code class="docutils literal notranslate"><span class="pre">project.load_recipes(...)</span></code>. Its recipes are the same.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">project.add_recipe(&quot;WaPOR3-L3-D-reference&quot;)</span></code> has a run download WaPOR’s own level 3
+layers for the project’s box and period too, to compare with.</p></li>
+<li><p>A run places all its orders at the Climate Data Store before it builds
+anything, and places and downloads the rest while it builds. Those for
+<code class="docutils literal notranslate"><span class="pre">L3-NPP-D</span></code> used to wait until the other layers were done.</p></li>
+<li><p>Reading Sentinel-2 no longer takes more and more memory during a run (with
+GDAL 3.13).</p></li>
+<li><p>An incomplete or wrong reply from NASA’s VIIRS archive is asked for again. One
+such reply could fail every layer that needs VIIRS.</p></li>
+<li><p>A <code class="docutils literal notranslate"><span class="pre">PROJ_DATA</span></code> left by another conda environment no longer makes pywapor build a
+finished project again: it uses the projections of its own environment, with a
+warning, or stops and says what to do.</p></li>
+<li><p>A run that needs days a source has no data for stops before it orders or
+downloads anything, and names every such source with its dates and the periods
+that can be run. It used to fail only when it came to that source. The days
+the smoothing reads before and after the period count too.</p></li>
+<li><p>The page that follows a run (<code class="docutils literal notranslate"><span class="pre">project.live()</span></code>) has a queue: what is built, what
+is building, what comes next and what each slot waits for. It can also draw
+each recipe as one graph.</p></li>
+</ul>
 </section>
 <section id="not-in-this-version">
 <h3>Not in this version<a class="headerlink" href="#not-in-this-version" title="Link to this heading">¶</a></h3>
@@ -355,6 +386,7 @@ output.</p>
 <li><a class="reference internal" href="#not-released">4.0.0 (not released)</a><ul>
 <li><a class="reference internal" href="#new">New</a></li>
 <li><a class="reference internal" href="#recipe-revisions">Recipe revisions</a></li>
+<li><a class="reference internal" href="#since-4-0-0rc2">Since 4.0.0rc2</a></li>
 <li><a class="reference internal" href="#not-in-this-version">Not in this version</a></li>
 </ul>
 </li>
@@ -369,7 +401,7 @@ output.</p>
       
     </aside>
   </div>
-</div><script src="_static/documentation_options.js?v=14b649f4"></script>
+</div><script src="_static/documentation_options.js?v=b0cecded"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>
