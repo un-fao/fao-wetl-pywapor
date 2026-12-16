@@ -1,10 +1,10 @@
 """Plans: what a project builds.
 
-``project.load_recipes(...)`` makes a recipe set (:mod:`pywapor.recipe_set`)
+``project.load_recipe_set(...)`` makes a recipe set (:mod:`pywapor.recipe_set`)
 into a plan: the same recipes over the project's box and period, in its
 folder. So a plan has slots, and knows which are on disk::
 
-    project.load_recipes("WaPOR3-L3-D")
+    project.load_recipe_set("WaPOR3-L3-D")
     project.plan                                     # printed: what is on disk and what a run builds
     project.plan.slots                               # every store of the plan, by name
     project.plan.remove_slot("L3-etlook/dekads/derived:stored")
@@ -122,7 +122,7 @@ class _Orders:
 
 
 class Plan(RecipeSet):
-    """The plan of a project, ``project.plan``: made by ``project.load_recipes``, not by hand.
+    """The plan of a project, ``project.plan``: made by ``project.load_recipe_set``, not by hand.
 
     Everything a :class:`RecipeSet` is, over the project's box and period and in
     its folder: so it has slots, and knows which are on disk. Printed, it

@@ -86,7 +86,7 @@ bb = [37.30, -0.76, 37.38, -0.68]        # west, south, east, north
 period = ["2025-01-01", "2025-01-10"]
 
 project = pywapor.Project("my_project", bb, period)
-project.load_recipes("WaPOR3-L3-D")
+project.load_recipe_set("WaPOR3-L3-D")
 project.run()
 
 transpiration = project.open("L3-T-D")   # an xarray.Dataset
@@ -138,7 +138,7 @@ same layers as FAO publishes them, for the project's box and period, where WaPOR
 has a level 3 area. Their names end in `-reference`:
 
 ```python
-project.load_recipes("WaPOR3-L3-D")
+project.load_recipe_set("WaPOR3-L3-D")
 project.add_recipe("WaPOR3-L3-D-reference")
 project.run()
 
@@ -147,6 +147,9 @@ own, wapor = project.open("L3-T-D"), project.open("L3-T-D-reference")
 
 They stay on WaPOR's grid, which is in the northern UTM zone everywhere. South of
 the equator, add 10 000 000 to their `y` to lay them on your own.
+
+`project.remove_recipe("L3-ndvi_quality")` takes a recipe out of the plan, and every
+recipe that reads it.
 
 ```python
 pywapor.recipe_sets()                             # WaPOR3-L3-D and its recipes
@@ -159,7 +162,7 @@ recipes.add_recipe("L3-ndvi_quality")
 recipes.remove_recipe("L3-etlook")                # and every recipe that reads it
 recipes.to_json("my_recipes.json")                # pywapor.RecipeSet.from_json reads it back
 
-project.load_recipes(recipes)
+project.load_recipe_set(recipes)
 project.plan                                      # printed: what is on disk and what a run builds
 project.plan.slots                                # every store of the plan, by name
 project.plan.remove_slot("L3-se_root/overpasses/raw:viirs.snpp")   # that slot and all that is made from it
@@ -191,7 +194,7 @@ slot does not make a recipe custom: what is left has the same values.
   hash. A change to a recipe is a new revision.
 - A project folder remembers the revision of each recipe it first used
   (`pywapor.json`). A later pywapor keeps building those revisions in that
-  folder until you call `project.upgrade()`.
+  folder until you call `project.upgrade_recipes()`.
 - A bug that is fixed is fixed for every revision. To get a version's bugs
   back, install that version: a released pywapor pins the exact versions of
   the libraries it was made with.

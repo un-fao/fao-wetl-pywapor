@@ -4,7 +4,7 @@ A bare recipe name is its latest revision, and what "latest" is moves with
 pywapor. A folder of stores should not: the first time a recipe is used in a
 folder its revision is written to ``<folder>/pywapor.json``, and from then on
 a bare name there is that revision, whatever pywapor is installed. Moving on
-is something asked for (``Project.upgrade``).
+is something asked for (``Project.upgrade_recipes``).
 
     {"format": 1,
      "recipes": {"L3-se_root": 1, "L3-etlook": 1},
@@ -132,5 +132,5 @@ class PinError(ValueError):
         super().__init__(
             f"{os.fspath(folder)} was made with other revisions ({lines}). A folder holds "
             f"one revision a recipe: leave the revision out to go on with the folder's, call "
-            f"Project.upgrade() to move the folder to the latest, or use another folder"
+            f"Project.upgrade_recipes() to move the folder to the latest, or use another folder"
         )

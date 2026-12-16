@@ -18,7 +18,7 @@ PERIOD = ["2025-01-01", "2025-01-10"]       # first and last day, widened to who
 MEMORY_LIMIT_GB = 8                         # each slot is built on as many threads as keep it under this
 
 project = pywapor.Project(FOLDER, BB, PERIOD, options={"memory_limit_gb": MEMORY_LIMIT_GB})
-project.load_recipes("WaPOR3-L3-D")
+project.load_recipe_set("WaPOR3-L3-D")
 print(project)
 
 project.set_passwords()

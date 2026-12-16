@@ -45,7 +45,7 @@ def made(folder, has):
     """``made(period, recipes)``: the project, what it ordered and what it built, neither for real."""
     def make(period, recipes="WaPOR3-L3-D"):
         project = Project(folder, BOX, period, options=OPTIONS)
-        plan = project.load_recipes(recipes)
+        plan = project.load_recipe_set(recipes)
         ordered = []
         calls = stub(plan)
         stub_orders(plan, ordered)

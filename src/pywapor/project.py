@@ -2,7 +2,7 @@
 
     project = pywapor.Project("/data/mwea", [37.25, -0.81, 37.46, -0.60],
                               ["2025-01-01", "2025-03-31"])
-    project.load_recipes("WaPOR3-L3-D")
+    project.load_recipe_set("WaPOR3-L3-D")
     project.set_passwords()                  # only the logins this plan still needs
     project.run()
     transpiration = project.open("L3-T-D")   # a lazy xarray.Dataset
@@ -20,6 +20,7 @@ import calendar
 import datetime
 import logging
 import os
+import warnings
 
 from typing import Any, Mapping, Sequence
 
@@ -110,6 +111,12 @@ def whole_dekads(period: Sequence[Any]) -> tuple[str, str]:
     return first.isoformat(), last.isoformat()
 
 
+def _renamed(old: str, new: str) -> None:
+    # A FutureWarning: a DeprecationWarning is hidden unless the caller is __main__.
+    warnings.warn(f"project.{old}() is now project.{new}(); the old name goes in pywapor 4.0.0",
+                  FutureWarning, stacklevel=3)
+
+
 class Project:
     """A folder, a bounding box and a period; see the module's docstring.
 
@@ -145,8 +152,8 @@ class Project:
 
     # -- the plan ----------------------------------------------------------------
 
-    def load_recipes(self, recipes: RecipeSet | str | os.PathLike | None = None, *, name: str | None = None,
-                     json: str | os.PathLike | None = None) -> Plan:
+    def load_recipe_set(self, recipe_set: RecipeSet | str | os.PathLike | None = None, *, name: str | None = None,
+                        json: str | os.PathLike | None = None) -> Plan:
         """Load a recipe set, and make the project's plan of it: a named one, a file (``.json``) or a :class:`pywapor.RecipeSet`.
 
         ``name=`` and ``json=`` say which of the first two is meant.
@@ -156,19 +163,24 @@ class Project:
         the revision the set says, or its latest, and the folder keeps that
         from here on. Nothing is built: :meth:`run` does that.
         """
-        if sum(given is not None for given in (recipes, name, json)) != 1:
-            raise TypeError("load_recipes takes one of: a RecipeSet, name= or json=")
+        if sum(given is not None for given in (recipe_set, name, json)) != 1:
+            raise TypeError("load_recipe_set takes one of: a RecipeSet, name= or json=")
         if name is not None:
-            recipes = RecipeSet.from_name(name)
+            recipe_set = RecipeSet.from_name(name)
         elif json is not None:
-            recipes = RecipeSet.from_json(json)
-        elif isinstance(recipes, (str, os.PathLike)):
-            text = os.fspath(recipes)
-            recipes = RecipeSet.from_json(text) if text.endswith(".json") else RecipeSet.from_name(text)
-        if not isinstance(recipes, RecipeSet):
-            raise TypeError(f"load_recipes: expected a pywapor.RecipeSet, got {type(recipes).__name__}")
-        self._plan = Plan(recipes, self)
+            recipe_set = RecipeSet.from_json(json)
+        elif isinstance(recipe_set, (str, os.PathLike)):
+            text = os.fspath(recipe_set)
+            recipe_set = RecipeSet.from_json(text) if text.endswith(".json") else RecipeSet.from_name(text)
+        if not isinstance(recipe_set, RecipeSet):
+            raise TypeError(f"load_recipe_set: expected a pywapor.RecipeSet, got {type(recipe_set).__name__}")
+        self._plan = Plan(recipe_set, self)
         return self._plan
+
+    def load_recipes(self, recipes: RecipeSet | str | os.PathLike | None = None, **kwargs) -> Plan:
+        """The old name of :meth:`load_recipe_set`, until 4.0.0."""
+        _renamed("load_recipes", "load_recipe_set")
+        return self.load_recipe_set(recipes, **kwargs)
 
     def add_recipe(self, name: str, revision: int | None = None,
                    params: Mapping[str, Any] | None = None) -> Plan:
@@ -179,18 +191,26 @@ class Project:
         it then makes one of this recipe alone.
         """
         if self._plan is None:
-            return self.load_recipes(RecipeSet().add_recipe(name, revision, params))
+            return self.load_recipe_set(RecipeSet().add_recipe(name, revision, params))
         self._plan.add_recipe(name, revision, params)
         return self._plan
+
+    def remove_recipe(self, name: str) -> list[str]:
+        """Remove a recipe from the plan, and every recipe that reads it; the names removed.
+
+        ``project.remove_recipe("L3-ndvi_quality")`` has a run leave that layer out.
+        As ``project.plan.remove_recipe``. What is in the folder already stays there.
+        """
+        return self.plan.remove_recipe(name)
 
     @property
     def plan(self) -> Plan:
         """What a run builds: the loaded recipes over this project's box and period."""
         if self._plan is None:
-            raise PlanError("no plan is loaded: project.load_recipes('WaPOR3-L3-D')")
+            raise PlanError("no plan is loaded: project.load_recipe_set('WaPOR3-L3-D')")
         return self._plan
 
-    def upgrade(self) -> dict[str, tuple[int, int]]:
+    def upgrade_recipes(self) -> dict[str, tuple[int, int]]:
         """Move this folder to the latest revision of every recipe it has used.
 
         ``{recipe: (from, to)}`` for those that moved. The stores of the
@@ -206,7 +226,7 @@ class Project:
                 if entry.data is not None and int(entry.data["revision"]) != latest.get(name):
                     raise PlanError(
                         f"the loaded recipes hold an edited {name}@{entry.data['revision']}, which an "
-                        f"upgrade to revision {latest.get(name)} would leave behind: load recipes "
+                        f"upgrade to revision {latest.get(name)} would leave behind: load a recipe set "
                         f"without it first"
                     )
         moved = pins.move(self.folder, latest)
@@ -216,6 +236,11 @@ class Project:
                     entry.revision = None
             self._plan._rebind()
         return moved
+
+    def upgrade(self) -> dict[str, tuple[int, int]]:
+        """The old name of :meth:`upgrade_recipes`, until 4.0.0."""
+        _renamed("upgrade", "upgrade_recipes")
+        return self.upgrade_recipes()
 
     # -- running -----------------------------------------------------------------
 

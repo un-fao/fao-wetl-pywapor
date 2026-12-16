@@ -25,7 +25,7 @@ stores of its own. Removing a recipe or a slot does not: what is left has
 the values it had.
 
 A recipe set has no box or period, so one can be loaded into any number of
-projects. ``project.load_recipes(recipes)`` makes it into that project's
+projects. ``project.load_recipe_set(recipes)`` makes it into that project's
 plan, ``project.plan`` (:class:`pywapor.Plan`).
 """
 

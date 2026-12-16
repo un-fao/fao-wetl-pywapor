@@ -55,7 +55,7 @@ def message(installed: str) -> str | None:
         f"pywapor {latest} is available, this is {installed}.",
         about,
         "Update with `pip install --upgrade pywapor`.",
-        "Project folders stay at the recipe revisions they use until you call project.upgrade().",
+        "Project folders stay at the recipe revisions they use until you call project.upgrade_recipes().",
     ]))
 
 

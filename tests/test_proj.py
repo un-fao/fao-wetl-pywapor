@@ -23,7 +23,7 @@ if sys.argv[2] == "nothing to go to":
     proj._own = lambda: None
 project = pywapor.Project(sys.argv[1], %r, %r, options={"progress": False})
 try:
-    plan = project.load_recipes("WaPOR3-L3-D")
+    plan = project.load_recipe_set("WaPOR3-L3-D")
 except Exception as error:
     print("ERROR", type(error).__name__, error)
 else:

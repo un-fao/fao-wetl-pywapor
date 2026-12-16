@@ -175,7 +175,7 @@ def read_with(name: str, revision: int) -> dict:
     with tempfile.TemporaryDirectory() as folder:
         project = pywapor.Project(folder, data["example"]["bb"], data["example"]["period"],
                                   options={"progress": False})
-        plan = project.load_recipes(pywapor.RecipeSet.from_recipes([name], revisions={name: revision}))
+        plan = project.load_recipe_set(pywapor.RecipeSet.from_recipes([name], revisions={name: revision}))
         logins = sorted({provider for stage_id, made in plan._cubit.items() if stage_id.startswith(name + ".")
                          for stage in made.stages.values() if stage.owner is None
                          for provider in stage.providers})

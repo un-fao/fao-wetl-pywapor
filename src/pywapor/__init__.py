@@ -3,7 +3,7 @@
     import pywapor
 
     project = pywapor.Project(folder, [xmin, ymin, xmax, ymax], ["2025-01-01", "2025-03-31"])
-    project.load_recipes("WaPOR3-L3-D")
+    project.load_recipe_set("WaPOR3-L3-D")
     project.run()
     project.open("L3-T-D")
 
@@ -30,7 +30,7 @@ from .recipe_set import RecipeSet, RecipeSetError
 
 
 def recipe_sets() -> dict[str, list[str]]:
-    """The named recipe sets, ``{name: [recipe, ...]}``: what ``Project.load_recipes`` takes."""
+    """The named recipe sets, ``{name: [recipe, ...]}``: what ``Project.load_recipe_set`` takes."""
     from . import recipe
 
     return {name: list(members) for name, members in recipe.index()["recipe_sets"].items()}

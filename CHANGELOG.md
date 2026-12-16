@@ -11,8 +11,8 @@ The API of version 3 is gone.
 
 ### New
 
-- `pywapor.Project(folder, bb, period)` with `load_recipes`, `set_passwords`,
-  `live`, `run`, `open` and `upgrade`.
+- `pywapor.Project(folder, bb, period)` with `load_recipe_set`, `add_recipe`,
+  `remove_recipe`, `set_passwords`, `live`, `run`, `open` and `upgrade_recipes`.
 - `pywapor.RecipeSet`: `from_name`, `from_layers`, `from_recipes`, `from_json`,
   `add_recipe`, `remove_recipe`, `remove_slot`, `to_json`. Loaded into a project
   it is `project.plan`, which also has `slots` and `status`.
@@ -39,6 +39,16 @@ The API of version 3 is gone.
 | `L3-cfix` | 1 | `L3-NPP-D` |
 | `L3-ndvi_quality` | 1 | `L3-QUAL-NDVI-D` |
 | `WaPOR3-L3-D-reference` | 1 | WaPOR's own: `L3-RSM-D-reference`, `L3-E-D-reference`, `L3-T-D-reference`, `L3-I-D-reference`, `L3-AETI-D-reference`, `L3-NPP-D-reference`, `L3-QUAL-NDVI-D-reference` |
+
+### Since 4.0.0rc3
+
+- `project.load_recipes()` is now `project.load_recipe_set()`: it takes one
+  recipe set, and replaces the one that was loaded. `project.upgrade()` is now
+  `project.upgrade_recipes()`: it moves a project folder to the latest recipe
+  revisions, not pywapor to its latest version. The old names still work in this
+  release candidate, with a warning, and are gone in 4.0.0.
+- `project.remove_recipe(name)`, beside `project.add_recipe(name)`: the same as
+  `project.plan.remove_recipe(name)`.
 
 ### Since 4.0.0rc2
 

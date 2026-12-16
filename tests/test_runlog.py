@@ -25,7 +25,7 @@ def no_logins(monkeypatch, tmp_path):
 
 @pytest.fixture
 def plan(project):
-    return project.load_recipes(RecipeSet.from_layers(["L3-T-D"]))
+    return project.load_recipe_set(RecipeSet.from_layers(["L3-T-D"]))
 
 
 def logs(folder):
