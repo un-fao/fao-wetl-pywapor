@@ -6,7 +6,7 @@
 <link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="API" href="api.html">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
-        <title>pywapor 4.0.0rc3</title>
+        <title>pywapor 4.0.0rc4</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -161,7 +161,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="#"><div class="brand">pywapor 4.0.0rc3</div></a>
+      <a href="#"><div class="brand">pywapor 4.0.0rc4</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -182,7 +182,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="#">
   
-  <span class="sidebar-brand-text">pywapor 4.0.0rc3</span>
+  <span class="sidebar-brand-text">pywapor 4.0.0rc4</span>
   
 </a><form class="sidebar-search-container" method="get" action="search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -322,7 +322,7 @@ copy what you want to keep to Google Drive or download it.</p>
 <span class="n">period</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"2025-01-01"</span><span class="p">,</span> <span class="s2">"2025-01-10"</span><span class="p">]</span>
 
 <span class="n">project</span> <span class="o">=</span> <span class="n">pywapor</span><span class="o">.</span><span class="n">Project</span><span class="p">(</span><span class="s2">"my_project"</span><span class="p">,</span> <span class="n">bb</span><span class="p">,</span> <span class="n">period</span><span class="p">)</span>
-<span class="n">project</span><span class="o">.</span><span class="n">load_recipes</span><span class="p">(</span><span class="s2">"WaPOR3-L3-D"</span><span class="p">)</span>
+<span class="n">project</span><span class="o">.</span><span class="n">load_recipe_set</span><span class="p">(</span><span class="s2">"WaPOR3-L3-D"</span><span class="p">)</span>
 <span class="n">project</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
 
 <span class="n">transpiration</span> <span class="o">=</span> <span class="n">project</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">"L3-T-D"</span><span class="p">)</span>   <span class="c1"># an xarray.Dataset</span>
@@ -408,7 +408,7 @@ that follows the run, and daily values.</p>
 <p>A fifth recipe, <code class="docutils literal notranslate"><span class="pre">WaPOR3-L3-D-reference</span></code>, is in no set. It runs no model: it downloads the
 same layers as FAO publishes them, for the project’s box and period, where WaPOR
 has a level 3 area. Their names end in <code class="docutils literal notranslate"><span class="pre">-reference</span></code>:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">project</span><span class="o">.</span><span class="n">load_recipes</span><span class="p">(</span><span class="s2">"WaPOR3-L3-D"</span><span class="p">)</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">project</span><span class="o">.</span><span class="n">load_recipe_set</span><span class="p">(</span><span class="s2">"WaPOR3-L3-D"</span><span class="p">)</span>
 <span class="n">project</span><span class="o">.</span><span class="n">add_recipe</span><span class="p">(</span><span class="s2">"WaPOR3-L3-D-reference"</span><span class="p">)</span>
 <span class="n">project</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
 
@@ -417,6 +417,8 @@ has a level 3 area. Their names end in <code class="docutils literal notranslate
 </div>
 <p>They stay on WaPOR’s grid, which is in the northern UTM zone everywhere. South of
 the equator, add 10 000 000 to their <code class="docutils literal notranslate"><span class="pre">y</span></code> to lay them on your own.</p>
+<p><code class="docutils literal notranslate"><span class="pre">project.remove_recipe(&quot;L3-ndvi_quality&quot;)</span></code> takes a recipe out of the plan, and every
+recipe that reads it.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">pywapor</span><span class="o">.</span><span class="n">recipe_sets</span><span class="p">()</span>                             <span class="c1"># WaPOR3-L3-D and its recipes</span>
 <span class="n">pywapor</span><span class="o">.</span><span class="n">recipes</span><span class="p">()</span>                                 <span class="c1"># model, revisions, layers, sources and logins of each recipe</span>
 
@@ -427,7 +429,7 @@ the equator, add 10 000 000 to their <code class="docutils literal notranslate">
 <span class="n">recipes</span><span class="o">.</span><span class="n">remove_recipe</span><span class="p">(</span><span class="s2">"L3-etlook"</span><span class="p">)</span>                <span class="c1"># and every recipe that reads it</span>
 <span class="n">recipes</span><span class="o">.</span><span class="n">to_json</span><span class="p">(</span><span class="s2">"my_recipes.json"</span><span class="p">)</span>                <span class="c1"># pywapor.RecipeSet.from_json reads it back</span>
 
-<span class="n">project</span><span class="o">.</span><span class="n">load_recipes</span><span class="p">(</span><span class="n">recipes</span><span class="p">)</span>
+<span class="n">project</span><span class="o">.</span><span class="n">load_recipe_set</span><span class="p">(</span><span class="n">recipes</span><span class="p">)</span>
 <span class="n">project</span><span class="o">.</span><span class="n">plan</span>                                      <span class="c1"># printed: what is on disk and what a run builds</span>
 <span class="n">project</span><span class="o">.</span><span class="n">plan</span><span class="o">.</span><span class="n">slots</span>                                <span class="c1"># every store of the plan, by name</span>
 <span class="n">project</span><span class="o">.</span><span class="n">plan</span><span class="o">.</span><span class="n">remove_slot</span><span class="p">(</span><span class="s2">"L3-se_root/overpasses/raw:viirs.snpp"</span><span class="p">)</span>   <span class="c1"># that slot and all that is made from it</span>
@@ -458,7 +460,7 @@ slot does not make a recipe custom: what is left has the same values.</p>
 hash. A change to a recipe is a new revision.</p></li>
 <li><p>A project folder remembers the revision of each recipe it first used
 (<code class="docutils literal notranslate"><span class="pre">pywapor.json</span></code>). A later pywapor keeps building those revisions in that
-folder until you call <code class="docutils literal notranslate"><span class="pre">project.upgrade()</span></code>.</p></li>
+folder until you call <code class="docutils literal notranslate"><span class="pre">project.upgrade_recipes()</span></code>.</p></li>
 <li><p>A bug that is fixed is fixed for every revision. To get a version’s bugs
 back, install that version: a released pywapor pins the exact versions of
 the libraries it was made with.</p></li>
@@ -553,7 +555,7 @@ same, so keep them with the layers that matter.</p></li>
       
     </aside>
   </div>
-</div><script src="_static/documentation_options.js?v=b0cecded"></script>
+</div><script src="_static/documentation_options.js?v=7b475d20"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>
