@@ -40,6 +40,12 @@ The API of version 3 is gone.
 | `L3-ndvi_quality` | 1 | `L3-QUAL-NDVI-D` |
 | `WaPOR3-L3-D-reference` | 1 | WaPOR's own: `L3-RSM-D-reference`, `L3-E-D-reference`, `L3-T-D-reference`, `L3-I-D-reference`, `L3-AETI-D-reference`, `L3-NPP-D-reference`, `L3-QUAL-NDVI-D-reference` |
 
+### Since 4.0.0rc4
+
+- `L3-AETI-D` is described as evapotranspiration and interception; its
+  attributes called it "Daily interception". The values are the same, and a
+  layer that is built already keeps the old description.
+
 ### Since 4.0.0rc3
 
 No value and no store changes: a project folder of rc2 or rc3 goes on as it is.

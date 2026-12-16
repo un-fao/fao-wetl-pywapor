@@ -195,8 +195,20 @@ def _floor(ds, cube, *, precision: float, variables: Sequence[str] | None = None
 
 @step("sum")
 def _sum(ds, cube, *, name: str, of: Sequence[str]):
-    """A variable ``name``: the sum of the variables ``of``."""
-    return ds.assign({name: sum(ds[v] for v in of)})
+    """A variable ``name``: the sum of the variables ``of``, described as itself."""
+    import cubit
+
+    total = sum(ds[v] for v in of)
+    # xarray hands on the attributes of the variables added, so AETI was
+    # called interception.
+    units = {ds[v].attrs.get("units") for v in of}
+    total.attrs = {"units": units.pop()} if len(units) == 1 and None not in units else {}
+    registry = cubit.Registry.load()
+    if name in registry.info_table:
+        info = registry.info(name)
+        total.attrs.update(short_name=info.short_name, long_name=info.long_name)
+    total.attrs["source_data"] = list(of)
+    return ds.assign({name: total})
 
 
 @step("where_not")

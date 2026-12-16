@@ -37,6 +37,23 @@ def test_fluxes_as_wapor_stores_them():
     assert float(made["daily_evaporation"][0, 0, 0]) == 0 and SOIL not in made
 
 
+def test_a_sum_is_described_as_itself():
+    parts = ["daily_evaporation", "daily_transpiration", "daily_interception"]
+    ds = xr.Dataset({v: ("time", [1.0, 2.0], {"units": "mm day-1", "long_name": v, "short_name": v[6].upper()})
+                     for v in parts})
+
+    made = steps.run([{"step": "sum", "name": "daily_actual_evapotranspiration", "of": parts}], ds)
+    total = made.daily_actual_evapotranspiration
+    assert total.values.tolist() == [3.0, 6.0]
+    assert total.attrs["short_name"] == "AETI" and total.attrs["units"] == "mm day-1"
+    assert "evapotranspiration" in total.attrs["long_name"]
+    assert total.attrs["source_data"] == parts
+    assert made.daily_interception.attrs["long_name"] == "daily_interception"
+
+    other = steps.run([{"step": "sum", "name": "my_total", "of": parts}], ds).my_total
+    assert "long_name" not in other.attrs and other.attrs["units"] == "mm day-1"
+
+
 def test_soil_moisture_as_wapor_stores_it():
     cube = xr.Dataset({SOIL: field([0.0, 0.0004, 0.001, 0.4567, 0.9999, 1.0, np.nan])})
     made = steps.run(slot("L3-se_root", "dekads", "stored")["steps"], cube)
