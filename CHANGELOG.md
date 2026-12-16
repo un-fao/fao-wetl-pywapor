@@ -42,6 +42,8 @@ The API of version 3 is gone.
 
 ### Since 4.0.0rc3
 
+No value and no store changes: a project folder of rc2 or rc3 goes on as it is.
+
 - `project.load_recipes()` is now `project.load_recipe_set()`: it takes one
   recipe set, and replaces the one that was loaded. `project.upgrade()` is now
   `project.upgrade_recipes()`: it moves a project folder to the latest recipe
@@ -49,6 +51,14 @@ The API of version 3 is gone.
   release candidate, with a warning, and are gone in 4.0.0.
 - `project.remove_recipe(name)`, beside `project.add_recipe(name)`: the same as
   `project.plan.remove_recipe(name)`.
+- Some projects could not build their ERA5 data, and so none of the layers made
+  from it: the run failed with "would overlap multiple Dask chunks", each time
+  again. Whether it happened depended on the box and the period. Run such a
+  project again: it goes on from what it has.
+- `L3-ndvi_quality` no longer downloads Sentinel-2 again where the folder has it
+  already, read for another recipe over a longer period.
+- A run that is interrupted while a model runs goes on from the time steps it has
+  written. It used to start that model again.
 
 ### Since 4.0.0rc2
 
