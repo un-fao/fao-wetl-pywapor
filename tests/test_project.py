@@ -50,8 +50,8 @@ def test_options_are_for_how_a_run_goes(folder):
 def test_loading_binds_the_chain(project):
     with pytest.raises(PlanError, match="no plan is loaded"):
         project.plan
-    plan = project.load_recipes(name="WaPOR-L3")
-    assert project.plan is plan and plan.name == "WaPOR-L3"
+    plan = project.load_recipes(name="WaPOR3-L3-D")
+    assert project.plan is plan and plan.name == "WaPOR3-L3-D"
     chain = plan._cubit
     assert list(chain)[:5] == ["L3-se_root.overpasses", "L3-se_root.days", "L3-se_root.dekads",
                                "L3-etlook.daily", "L3-etlook.dekads"]
@@ -69,10 +69,24 @@ def test_load_recipes_takes_one_thing(project, tmp_path):
     with pytest.raises(TypeError):
         project.load_recipes()
     with pytest.raises(TypeError):
-        project.load_recipes(RecipeSet.from_name("WaPOR-L3"), name="WaPOR-L3")
+        project.load_recipes(RecipeSet.from_name("WaPOR3-L3-D"), name="WaPOR3-L3-D")
     RecipeSet.from_recipes(["L3-se_root"]).to_json(tmp_path / "recipes.json")
     assert project.load_recipes(json=tmp_path / "recipes.json").recipes == {"L3-se_root": 1}
-    assert project.load_recipes("WaPOR-L3").name == "WaPOR-L3"
+    assert project.load_recipes("WaPOR3-L3-D").name == "WaPOR3-L3-D"
+
+
+def test_wapors_own_layers_are_added_to_a_plan(project, folder):
+    project.load_recipes("WaPOR3-L3-D")
+    before = dict(project.plan.recipes), set(project.plan.slots)
+    plan = project.add_recipe("WaPOR3-L3-D-reference")
+    assert plan is project.plan and plan.recipes == {**before[0], "WaPOR3-L3-D-reference": 1}
+    assert set(plan.slots) > before[1]
+    assert {f"{layer}-reference" for layer in pywapor.RecipeSet.from_name("WaPOR3-L3-D").layers} \
+        == set(pywapor.recipes()["WaPOR3-L3-D-reference"]["layers"])
+
+    alone = pywapor.Project(folder, project.bb, project.period)         # no plan yet: one of this recipe
+    assert alone.add_recipe("WaPOR3-L3-D-reference").recipes == {"WaPOR3-L3-D-reference": 1}
+    assert alone.set_passwords() == {}
 
 
 def test_the_folder_keeps_its_revisions(folder, two_revisions):
@@ -99,10 +113,10 @@ def test_the_folder_keeps_its_revisions(folder, two_revisions):
 
 
 def test_a_recipe_the_folder_has_from_a_later_pywapor(folder, two_revisions, monkeypatch):
-    Project(folder, BOX, PERIOD, options=OPTIONS).load_recipes(name="WaPOR-L3")      # at revision 2
+    Project(folder, BOX, PERIOD, options=OPTIONS).load_recipes(name="WaPOR3-L3-D")      # at revision 2
     monkeypatch.undo()                                                           # this pywapor has revision 1 only
     with pytest.raises(RecipeSetError, match="does not have"):
-        Project(folder, BOX, PERIOD, options=OPTIONS).load_recipes(name="WaPOR-L3")
+        Project(folder, BOX, PERIOD, options=OPTIONS).load_recipes(name="WaPOR3-L3-D")
 
 
 def test_a_custom_recipe_has_stores_of_its_own(project, folder):
@@ -139,7 +153,7 @@ def test_removing_a_slot_takes_what_is_made_from_it(project):
     assert plan.remove_slot("L3-se_root/dekads/derived:stored") == []                   # gone already
 
     # a download another stage reads out of this one's store
-    plan = project.load_recipes(name="WaPOR-L3")
+    plan = project.load_recipes(name="WaPOR3-L3-D")
     gone = plan.remove_slot("L3-se_root/overpasses/raw:sentinel-2-aws.20m")
     assert "L3-etlook/daily/aligned:surface_albedo" in gone
     with pytest.raises(PlanError, match="has no slot"):
@@ -164,7 +178,7 @@ def stub(plan, pending=()):
 
 
 def test_a_run_starts_at_the_ends_of_the_chain(project):
-    plan = project.load_recipes(name="WaPOR-L3")
+    plan = project.load_recipes(name="WaPOR3-L3-D")
     calls = stub(plan)
     result = project.run()
     # cubit has each stage run the ones it reads first; the longest chain goes first, so its orders are placed first
@@ -191,6 +205,118 @@ def test_a_run_waits_for_what_was_ordered(project):
         ("L3-etlook.dekads", {"wait": False}), ("L3-se_root.dekads", {"wait": False}), ("L3-etlook.dekads", {})]
 
 
+class Orders:
+    """What ``stage.orders()`` gives: so many orders, of which the store takes ``room`` a look, each in by the next."""
+
+    def __init__(self, slot, said, total=2, room=2, error=None):
+        self.slot, self.said, self.total, self.room, self.error = slot, said, total, room, error
+        self.done = self.placed = 0
+
+    @property
+    def complete(self):
+        return self.done == self.total
+
+    def summary(self):
+        return f"{self.placed} placed, {self.done} in"
+
+    def submit(self):
+        self.said.append(("orders", self.slot))
+        if self.error is not None:
+            raise self.error
+        self.done = self.placed
+        self.placed = min(self.total, self.placed + self.room)
+
+
+def stub_orders(plan, said, **kwargs):
+    """Have every slot with orders give made-up ones, which note when they are placed."""
+    for stage_id, made in plan._cubit.items():
+        for label, stage in made.stages.items():
+            if stage.orders is not None and stage.owner is None:
+                slot = f"{stage_id.replace('.', '/')}/{label}"
+                object.__setattr__(stage, "orders", lambda slot=slot: Orders(slot, said, **kwargs))      # a frozen dataclass
+
+
+SE_ROOT, WIND, HIGH, LOW = (
+    "L3-se_root/overpasses/raw:era5.single-levels-cds", "L3-etlook/daily/raw:agera5.24h-mean",
+    "L3-cfix/daily/raw:agera5.24h-max", "L3-cfix/daily/raw:agera5.24h-min")
+
+
+def stub_run(plan, said):
+    calls = stub(plan)
+    for made in plan._cubit.values():
+        def materialize(*labels, _stubbed=made.materialize, **kwargs):
+            said.append(("built", None))
+            return _stubbed(*labels, **kwargs)
+        made.materialize = materialize
+    return calls
+
+
+def test_every_order_is_placed_before_anything_is_built(project):
+    plan = project.load_recipes(name="WaPOR3-L3-D")
+    said = []
+    stub_run(plan, said)
+    stub_orders(plan, said)
+    result = project.run()
+    first = [slot for what, slot in said[:said.index(("built", None))]]
+    # the chain that is built first, first: the store takes a few at a time
+    assert first[:2] == [SE_ROOT, WIND] and set(first[2:]) == {HIGH, LOW} and len(first) == 4
+    assert result.pending == {}                          # cubit's to say, not ours
+
+    said.clear()
+    project.run("L3-RSM-D")                              # only what the run needs
+    assert [slot for what, slot in said if what == "orders"] == [SE_ROOT]
+
+
+def test_orders_are_placed_first_with_slots_removed(project):
+    plan = project.load_recipes(name="WaPOR3-L3-D")
+    plan.remove_slot("L3-cfix/daily/raw:agera5.24h-max")
+    said = []
+    calls = stub_run(plan, said)
+    stub_orders(plan, said)
+    project.run()
+    first = [slot for what, slot in said[:said.index(("built", None))]]
+    assert first == [SE_ROOT, WIND, LOW]                 # not the one removed
+    assert all(kwargs == {"upstream": False} for _, _, kwargs in calls)
+
+
+def test_a_slot_on_disk_is_not_ordered(project, monkeypatch):
+    plan = project.load_recipes(name="WaPOR3-L3-D")
+    made = plan._cubit["L3-etlook.daily"]
+    monkeypatch.setattr(made, "is_cached", lambda label, **kwargs: label == "raw:agera5.24h-mean")
+    said = []
+    stub(plan)
+    stub_orders(plan, said)
+    project.run()
+    assert {slot for _, slot in said} == {SE_ROOT, HIGH, LOW}
+
+
+def test_orders_that_cannot_be_placed_do_not_stop_the_run(project):
+    plan = project.load_recipes(name="WaPOR3-L3-D")
+    said = []
+    calls = stub_run(plan, said)
+    stub_orders(plan, said, error=RuntimeError("no login"))
+    result = project.run()
+    assert len(calls) == 4 and not result.failed
+
+
+def test_orders_are_followed_while_the_run_builds():
+    import time
+    import types
+
+    from pywapor.plan import _Orders
+
+    said = []
+    made = {slot: Orders(slot, said, total=3, room=1) for slot in ("a", "b")}
+    orders = _Orders({slot: types.SimpleNamespace(orders=lambda o=o: o) for slot, o in made.items()}, every=60)
+    orders._every = 0.01
+    with orders:
+        until = time.monotonic() + 10
+        while orders._stages and time.monotonic() < until:
+            time.sleep(0.01)
+    assert all(o.complete for o in made.values())        # the third order too, which had no room at first
+    assert not orders._thread.is_alive()
+
+
 def test_a_run_with_slots_removed_names_what_to_write(project):
     plan = project.load_recipes(RecipeSet.from_layers(["L3-T-D"]))
     plan.remove_slot("L3-etlook/dekads/derived:stored")
@@ -209,7 +335,7 @@ def test_a_run_with_slots_removed_names_what_to_write(project):
 
 
 def test_open_before_a_run(project):
-    project.load_recipes(name="WaPOR-L3")
+    project.load_recipes(name="WaPOR3-L3-D")
     with pytest.raises(pywapor.NotBuilt, match=r"project.run\('L3-T-D'\)"):
         project.open("L3-T-D")
     with pytest.raises(PlanError, match="no daily series"):
@@ -223,7 +349,7 @@ def test_open_before_a_run(project):
 def test_set_passwords_asks_for_what_is_missing(project, monkeypatch):
     import lazy_dino
 
-    plan = project.load_recipes(name="WaPOR-L3")
+    plan = project.load_recipes(name="WaPOR3-L3-D")
     plan._credentials = lambda: {"cds": {"resolved": True}, "lsasaf": {"resolved": False}}
     asked = []
     monkeypatch.setattr(lazy_dino, "login", asked.append)
@@ -234,7 +360,7 @@ def test_set_passwords_asks_for_what_is_missing(project, monkeypatch):
 
 
 def test_the_logins_of_a_plan(project):
-    needed = project.load_recipes(name="WaPOR-L3")._credentials()
+    needed = project.load_recipes(name="WaPOR3-L3-D")._credentials()
     assert {"cds", "cdse_s3", "laads_https", "lsasaf"} <= set(needed)
     assert "L3-se_root/overpasses/raw:viirs.snpp" in needed["laads_https"]["slots"]
 
@@ -268,7 +394,7 @@ def test_the_pages_and_the_login_messages_go_by_our_name(project, monkeypatch):
     from lazy_dino import credentials
 
     monkeypatch.setattr(credentials, "LOGIN_CALL", "unset")
-    project.load_recipes(name="WaPOR-L3")
+    project.load_recipes(name="WaPOR3-L3-D")
     assert credentials.login_call("cds") == "pywapor.collect.login('cds')"
     with project.live(poll=60) as view:
         assert view.name == "pywapor"
@@ -277,10 +403,10 @@ def test_the_pages_and_the_login_messages_go_by_our_name(project, monkeypatch):
 
 
 def test_a_recipe_set_made_from_a_plan_is_not_the_plan(project, tmp_path):
-    project.load_recipes("WaPOR-L3")
+    project.load_recipes("WaPOR3-L3-D")
     before = project.plan.recipes
     project.plan.to_json(tmp_path / "recipes.json")
-    for made in (project.plan.from_name("WaPOR-L3"), project.plan.from_recipes(["L3-se_root"]),
+    for made in (project.plan.from_name("WaPOR3-L3-D"), project.plan.from_recipes(["L3-se_root"]),
                  project.plan.from_json(tmp_path / "recipes.json")):
         assert type(made) is RecipeSet
     assert type(project.plan) is Plan

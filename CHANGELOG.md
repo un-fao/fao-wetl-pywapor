@@ -38,6 +38,33 @@ The API of version 3 is gone.
 | `L3-etlook` | 1 | `L3-E-D`, `L3-T-D`, `L3-I-D`, `L3-AETI-D` |
 | `L3-cfix` | 1 | `L3-NPP-D` |
 | `L3-ndvi_quality` | 1 | `L3-QUAL-NDVI-D` |
+| `WaPOR3-L3-D-reference` | 1 | WaPOR's own: `L3-RSM-D-reference`, `L3-E-D-reference`, `L3-T-D-reference`, `L3-I-D-reference`, `L3-AETI-D-reference`, `L3-NPP-D-reference`, `L3-QUAL-NDVI-D-reference` |
+
+### Since 4.0.0rc2
+
+No value and no store changes: a project folder of rc2 goes on as it is.
+
+- The recipe set `WaPOR-L3` is now called `WaPOR3-L3-D`: change the name in
+  `project.load_recipes(...)`. Its recipes are the same.
+- `project.add_recipe("WaPOR3-L3-D-reference")` has a run download WaPOR's own level 3
+  layers for the project's box and period too, to compare with.
+- A run places all its orders at the Climate Data Store before it builds
+  anything, and places and downloads the rest while it builds. Those for
+  `L3-NPP-D` used to wait until the other layers were done.
+- Reading Sentinel-2 no longer takes more and more memory during a run (with
+  GDAL 3.13).
+- An incomplete or wrong reply from NASA's VIIRS archive is asked for again. One
+  such reply could fail every layer that needs VIIRS.
+- A `PROJ_DATA` left by another conda environment no longer makes pywapor build a
+  finished project again: it uses the projections of its own environment, with a
+  warning, or stops and says what to do.
+- A run that needs days a source has no data for stops before it orders or
+  downloads anything, and names every such source with its dates and the periods
+  that can be run. It used to fail only when it came to that source. The days
+  the smoothing reads before and after the period count too.
+- The page that follows a run (`project.live()`) has a queue: what is built, what
+  is building, what comes next and what each slot waits for. It can also draw
+  each recipe as one graph.
 
 ### Not in this version
 

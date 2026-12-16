@@ -10,8 +10,8 @@ from pywapor import RecipeSet, RecipeSetError
 
 
 def test_from_name():
-    made = RecipeSet.from_name("WaPOR-L3")
-    assert made.name == "WaPOR-L3"
+    made = RecipeSet.from_name("WaPOR3-L3-D")
+    assert made.name == "WaPOR3-L3-D"
     assert list(made.recipes)[:2] == ["L3-se_root", "L3-etlook"]
     assert made.layers["L3-T-D"] == "L3-etlook"
     with pytest.raises(RecipeSetError, match="no recipe set"):
@@ -34,10 +34,10 @@ def test_layers_and_recipes_are_not_taken_for_each_other():
 
 
 def test_removing_a_recipe_takes_its_readers():
-    made = RecipeSet.from_name("WaPOR-L3")
+    made = RecipeSet.from_name("WaPOR3-L3-D")
     assert set(made.remove_recipe("L3-se_root")) >= {"L3-se_root", "L3-etlook"}
     assert "L3-etlook" not in made.recipes and made.name is None
-    made = RecipeSet.from_name("WaPOR-L3")
+    made = RecipeSet.from_name("WaPOR3-L3-D")
     with pytest.raises(RecipeSetError, match="L3-E-D is a layer, made by L3-etlook"):
         made.remove_recipe("L3-E-D")
     assert made.remove_recipe("L3-etlook") == ["L3-etlook"]
@@ -62,7 +62,7 @@ def test_params_and_files(tmp_path):
 
 def test_a_full_file_is_released_until_it_is_edited(tmp_path):
     path = tmp_path / "recipes.json"
-    RecipeSet.from_name("WaPOR-L3").to_json(path, full=True)
+    RecipeSet.from_name("WaPOR3-L3-D").to_json(path, full=True)
     assert RecipeSet.from_json(path).recipes["L3-etlook"] == 1
     doc = json.loads(path.read_text())
     stage = doc["recipes"]["L3-etlook"]["recipe"]["stages"][0]
@@ -75,15 +75,15 @@ def test_a_full_file_is_released_until_it_is_edited(tmp_path):
 
 
 def test_a_failed_change_leaves_the_set_as_it_was():
-    made = RecipeSet.from_name("WaPOR-L3")
+    made = RecipeSet.from_name("WaPOR3-L3-D")
     before = made.recipes
     with pytest.raises(RecipeSetError):
         made.add_recipe("L3-etlook", revision=9)
-    assert made.recipes == before and made.name == "WaPOR-L3"
+    assert made.recipes == before and made.name == "WaPOR3-L3-D"
 
 
 def test_revisions_follow_what_reads_them(two_revisions):
-    assert RecipeSet.from_name("WaPOR-L3").recipes["L3-etlook"] == 2
+    assert RecipeSet.from_name("WaPOR3-L3-D").recipes["L3-etlook"] == 2
     assert RecipeSet.from_layers(["L3-T-D"]).recipes == {"L3-se_root": 2, "L3-etlook": 2}
     # an earlier revision has what it reads at the revision it reads
     assert RecipeSet.from_layers(["L3-T-D"], revisions={"L3-etlook": 1}).recipes == {"L3-se_root": 1, "L3-etlook": 1}
@@ -99,7 +99,7 @@ def test_a_file_says_the_revisions_it_was_written_with(two_revisions, tmp_path):
 
 
 def test_a_slot_is_named_by_recipe_stage_and_label():
-    made = RecipeSet.from_name("WaPOR-L3")
+    made = RecipeSet.from_name("WaPOR3-L3-D")
     assert made.remove_slot("L3-etlook/dekads/derived:stored") == ["L3-etlook/dekads/derived:stored"]
     assert made.to_json()["removed"] == ["L3-etlook/dekads/derived:stored"]
     with pytest.raises(RecipeSetError, match="no stage"):

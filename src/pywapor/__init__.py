@@ -3,7 +3,7 @@
     import pywapor
 
     project = pywapor.Project(folder, [xmin, ymin, xmax, ymax], ["2025-01-01", "2025-03-31"])
-    project.load_recipes("WaPOR-L3")
+    project.load_recipes("WaPOR3-L3-D")
     project.run()
     project.open("L3-T-D")
 
@@ -23,7 +23,7 @@ except PackageNotFoundError:           # run from a checkout that is not install
     __version__ = "4.0.0.dev0"
 
 from . import collect, models
-from .plan import Plan, PlanError
+from .plan import NoData, Plan, PlanError
 from .project import NotBuilt, Project
 from .recipe import Recipe, RecipeError
 from .recipe_set import RecipeSet, RecipeSetError
@@ -74,6 +74,6 @@ def browse(*folders, **kwargs):
 
 
 __all__ = [
-    "Project", "RecipeSet", "Recipe", "Plan", "NotBuilt", "RecipeSetError", "RecipeError", "PlanError",
+    "Project", "RecipeSet", "Recipe", "Plan", "NotBuilt", "NoData", "RecipeSetError", "RecipeError", "PlanError",
     "recipe_sets", "recipes", "browse", "collect", "models", "__version__",
 ]

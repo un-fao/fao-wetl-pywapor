@@ -2,7 +2,7 @@
 
     project = pywapor.Project("/data/mwea", [37.25, -0.81, 37.46, -0.60],
                               ["2025-01-01", "2025-03-31"])
-    project.load_recipes("WaPOR-L3")
+    project.load_recipes("WaPOR3-L3-D")
     project.set_passwords()                  # only the logins this plan still needs
     project.run()
     transpiration = project.open("L3-T-D")   # a lazy xarray.Dataset
@@ -170,11 +170,24 @@ class Project:
         self._plan = Plan(recipes, self)
         return self._plan
 
+    def add_recipe(self, name: str, revision: int | None = None,
+                   params: Mapping[str, Any] | None = None) -> Plan:
+        """Add a recipe, and those it reads, to the plan; the plan.
+
+        ``project.add_recipe("WaPOR3-L3-D-reference")`` has a run download WaPOR's own
+        layers too. As ``project.plan.add_recipe``, but also without a plan:
+        it then makes one of this recipe alone.
+        """
+        if self._plan is None:
+            return self.load_recipes(RecipeSet().add_recipe(name, revision, params))
+        self._plan.add_recipe(name, revision, params)
+        return self._plan
+
     @property
     def plan(self) -> Plan:
         """What a run builds: the loaded recipes over this project's box and period."""
         if self._plan is None:
-            raise PlanError("no plan is loaded: project.load_recipes('WaPOR-L3')")
+            raise PlanError("no plan is loaded: project.load_recipes('WaPOR3-L3-D')")
         return self._plan
 
     def upgrade(self) -> dict[str, tuple[int, int]]:
@@ -238,6 +251,12 @@ class Project:
         read, not built again, so a run that stopped goes on where it was.
         A slot that fails does not stop the others: the result says what is
         built and what is not, and why.
+
+        Before anything is ordered or downloaded, the days the run reads
+        are compared with those each source has, and :class:`pywapor.NoData` names
+        every source that falls short. A run reads more days than the period's:
+        the smoothing takes those before and after it. What a source has is
+        looked up, which takes some seconds; where that fails the run goes on.
 
         Every run has a log file in the folder, ``logs/<when>_<process>.log``:
         the steps, the warnings and each error in full, without logins. It is

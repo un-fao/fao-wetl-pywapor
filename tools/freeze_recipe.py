@@ -14,7 +14,8 @@ does not move this revision:
   cube holds);
 * ``registry`` gets the entries of cubit's ``variables.json`` for the
   products the configs name and cubit's ``variable_info.json``, without their
-  comments, which are notes on cubit and not on the recipe;
+  comments, which are notes on cubit and not on the recipe. What the authoring
+  form has in a ``registry`` of its own is added: a layer cubit does not list;
 * ``reads`` gets the revisions of the recipes it reads.
 
 Then ``index.json`` gets the revision's sha256, the sources it reads and the
@@ -126,6 +127,10 @@ def registry_of(data: dict) -> dict:
     variables = json.loads((cubit_files / "variables.json").read_text(encoding="utf8"))
     info = json.loads((cubit_files / "variable_info.json").read_text(encoding="utf8"))
     ids = product_ids(data, set(variables["products"]))
+    own = data.get("registry", {})
+    for pid, names in own.get("products", {}).items():
+        variables["products"][pid]["variables"].update(names)
+    info["variables"].update(own.get("variable_info", {}))
     return {
         "comment": "Copied from cubit's variables.json and variable_info.json when this revision was frozen, "
                    "without their comments.",

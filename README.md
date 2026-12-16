@@ -29,6 +29,10 @@ packages let GDAL read the satellite and weather files (JPEG 2000, netCDF and
 HDF5), which conda's `gdal` does not do by itself. `h5py` is in the list because
 on Windows pip's version keeps GDAL from reading netCDF.
 
+Activate the environment before you start Python, a notebook too. Without that,
+`PROJ_DATA` can point to the map projections of another environment. pywapor then
+uses those of its own environment, and warns.
+
 The first project of a session looks on PyPI for a newer pywapor, and warns when
 there is one. Set the environment variable `PYWAPOR_NO_UPDATE_CHECK=1` to turn
 that off.
@@ -82,7 +86,7 @@ bb = [37.30, -0.76, 37.38, -0.68]        # west, south, east, north
 period = ["2025-01-01", "2025-01-10"]
 
 project = pywapor.Project("my_project", bb, period)
-project.load_recipes("WaPOR-L3")
+project.load_recipes("WaPOR3-L3-D")
 project.run()
 
 transpiration = project.open("L3-T-D")   # an xarray.Dataset
@@ -94,6 +98,10 @@ downloads the thermal images of the 60 days before the period and the 70 days
 after it. A run that stops goes on where it was, and a second period in the
 same folder reuses what overlaps.
 
+For those 70 days a recent period cannot be run yet. `run` looks this up before
+it downloads anything: if a source has no data for part of what is read, it stops
+with the dates of each such source and the periods that can be run.
+
 Every run writes a log file in the project folder, `my_project/logs`, with its
 steps, its warnings and every error in full. Send that file along when you report
 a problem. Your logins are masked in it, but do look it over before you post it
@@ -104,19 +112,19 @@ that follows the run, and daily values.
 
 ## Models, recipes and layers
 
-![A project (a folder, an area and a period) plus a recipe set (WaPOR-L3 and its four recipes) is a plan; each recipe in the plan makes one or more layers.](https://raw.githubusercontent.com/un-fao/fao-wetl-pywapor/main/docs/images/vocabulary.png)
+![A project (a folder, an area and a period) plus a recipe set (WaPOR3-L3-D and its four recipes) is a plan; each recipe in the plan makes one or more layers.](https://raw.githubusercontent.com/un-fao/fao-wetl-pywapor/main/docs/images/vocabulary.png)
 
 | Word | Meaning |
 |---|---|
 | layer | an output, by its WaPOR code: `L3-T-D` |
 | recipe | a model run on chosen data, and the layers that makes. `L3-etlook` runs ETLook at level 3 and makes `L3-E-D`, `L3-T-D`, `L3-I-D` and `L3-AETI-D` |
 | revision | a recipe's number, `L3-etlook@1`. A revision never changes once released |
-| recipe set | a group of recipes, without an area or period: `WaPOR-L3` |
+| recipe set | a group of recipes, without an area or period: `WaPOR3-L3-D` |
 | plan | what a project builds: a recipe set over the project's box and period |
 | project folder | where the stores are. Several projects can share one |
 
 A recipe is named after its level and its model, as `pywapor.models` has it.
-4.0.0 has these, together the recipe set `WaPOR-L3` (20 m):
+4.0.0 has these, together the recipe set `WaPOR3-L3-D` (20 m):
 
 | Recipe | Model | Layers |
 |---|---|---|
@@ -125,11 +133,26 @@ A recipe is named after its level and its model, as `pywapor.models` has it.
 | `L3-cfix` | C-Fix | `L3-NPP-D` |
 | `L3-ndvi_quality` | NDVI quality | `L3-QUAL-NDVI-D` |
 
+A fifth recipe, `WaPOR3-L3-D-reference`, is in no set. It runs no model: it downloads the
+same layers as FAO publishes them, for the project's box and period, where WaPOR
+has a level 3 area. Their names end in `-reference`:
+
 ```python
-pywapor.recipe_sets()                             # WaPOR-L3 and its recipes
+project.load_recipes("WaPOR3-L3-D")
+project.add_recipe("WaPOR3-L3-D-reference")
+project.run()
+
+own, wapor = project.open("L3-T-D"), project.open("L3-T-D-reference")
+```
+
+They stay on WaPOR's grid, which is in the northern UTM zone everywhere. South of
+the equator, add 10 000 000 to their `y` to lay them on your own.
+
+```python
+pywapor.recipe_sets()                             # WaPOR3-L3-D and its recipes
 pywapor.recipes()                                 # model, revisions, layers, sources and logins of each recipe
 
-recipes = pywapor.RecipeSet.from_name("WaPOR-L3")
+recipes = pywapor.RecipeSet.from_name("WaPOR3-L3-D")
 recipes = pywapor.RecipeSet.from_layers(["L3-T-D"])        # the recipe that makes it, and what that reads
 recipes = pywapor.RecipeSet.from_recipes(["L3-etlook"])    # the same, by the recipe's name
 recipes.add_recipe("L3-ndvi_quality")

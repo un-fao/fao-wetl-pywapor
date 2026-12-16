@@ -36,7 +36,11 @@ def test_a_layer_has_one_recipe():
 def test_a_recipe_is_named_after_its_level_model_and_variant():
     for name in recipe.names():
         made = Recipe.load(name)
-        assert recipe._name_problems(made.data) == [] and hasattr(pywapor.models, made.model)
+        assert recipe._name_problems(made.data) == []
+        assert made.model is None or hasattr(pywapor.models, made.model)
+    reference = recipe.released("WaPOR3-L3-D-reference", 1)                                          # runs no model
+    assert recipe._name_problems({**reference, "variant": None})
+    assert recipe._name_problems({**reference, "layers": {"L3-T-D": reference["layers"]["L3-T-D-reference"]}})
     data = recipe.released("L3-etlook", 1)
     assert recipe._name_problems({**data, "recipe": "L3-cfix"})
     assert recipe._name_problems({**data, "recipe": "L3-etlook-10m"})                       # a variant says so
@@ -115,4 +119,4 @@ def test_recipes_and_recipe_sets_are_listed():
     assert listed["L3-etlook"]["reads"] == {"L3-se_root": 1}
     assert listed["L3-etlook"]["model"] == "etlook"
     assert "lsasaf" in listed["L3-etlook"]["logins"] and "viirs.snpp" in listed["L3-se_root"]["sources"]
-    assert pywapor.recipe_sets()["WaPOR-L3"][:2] == ["L3-se_root", "L3-etlook"]
+    assert pywapor.recipe_sets()["WaPOR3-L3-D"][:2] == ["L3-se_root", "L3-etlook"]

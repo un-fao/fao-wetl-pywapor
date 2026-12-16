@@ -4,7 +4,7 @@
 into a plan: the same recipes over the project's box and period, in its
 folder. So a plan has slots, and knows which are on disk::
 
-    project.load_recipes("WaPOR-L3")
+    project.load_recipes("WaPOR3-L3-D")
     project.plan                                     # printed: what is on disk and what a run builds
     project.plan.slots                               # every store of the plan, by name
     project.plan.remove_slot("L3-etlook/dekads/derived:stored")
@@ -13,15 +13,18 @@ folder. So a plan has slots, and knows which are on disk::
 from __future__ import annotations
 
 import copy
+import dataclasses
+import datetime
 import functools
 import json
 import logging
+import threading
 
 from collections import defaultdict
 from dataclasses import dataclass
-from typing import Any, Iterable, Sequence
+from typing import Any, Iterable, Mapping, Sequence
 
-from . import collect, grids, pins, steps
+from . import collect, grids, pins, proj, steps
 from . import recipe as _recipe
 from .recipe import Recipe
 from .recipe_set import RecipeSet, RecipeSetError
@@ -38,8 +41,16 @@ RUN_OPTIONS = frozenset({
 })
 
 
+#: Seconds between two looks at a run's orders, unless the project's ``order_poll_s`` says.
+ORDER_POLL_S = 60.0
+
+
 class PlanError(RecipeSetError):
     """No plan yet, or a slot it does not have."""
+
+
+class NoData(PlanError):
+    """A run would read days that a source has no data for."""
 
 
 @dataclass
@@ -49,6 +60,65 @@ class _Binding:
     plans: dict[str, Any]
     #: ``{recipe: [rule name, ...]}``: the rules that applied over this box.
     rules: dict[str, list[str]]
+
+
+class _Orders:
+    """The orders a run needs of the Climate Data Store, placed before it builds and followed while it does.
+
+    cubit places the orders of one chain of stages at the start of that chain,
+    so those of a later one would wait until the first is built, hours on. Here
+    every order is placed at the start, in the order the stages are built. The
+    store runs a few jobs at a time (``cds_max_active``) and the rest are
+    not placed yet, so a thread looks again every ``order_poll_s`` seconds:
+    it downloads what is ready, and places the next.
+
+    What cubit does with an order is as before: the orders are kept on disk, and
+    it finds them there when it comes to the slot. So an error here is only
+    logged. cubit meets it too, and that is the one the run reports.
+    """
+
+    def __init__(self, stages: Mapping[str, Any], every: float):
+        self._stages = dict(stages)
+        self._sets: dict[str, Any] = {}
+        self._every = max(float(every), 5.0)
+        self._stop = threading.Event()
+        self._thread: threading.Thread | None = None
+
+    def __enter__(self) -> "_Orders":
+        self._look()
+        if self._stages:
+            self._thread = threading.Thread(target=self._follow, name="pywapor-orders", daemon=True)
+            self._thread.start()
+        return self
+
+    def __exit__(self, *exc) -> None:
+        self._stop.set()
+        if self._thread is not None:
+            self._thread.join()
+
+    def _follow(self) -> None:
+        while self._stages and not self._stop.wait(self._every):
+            self._look()
+
+    def _look(self) -> None:
+        """Bring every order one step on; a slot whose orders are all in is done with."""
+        for slot, stage in list(self._stages.items()):
+            if self._stop.is_set():
+                return
+            try:
+                if slot not in self._sets:
+                    self._sets[slot] = stage.orders()
+                orders = self._sets[slot]
+                before = orders.summary()
+                orders.submit()
+            except Exception as exc:
+                log.debug("%s: its orders could not be placed or followed: %s: %s",
+                          slot, type(exc).__name__, exc)
+                continue
+            if orders.summary() != before:
+                log.info("%s: %s", slot, orders.summary())
+            if orders.complete:
+                del self._stages[slot]
 
 
 class Plan(RecipeSet):
@@ -100,6 +170,7 @@ class Plan(RecipeSet):
     def _bind(self) -> _Binding:
         import cubit
 
+        proj.repair()                        # before a grid is told by its CRS, in the recipes and in cubit
         collect._sources()
         project = self._project
         made = self._recipes()
@@ -287,22 +358,159 @@ class Plan(RecipeSet):
         return tuple(kind for kind in self._binding().recipes[name].stage(stage).get("write", ())
                      if kind in there)
 
+    def _to_order(self, wanted: Sequence[str]) -> dict[str, Any]:
+        """``{slot: cubit stage}``: what a run that ends at ``wanted`` orders, in the order it is built.
+
+        The slots that are ordered, not read, less those on disk and those removed.
+        """
+        plans = self._binding().plans
+        gone = self._gone()
+        found: dict[str, Any] = {}
+        for end in wanted:
+            needed = self._reads(end) | {end}
+            for stage_id in (s for s in plans if s in needed):
+                plan, kinds = plans[stage_id], self._kinds(stage_id)
+                for label in self._own(stage_id):
+                    stage = plan.stages[label]
+                    if (stage.orders is not None and (stage_id, label) not in gone
+                            and plan.enabled(label) and not plan.is_cached(label)
+                            and (not kinds or stage.kind in kinds)):
+                        found.setdefault(self._slot_id(stage_id, label), stage)
+        return found
+
+    def _ends(self, wanted: Sequence[str]) -> list[str]:
+        """Those of ``wanted`` that no other of them has cubit run, the longest chain first."""
+        ends = [s for s in wanted
+                if not any(s in self._reads(other, whole=True) for other in wanted if other != s)]
+        return sorted(ends, key=lambda s: -len(self._reads(s)))
+
     def _run(self, *layers: str) -> dict[str, Any]:
         """Build what the plan asks for; ``{"<recipe>.<stage>": result}``.
 
         Every stage, or with ``layers`` those the layers are in and what
-        they read. For :meth:`pywapor.Project.run`.
+        they read. The dates the sources have are looked at first
+        (:meth:`_check_dates`), then every order of the run is placed, before
+        anything is built (:class:`_Orders`). For :meth:`pywapor.Project.run`.
+        """
+        wanted = self._stages_of(layers)
+        self._check_dates(layers)
+        every = self._project.options.get("order_poll_s", ORDER_POLL_S)
+        with _Orders(self._to_order(self._ends(wanted)), every):
+            return self._build(wanted)
+
+    def _coverage(self, layers: Sequence[str]) -> list[Any]:
+        """What a run of ``layers`` reads from each source, beside the dates the source has.
+
+        cubit's ``Coverage`` of every slot that is not on disk.
         """
         plans = self._binding().plans
         wanted = self._stages_of(layers)
+        if not self._removed:
+            return [found for end in self._ends(wanted)
+                    for found in plans[end].coverage(*self._kinds(end))]
+        gone = self._gone()
+        needed = set(wanted).union(*(self._reads(s) for s in wanted))
+        out = []
+        for stage_id in (s for s in plans if s in needed):
+            labels = self._to_write(stage_id, gone)
+            if labels:
+                out += plans[stage_id].coverage(*labels, upstream=False)
+        return out
+
+    def _lacks(self, found: Any) -> bool:
+        """Whether a run cannot go on with what a source has (``found``, cubit's ``Coverage``).
+
+        One that is read without the days after its last (the Climate Data
+        Store's) lacks something only where those are days of the period, not
+        of the days around it.
+        """
+        return found.refused or (found.cut and not self._has_the_period(found))
+
+    def _has_the_period(self, found: Any) -> bool:
+        first, last = (datetime.date.fromisoformat(day) for day in self._project.period)
+        return found.has[0].date() <= first and last <= found.has[1].date()
+
+    def _check_dates(self, layers: Sequence[str]) -> None:
+        """Raise :class:`NoData` if a run of ``layers`` reads days a source has no data for.
+
+        One message, with every such source, the dates it has and those that are
+        read. What a source has could not be looked up, or is short of some days
+        after the period only where those can be missed: a warning.
+        """
+        read = self._coverage(layers)
+        for text in dict.fromkeys(str(found) for found in read if found.error):
+            log.warning("%s. The run goes on without that check.", text)
+        lacking = [found for found in read if self._lacks(found)]
+        if not lacking:
+            for text in dict.fromkeys(str(found) for found in read if found.cut):
+                log.warning("%s. The run goes on without the days after that.", text)
+            return
+
+        first, last = self._project.period
+        none, around = [], []
+        for product in dict.fromkeys(found.product for found in lacking):
+            # One line a source, however many slots read it: the widest of their days.
+            mine = [found for found in lacking if found.product == product]
+            whole = dataclasses.replace(
+                mine[0], needs=(min(f.needs[0] for f in mine), max(f.needs[1] for f in mine)),
+                has=(max(f.has[0] for f in mine), min(f.has[1] for f in mine)))
+            (around if self._has_the_period(whole) else none).append(f"  {whole}")
+        lines = [f"no data for part of what this run reads, for {first} to {last}. Nothing was ordered or downloaded."]
+        if none:
+            lines += ["Without data for the period itself, or part of it:", *none]
+        if around:
+            lines += ["With data for the period, but not for all the days read before and after it:", *around]
+        fits = self._periods_that_fit(read)
+        if fits:
+            lines.append(f"As of today these sources have all that is read for periods within {fits[0]} to {fits[1]}.")
+        asked = list(layers or self.layers)
+        fine = [layer for layer in asked if not any(map(self._lacks, self._coverage([layer])))] if len(asked) > 1 else []
+        if fine:
+            lines.append(f"These layers do not need them: project.run({', '.join(map(repr, fine))})")
+        raise NoData("\n".join(lines))
+
+    def _periods_that_fit(self, read: Iterable[Any]) -> tuple[str, str] | None:
+        """The first and last day, of whole dekads, that a period can have for what is ``read``; None for none.
+
+        From how far each read reaches past this project's period.
+        """
+        begin, end = (datetime.datetime.fromisoformat(day) for day in self._project.period)
+        firsts, lasts = [], []
+        for found in read:
+            if found.has is not None:
+                firsts.append(found.has[0] + (begin - found.needs[0]))
+                lasts.append(found.has[1] - (found.needs[1] - end if not found.cuts else datetime.timedelta(0)))
+        if not firsts:
+            return None
+        one = datetime.timedelta(days=1)
+        first = max(firsts).ceil("D").date()
+        while first.day not in (1, 11, 21):
+            first += one
+        last = min(lasts).date()
+        while (last + one).day not in (1, 11, 21):
+            last -= one
+        return (first.isoformat(), last.isoformat()) if first < last else None
+
+    def _to_write(self, stage_id: str, gone: set[tuple[str, str]]) -> list[str]:
+        """The slots of a stage that a run writes one by one, as it does with slots removed."""
+        plan, kinds = self._binding().plans[stage_id], self._kinds(stage_id)
+        return [
+            label for label in self._own(stage_id)
+            if (stage_id, label) not in gone
+            and plan.stages[label].kind != "cube" and plan.enabled(label)
+            and (not kinds or plan.stages[label].kind in kinds)
+            and not (plan.stages[label].serves and plan.is_cached(plan.stages[label].serves)
+                     and not plan.is_cached(label))
+        ]
+
+    def _build(self, wanted: Sequence[str]) -> dict[str, Any]:
+        """:meth:`_run`, once its orders are placed."""
+        plans = self._binding().plans
         results: dict[str, Any] = {}
         if not self._removed:
             # cubit runs a chain from its end: the stage asked for has the stages
-            # it reads build all of theirs first, and places every order of the
-            # chain (the Climate Data Store's) before anything is built.
-            ends = [s for s in wanted
-                    if not any(s in self._reads(other, whole=True) for other in wanted if other != s)]
-            ends.sort(key=lambda s: -len(self._reads(s)))
+            # it reads build all of theirs first.
+            ends = self._ends(wanted)
             for stage_id in ends:
                 results[stage_id] = plans[stage_id].materialize(*self._kinds(stage_id), wait=False)
             for stage_id in ends:
@@ -319,15 +527,7 @@ class Plan(RecipeSet):
             for label, stage in plan.stages.items():
                 if stage.owner is not None and stage.cacheable and not plan.is_cached(label):
                     gone |= self._downstream([(stage_id, label)])
-            kinds = self._kinds(stage_id)
-            labels = [
-                label for label in self._own(stage_id)
-                if (stage_id, label) not in gone
-                and plan.stages[label].kind != "cube" and plan.enabled(label)
-                and (not kinds or plan.stages[label].kind in kinds)
-                and not (plan.stages[label].serves and plan.is_cached(plan.stages[label].serves)
-                         and not plan.is_cached(label))
-            ]
+            labels = self._to_write(stage_id, gone)
             if labels:
                 results[stage_id] = plan.materialize(*labels, upstream=False)
         return results

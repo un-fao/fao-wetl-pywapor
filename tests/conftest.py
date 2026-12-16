@@ -21,6 +21,27 @@ def no_update_check(monkeypatch):
     monkeypatch.setenv("PYWAPOR_NO_UPDATE_CHECK", "1")
 
 
+@pytest.fixture(autouse=True)
+def no_date_lookups(monkeypatch):
+    """No test asks a source which dates it has: none has bounds, unless a test says so."""
+    from cubit import coverage
+
+    monkeypatch.setattr(coverage, "_ANSWERS", {})
+    monkeypatch.setattr(coverage, "_ask", lambda cls, variable: None)
+
+
+@pytest.fixture(autouse=True)
+def no_real_orders(monkeypatch):
+    """No test orders from the Climate Data Store, with the login of whoever runs it."""
+    from lazy_dino.cds import OrderSet
+
+    def submit(self):
+        raise RuntimeError("a test tried to order from the Climate Data Store")
+
+    monkeypatch.setattr(OrderSet, "submit", submit)
+    monkeypatch.setattr(OrderSet, "poll", submit)
+
+
 @pytest.fixture
 def folder(tmp_path):
     return tmp_path / "folder"

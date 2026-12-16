@@ -2,7 +2,7 @@
 
 A recipe set holds recipes, each at one revision::
 
-    recipes = pywapor.RecipeSet.from_name("WaPOR-L3")
+    recipes = pywapor.RecipeSet.from_name("WaPOR3-L3-D")
     recipes = pywapor.RecipeSet.from_layers(["L3-T-D"])      # the recipes that make these layers
     recipes = pywapor.RecipeSet.from_recipes(["L3-etlook"])
     recipes = pywapor.RecipeSet.from_json("my_recipes.json")
@@ -72,7 +72,7 @@ class RecipeSet:
 
     @staticmethod
     def from_name(name: str) -> "RecipeSet":
-        """One of the named recipe sets (:func:`pywapor.recipe_sets`); ``WaPOR-L3`` is the one of 4.0.0."""
+        """One of the named recipe sets (:func:`pywapor.recipe_sets`); ``WaPOR3-L3-D`` is the one of 4.0.0."""
         named = _recipe.index()["recipe_sets"]
         if name not in named:
             raise RecipeSetError(f"no recipe set {name!r}; there are {sorted(named)}")

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 1226" width="760" height="1226" role="img" aria-labelledby="title description">
   <title id="title">From project and recipe set to plan to layers in pywapor</title>
-  <desc id="description">A project (folder, area, period) and a recipe set (WaPOR-L3) together make a plan. Each recipe takes inputs through preprocessing to a model, and outputs layers. L3-etlook and L3-cfix read the soil moisture of L3-se_root. L3-se_root runs SE_root and outputs L3-RSM-D. L3-etlook runs ETLook and outputs L3-E-D, L3-T-D, L3-I-D, L3-AETI-D. L3-cfix runs C-Fix and outputs L3-NPP-D. L3-ndvi_quality runs NDVI quality and outputs L3-QUAL-NDVI-D.</desc>
+  <desc id="description">A project (folder, area, period) and a recipe set (WaPOR3-L3-D) together make a plan. Each recipe takes inputs through preprocessing to a model, and outputs layers. L3-etlook and L3-cfix read the soil moisture of L3-se_root. L3-se_root runs SE_root and outputs L3-RSM-D. L3-etlook runs ETLook and outputs L3-E-D, L3-T-D, L3-I-D, L3-AETI-D. L3-cfix runs C-Fix and outputs L3-NPP-D. L3-ndvi_quality runs NDVI quality and outputs L3-QUAL-NDVI-D.</desc>
   <rect x="10" y="24" width="740" height="122" rx="14" fill="#f1eef8" fill-opacity="0.85"/>
   <path d="M129.4 24H736a14 14 0 0 1 14 14V132a14 14 0 0 1 -14 14H24a14 14 0 0 1 -14 -14V38a14 14 0 0 1 14 -14H24.2" fill="none" stroke="#5b4a8a" stroke-width="2" stroke-linejoin="round"/>
   <text x="32" y="33.1" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="26" font-weight="700" fill="#5b4a8a" text-anchor="start">Project</text>
@@ -17,9 +17,9 @@
   <circle cx="380" cy="177" r="15" fill="#44546a"/>
   <path d="M373 177h14M380 170v14" fill="none" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
   <rect x="10" y="208" width="740" height="544" rx="14" fill="#e4f0f4" fill-opacity="0.85"/>
-  <path d="M281.7 208H736a14 14 0 0 1 14 14V738a14 14 0 0 1 -14 14H24a14 14 0 0 1 -14 -14V222a14 14 0 0 1 14 -14H20.2" fill="none" stroke="#1f6f8b" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M319.6 208H736a14 14 0 0 1 14 14V738a14 14 0 0 1 -14 14H24a14 14 0 0 1 -14 -14V222a14 14 0 0 1 14 -14H20.2" fill="none" stroke="#1f6f8b" stroke-width="2" stroke-linejoin="round"/>
   <text x="28" y="217.1" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="26" font-weight="700" fill="#1f6f8b" text-anchor="start">Recipe Set</text>
-  <text x="172.7" y="217.1" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="21" font-weight="700" fill="#22303c" text-anchor="start">WaPOR-L3</text>
+  <text x="172.7" y="217.1" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="21" font-weight="700" fill="#22303c" text-anchor="start">WaPOR3-L3-D</text>
   <text x="28" y="248" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="400" fill="#4d5b68" text-anchor="start">what: a group of recipes, for any area and period</text>
   <rect x="62" y="280" width="670" height="104" rx="10" fill="#fdf1e3" fill-opacity="0.85"/>
   <path d="M230.5 280H722a10 10 0 0 1 10 10V374a10 10 0 0 1 -10 10H72a10 10 0 0 1 -10 -10V290a10 10 0 0 1 10 -10H72.9" fill="none" stroke="#a85b12" stroke-width="2" stroke-linejoin="round"/>

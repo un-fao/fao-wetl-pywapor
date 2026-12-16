@@ -35,7 +35,7 @@ OUT = ROOT / "docs" / "images"
 
 # --- What the diagram says -------------------------------------------------
 
-RECIPE_SET = "WaPOR-L3"
+RECIPE_SET = "WaPOR3-L3-D"
 FOLDER = "my_project"
 AREA = "37.30, -0.76, 37.38, -0.68"
 PERIOD = "2025-01-01 to 2025-01-10"

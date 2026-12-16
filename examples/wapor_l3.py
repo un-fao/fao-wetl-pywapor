@@ -1,7 +1,7 @@
 """WaPOR's level 3 layers over a box: soil moisture, evaporation, transpiration, interception, their sum and
 net primary production.
 
-One recipe set, `WaPOR-L3`: the recipes `L3-se_root`, `L3-etlook`, `L3-cfix` and `L3-ndvi_quality`, each at the revision
+One recipe set, `WaPOR3-L3-D`: the recipes `L3-se_root`, `L3-etlook`, `L3-cfix` and `L3-ndvi_quality`, each at the revision
 the folder has used before, or its latest. The first run downloads: Sentinel-2 and VIIRS for five months around the period (the
 smoothers read 60 days before it and 70 after), ERA5 and AgERA5 from the Climate Data Store (ordered first, queued
 there for minutes to hours), IMERG, LSA SAF's radiation and GEOS-5. A run that stops goes on where it was.
@@ -18,7 +18,7 @@ PERIOD = ["2025-01-01", "2025-01-10"]       # first and last day, widened to who
 MEMORY_LIMIT_GB = 8                         # each slot is built on as many threads as keep it under this
 
 project = pywapor.Project(FOLDER, BB, PERIOD, options={"memory_limit_gb": MEMORY_LIMIT_GB})
-project.load_recipes("WaPOR-L3")
+project.load_recipes("WaPOR3-L3-D")
 print(project)
 
 project.set_passwords()

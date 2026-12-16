@@ -18,11 +18,15 @@ alone is always the layer made as WaPOR makes it, and no two recipes make the
 same layer. :func:`check_index` holds the shipped recipes to this. None of
 4.0.0 is a variant.
 
+A recipe that runs no model is named after what it reads:
+``WaPOR3-L3-D-reference`` downloads the dekadal layers of WaPOR 3 as FAO publishes them,
+to compare with. Its variant is ``reference``, so its layers are ``L3-T-D-reference`` and so on.
+
 What is in a revision (``format`` 1):
 
 ``model``, ``variant``
-    The model, by its name in :mod:`pywapor.models`, and the variant where
-    the recipe is one.
+    The model, by its name in :mod:`pywapor.models` (null for a recipe that
+    runs none), and the variant where the recipe is one.
 
 ``stages``
     What is built, in order. Each stage has a ``config`` (its variables,
@@ -203,8 +207,8 @@ class Recipe:
         return int(self.data["level"])
 
     @property
-    def model(self) -> str:
-        """The model it runs, by its name in :mod:`pywapor.models`."""
+    def model(self) -> str | None:
+        """The model it runs, by its name in :mod:`pywapor.models`; None for a recipe that only reads."""
         return self.data["model"]
 
     @property
@@ -357,12 +361,19 @@ def _name_problems(data: Mapping) -> list[str]:
     level, _, rest = name.partition("-")
     subject, _, last = rest.partition("-")
     problems = []
-    if level != f"L{data['level']}" or (last or None) != variant \
+    if model is None:
+        # Named after what it reads; its variant keeps its layers apart from those that are made.
+        if not variant or not name.endswith(f"-{variant}"):
+            problems.append(f"{name}: a recipe that runs no model ends in its variant ({variant})")
+        if any(step["step"] == "model" for stage in data["stages"]
+               for slot in stage.get("derive", ()) for step in slot["steps"]):
+            problems.append(f"{name}: says it runs no model, and a step does")
+    elif level != f"L{data['level']}" or (last or None) != variant \
             or not (subject == model or subject.endswith(f"_{model}")):
         problems.append(f"{name}: a recipe of level {data['level']} that runs {model}"
                         + (f", variant {variant}," if variant else "")
                         + f" is named L{data['level']}-{model}" + (f"-{variant}" if variant else ""))
-    if not any(step["step"] == "model" and step["model"] == model for stage in data["stages"]
+    if model is not None and not any(step["step"] == "model" and step["model"] == model for stage in data["stages"]
                for slot in stage.get("derive", ()) for step in slot["steps"]):
         problems.append(f"{name}: no step runs its model {model}")
     if variant:
