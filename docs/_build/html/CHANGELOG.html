@@ -6,7 +6,7 @@
 <link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="prev" title="Examples" href="examples.html">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
-        <title>Changelog - pywapor 4.0.0rc6</title>
+        <title>Changelog - pywapor 4.0.0</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -161,7 +161,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="index.html"><div class="brand">pywapor 4.0.0rc6</div></a>
+      <a href="index.html"><div class="brand">pywapor 4.0.0</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -182,7 +182,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="index.html">
   
-  <span class="sidebar-brand-text">pywapor 4.0.0rc6</span>
+  <span class="sidebar-brand-text">pywapor 4.0.0</span>
   
 </a><form class="sidebar-search-container" method="get" action="search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -236,8 +236,8 @@
 <h1>Changelog<a class="headerlink" href="#changelog" title="Link to this heading">¶</a></h1>
 <p>Each release lists what is new, the recipe revisions it adds, and the fixes
 that change the values of revisions that exist already.</p>
-<section id="not-released">
-<span id="400-not-released"></span><h2>4.0.0 (not released)<a class="headerlink" href="#not-released" title="Link to this heading">¶</a></h2>
+<section id="december-2026">
+<span id="400-17-december-2026"></span><h2>4.0.0 (17 December 2026)<a class="headerlink" href="#december-2026" title="Link to this heading">¶</a></h2>
 <p>pywapor 4 is a new package under the old name. Its download,
 alignment and model code is new, and what it makes is written down in recipes.
 The API of version 3 is gone.</p>
@@ -264,9 +264,12 @@ warnings and every error in full, with logins masked. The last 20 are kept.
 <code class="docutils literal notranslate"><span class="pre">project.run()</span></code> returns its path as <code class="docutils literal notranslate"><span class="pre">.log</span></code>.</p></li>
 <li><p>A run warns about layers that were built and have few or no values, and names
 the inputs that have none. <code class="docutils literal notranslate"><span class="pre">project.run()</span></code> returns the layers as <code class="docutils literal notranslate"><span class="pre">.empty</span></code>.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">L3-se_root</span></code> reads WaPOR’s global level 1 albedo maps too, and takes those
-where the level 2 maps have no values, as in Vietnam. Until 4.0.0rc5 the soil
-moisture there, and what is made from it, came out empty.</p></li>
+<li><p>A run that needs days a source has no data for stops before it orders or
+downloads anything, and names every such source with its dates and the periods
+that can be run.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">project.add_recipe(&quot;WaPOR3-L3-D-reference&quot;)</span></code> has a run download WaPOR’s own
+level 3 layers for the project’s box and period too, to compare with.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">project.live()</span></code> opens a page that follows a run.</p></li>
 </ul>
 </section>
 <section id="recipe-revisions">
@@ -303,62 +306,6 @@ moisture there, and what is made from it, came out empty.</p></li>
 </tbody>
 </table>
 </div>
-</section>
-<section id="since-4-0-0rc4">
-<h3>Since 4.0.0rc4<a class="headerlink" href="#since-4-0-0rc4" title="Link to this heading">¶</a></h3>
-<ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">L3-AETI-D</span></code> is described as evapotranspiration and interception; its
-attributes called it “Daily interception”. The values are the same, and a
-layer that is built already keeps the old description.</p></li>
-</ul>
-</section>
-<section id="since-4-0-0rc3">
-<h3>Since 4.0.0rc3<a class="headerlink" href="#since-4-0-0rc3" title="Link to this heading">¶</a></h3>
-<p>No value and no store changes: a project folder of rc2 or rc3 goes on as it is.</p>
-<ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">project.load_recipes()</span></code> is now <code class="docutils literal notranslate"><span class="pre">project.load_recipe_set()</span></code>: it takes one
-recipe set, and replaces the one that was loaded. <code class="docutils literal notranslate"><span class="pre">project.upgrade()</span></code> is now
-<code class="docutils literal notranslate"><span class="pre">project.upgrade_recipes()</span></code>: it moves a project folder to the latest recipe
-revisions, not pywapor to its latest version. The old names still work in this
-release candidate, with a warning, and are gone in 4.0.0.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">project.remove_recipe(name)</span></code>, beside <code class="docutils literal notranslate"><span class="pre">project.add_recipe(name)</span></code>: the same as
-<code class="docutils literal notranslate"><span class="pre">project.plan.remove_recipe(name)</span></code>.</p></li>
-<li><p>Some projects could not build their ERA5 data, and so none of the layers made
-from it: the run failed with “would overlap multiple Dask chunks”, each time
-again. Whether it happened depended on the box and the period. Run such a
-project again: it goes on from what it has.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">L3-ndvi_quality</span></code> no longer downloads Sentinel-2 again where the folder has it
-already, read for another recipe over a longer period.</p></li>
-<li><p>A run that is interrupted while a model runs goes on from the time steps it has
-written. It used to start that model again.</p></li>
-</ul>
-</section>
-<section id="since-4-0-0rc2">
-<h3>Since 4.0.0rc2<a class="headerlink" href="#since-4-0-0rc2" title="Link to this heading">¶</a></h3>
-<p>No value and no store changes: a project folder of rc2 goes on as it is.</p>
-<ul class="simple">
-<li><p>The recipe set <code class="docutils literal notranslate"><span class="pre">WaPOR-L3</span></code> is now called <code class="docutils literal notranslate"><span class="pre">WaPOR3-L3-D</span></code>: change the name in
-<code class="docutils literal notranslate"><span class="pre">project.load_recipes(...)</span></code>. Its recipes are the same.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">project.add_recipe(&quot;WaPOR3-L3-D-reference&quot;)</span></code> has a run download WaPOR’s own level 3
-layers for the project’s box and period too, to compare with.</p></li>
-<li><p>A run places all its orders at the Climate Data Store before it builds
-anything, and places and downloads the rest while it builds. Those for
-<code class="docutils literal notranslate"><span class="pre">L3-NPP-D</span></code> used to wait until the other layers were done.</p></li>
-<li><p>Reading Sentinel-2 no longer takes more and more memory during a run (with
-GDAL 3.13).</p></li>
-<li><p>An incomplete or wrong reply from NASA’s VIIRS archive is asked for again. One
-such reply could fail every layer that needs VIIRS.</p></li>
-<li><p>A <code class="docutils literal notranslate"><span class="pre">PROJ_DATA</span></code> left by another conda environment no longer makes pywapor build a
-finished project again: it uses the projections of its own environment, with a
-warning, or stops and says what to do.</p></li>
-<li><p>A run that needs days a source has no data for stops before it orders or
-downloads anything, and names every such source with its dates and the periods
-that can be run. It used to fail only when it came to that source. The days
-the smoothing reads before and after the period count too.</p></li>
-<li><p>The page that follows a run (<code class="docutils literal notranslate"><span class="pre">project.live()</span></code>) has a queue: what is built, what
-is building, what comes next and what each slot waits for. It can also draw
-each recipe as one graph.</p></li>
-</ul>
 </section>
 <section id="not-in-this-version">
 <h3>Not in this version<a class="headerlink" href="#not-in-this-version" title="Link to this heading">¶</a></h3>
@@ -417,12 +364,9 @@ output.</p>
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">Changelog</a><ul>
-<li><a class="reference internal" href="#not-released">4.0.0 (not released)</a><ul>
+<li><a class="reference internal" href="#december-2026">4.0.0 (17 December 2026)</a><ul>
 <li><a class="reference internal" href="#new">New</a></li>
 <li><a class="reference internal" href="#recipe-revisions">Recipe revisions</a></li>
-<li><a class="reference internal" href="#since-4-0-0rc4">Since 4.0.0rc4</a></li>
-<li><a class="reference internal" href="#since-4-0-0rc3">Since 4.0.0rc3</a></li>
-<li><a class="reference internal" href="#since-4-0-0rc2">Since 4.0.0rc2</a></li>
 <li><a class="reference internal" href="#not-in-this-version">Not in this version</a></li>
 </ul>
 </li>
@@ -437,7 +381,7 @@ output.</p>
       
     </aside>
   </div>
-</div><script src="_static/documentation_options.js?v=e8c75353"></script>
+</div><script src="_static/documentation_options.js?v=3304f9e4"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>
