@@ -20,7 +20,6 @@ import calendar
 import datetime
 import logging
 import os
-import warnings
 
 from typing import Any, Mapping, Sequence
 
@@ -141,12 +140,6 @@ def whole_dekads(period: Sequence[Any]) -> tuple[str, str]:
     return first.isoformat(), last.isoformat()
 
 
-def _renamed(old: str, new: str) -> None:
-    # A FutureWarning: a DeprecationWarning is hidden unless the caller is __main__.
-    warnings.warn(f"project.{old}() is now project.{new}(); the old name goes in pywapor 4.0.0",
-                  FutureWarning, stacklevel=3)
-
-
 class Project:
     """A folder, a bounding box and a period; see the module's docstring.
 
@@ -207,11 +200,6 @@ class Project:
         self._plan = Plan(recipe_set, self)
         return self._plan
 
-    def load_recipes(self, recipes: RecipeSet | str | os.PathLike | None = None, **kwargs) -> Plan:
-        """The old name of :meth:`load_recipe_set`, until 4.0.0."""
-        _renamed("load_recipes", "load_recipe_set")
-        return self.load_recipe_set(recipes, **kwargs)
-
     def add_recipe(self, name: str, revision: int | None = None,
                    params: Mapping[str, Any] | None = None) -> Plan:
         """Add a recipe, and those it reads, to the plan; the plan.
@@ -266,11 +254,6 @@ class Project:
                     entry.revision = None
             self._plan._rebind()
         return moved
-
-    def upgrade(self) -> dict[str, tuple[int, int]]:
-        """The old name of :meth:`upgrade_recipes`, until 4.0.0."""
-        _renamed("upgrade", "upgrade_recipes")
-        return self.upgrade_recipes()
 
     # -- running -----------------------------------------------------------------
 

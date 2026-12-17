@@ -105,18 +105,6 @@ def test_a_recipe_is_removed_from_the_plan(project):
     assert not set(gone) & set(project.plan.recipes)
 
 
-def test_the_old_names_still_work_and_warn(project):
-    with pytest.warns(FutureWarning, match=r"load_recipes\(\) is now project.load_recipe_set\(\)") as caught:
-        plan = project.load_recipes("WaPOR3-L3-D")
-    assert plan is project.plan and caught[0].filename == __file__
-    with pytest.warns(FutureWarning):
-        assert project.load_recipes(recipes=RecipeSet.from_layers(["L3-RSM-D"])).recipes == {"L3-se_root": 1}
-    with pytest.warns(FutureWarning):
-        assert project.load_recipes(name="WaPOR3-L3-D").recipes == plan.recipes
-    with pytest.warns(FutureWarning, match=r"upgrade\(\) is now project.upgrade_recipes\(\)"):
-        assert project.upgrade() == {}
-
-
 def test_the_folder_keeps_its_revisions(folder, two_revisions):
     first = Project(folder, BOX, PERIOD, options=OPTIONS)
     first.load_recipe_set(RecipeSet.from_layers(["L3-T-D"], revisions={"L3-etlook": 1}))

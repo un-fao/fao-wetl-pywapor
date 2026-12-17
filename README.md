@@ -10,12 +10,14 @@ This repository contains a Python implementation of the algorithm used to genera
 
 pyWaPOR works on Windows, macOS and Linux, and needs Python 3.12 or later. Choose one of these three ways to install it.
 
+Version 4 is a new package under the old name: scripts written for version 3 do not work with it. To stay on version 3, use `pip install "pywapor<4"`.
+
 ### With conda
 
 The easiest way. It also installs [GDAL](https://gdal.org), which pyWaPOR uses to read the satellite and weather files.
 
 ```bash
-conda create -n pywapor -c conda-forge pywapor
+conda create -n pywapor -c conda-forge "pywapor>=4"
 conda activate pywapor
 ```
 
