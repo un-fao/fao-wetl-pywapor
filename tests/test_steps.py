@@ -74,6 +74,21 @@ def test_rain_summed_until_june_2024():
     assert made[RAIN].attrs == {"units": "mm day-1"}
 
 
+def test_level_1_albedo_where_level_2_has_none():
+    nan = np.nan
+    bare, full = "surface_albedo_bare_soil", "surface_albedo_full_vegetation"
+    cube = xr.Dataset({bare: field([0.18, nan, 0.18, nan]).assign_attrs(units="1"), full: field([0.19, 0.19, nan, nan]),
+                       f"{bare}_level_1": field([0.15, 0.15, 0.15, nan]), f"{full}_level_1": field([0.16] * 4)})
+    step = slot("L3-se_root", "overpasses", "se_root")["steps"][0]
+    assert step["step"] == "fill_from"
+    made = steps.run([step], cube)
+    # both from one level in every pixel, also where one of level 2's maps has a value
+    np.testing.assert_array_equal(made[bare][0, 0], np.float32([0.18, 0.15, 0.15, nan]))
+    np.testing.assert_array_equal(made[full][0, 0], np.float32([0.19, 0.16, 0.16, 0.16]))
+    assert made[bare].attrs == {"units": "1"} and made[bare].dtype == "float32"
+    assert set(made) == {bare, full} == steps.variables_after([step], set(cube))
+
+
 def test_dekad_mean():
     times = np.arange("2025-01-01", "2025-03-01", dtype="datetime64[D]")
     cube = xr.Dataset({"a": field([1.0, np.nan], times) * xr.DataArray(

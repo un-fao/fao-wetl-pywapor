@@ -104,6 +104,8 @@ RANGES = {
     "surface_altitude": (1100.0, 1200.0),
     "surface_albedo_bare_soil": (0.22, 0.30),
     "surface_albedo_full_vegetation": (0.12, 0.18),
+    "surface_albedo_bare_soil_level_1": (0.22, 0.30),
+    "surface_albedo_full_vegetation_level_1": (0.12, 0.18),
     "surface_albedo": (0.14, 0.24),
     "sensor_zenith_angle": (0.0, 50.0),
     "distance_to_cloud": (0.0, 10000.0),
@@ -124,6 +126,7 @@ RANGES = {
 }
 STATIC = {
     "surface_altitude", "surface_albedo_bare_soil", "surface_albedo_full_vegetation",
+    "surface_albedo_bare_soil_level_1", "surface_albedo_full_vegetation_level_1",
     "minimum_stomatal_resistance", "maximum_obstacle_height", "land_mask",
     "yearly_air_temperature_amplitude", "optimum_air_temperature_for_plant_growth",
     "vapor_pressure_deficit_stress_slope", "longwave_transmissivity_term_slope",

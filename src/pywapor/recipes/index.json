@@ -4,7 +4,7 @@
   "L3-se_root": {
    "revisions": {
     "1": {
-     "sha256": "6c36aefae4852d327564c12f92d225f575215d935c6620bdca000bcf484ca844",
+     "sha256": "a3d8318fda308ad0126da192dae85749f29bf7076c0da7ab16c8b992850f8020",
      "retired": null,
      "sources": [
       "copernicus-dem.glo30",
@@ -12,6 +12,7 @@
       "geos5.fp",
       "sentinel-2-aws.20m",
       "viirs.snpp",
+      "wapor-3.pywapor-l1v3",
       "wapor-3.pywapor-l2v3"
      ],
      "logins": [

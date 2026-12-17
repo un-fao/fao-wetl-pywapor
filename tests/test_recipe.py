@@ -76,7 +76,7 @@ def test_params_make_a_custom_recipe():
 def test_a_parameter_two_models_share_is_set_where_it_is():
     made = Recipe.load("L3-se_root").with_params(
         {"normalized_difference_vegetation_index_at_full_vegetation": 0.9})
-    model = made.stage("overpasses")["derive"][0]["steps"][0]
+    model = next(s for s in made.stage("overpasses")["derive"][0]["steps"] if s["step"] == "model")
     assert model["params"]["normalized_difference_vegetation_index_at_full_vegetation"] == 0.9
 
 

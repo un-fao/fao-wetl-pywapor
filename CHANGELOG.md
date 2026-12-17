@@ -30,6 +30,10 @@ The API of version 3 is gone.
   warnings and every error in full, with logins masked. The last 20 are kept.
   `project.run()` returns its path as `.log`.
 
+- `L3-se_root` reads WaPOR's global level 1 albedo maps too, and takes those
+  where the level 2 maps have no values, as in Vietnam. Until 4.0.0rc5 the soil
+  moisture there, and what is made from it, came out empty.
+
 ### Recipe revisions
 
 | Recipe | Revision | Layers |

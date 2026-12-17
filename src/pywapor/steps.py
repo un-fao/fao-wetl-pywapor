@@ -79,6 +79,8 @@ def variables_after(steps: Sequence[Mapping], have) -> set[str]:
             have.add(spec["name"])
         elif name == "seen_on_land":
             have = {spec["name"]}
+        elif name == "fill_from":
+            have -= set(spec["variables"].values())
         elif name == "model":
             have |= set(spec.get("outputs") or ())
     return have
@@ -151,6 +153,24 @@ def _select(ds, cube, *, variables: Sequence[str]):
 def _rename(ds, cube, *, names: Mapping[str, str]):
     """``ds`` with variables renamed, ``{old: new}``."""
     return ds.rename(dict(names))
+
+
+@step("fill_from")
+def _fill_from(ds, cube, *, variables: Mapping[str, str]):
+    """``{variable: stand-in}``: each variable, with its stand-in's values where any of them has none.
+
+    For a source that does not cover every place, and a coarser one that
+    does. The variables are one set: a pixel where one of them is missing
+    takes the stand-ins of all, so no pixel mixes the two sources. The
+    stand-ins are left out of what comes after.
+    """
+    import functools
+    import operator
+
+    there = functools.reduce(operator.and_, (ds[name].notnull() for name in variables))
+    filled = {name: ds[name].where(there, ds[other]).assign_attrs(ds[name].attrs)
+              for name, other in variables.items()}
+    return ds.assign(filled).drop_vars(list(variables.values()))
 
 
 @step("scale_by_count_before")
