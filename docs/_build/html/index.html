@@ -6,7 +6,7 @@
 <link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="API" href="api.html">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
-        <title>pywapor 4.0.0rc5</title>
+        <title>pywapor 4.0.0rc6</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -161,7 +161,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="#"><div class="brand">pywapor 4.0.0rc5</div></a>
+      <a href="#"><div class="brand">pywapor 4.0.0rc6</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -182,7 +182,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="#">
   
-  <span class="sidebar-brand-text">pywapor 4.0.0rc5</span>
+  <span class="sidebar-brand-text">pywapor 4.0.0rc6</span>
   
 </a><form class="sidebar-search-container" method="get" action="search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -233,257 +233,85 @@
         </div>
         <article role="main" id="furo-main-content">
           <section id="pywapor">
-<h1>pywapor<a class="headerlink" href="#pywapor" title="Link to this heading">¶</a></h1>
-<p>pywapor makes the layers of FAO’s WaPOR database for an area and a period of
-your choice: soil moisture, evaporation, transpiration, interception, net
-primary production and NDVI quality, from open satellite and weather data.</p>
-<p>It comes with <em>recipes</em>, one for each model (SE_root, ETLook, C-Fix). A recipe
-says which data is read, how it is brought onto one grid and time axis, and how
-the model is run on it, with every parameter.</p>
-<p>The <a class="reference external" href="https://storage.googleapis.com/fao-aquastat-port-site-review/aquastat/py-wapor/index.html">documentation</a>
-has the API and the examples. Code written for version 3 does not run on
-version 4.</p>
+<h1>pyWaPOR<a class="headerlink" href="#pywapor" title="Link to this heading">¶</a></h1>
+<p><a class="reference external" href="https://pypistats.org/packages/pywapor"><img alt="downloads" src="https://img.shields.io/pypi/dw/pywapor" /></a> <a class="reference external" href="https://pypi.org/project/pywapor/"><img alt="version" src="https://img.shields.io/pypi/v/pywapor" /></a> <a class="reference external" href="https://anaconda.org/conda-forge/pywapor"><img alt="conda downloads" src="https://img.shields.io/conda/dn/conda-forge/pywapor?label=conda%20downloads" /></a> <a class="reference external" href="https://anaconda.org/conda-forge/pywapor"><img alt="conda version" src="https://img.shields.io/conda/vn/conda-forge/pywapor" /></a></p>
+<p>This repository contains a Python implementation of the algorithm used to generate the <a class="reference external" href="http://www.fao.org/in-action/remote-sensing-for-water-productivity/en/">WaPOR</a> <a class="reference external" href="https://wapor.apps.fao.org/home/WAPOR_2/1">datasets</a>. It can be used to calculate evaporation, transpiration and biomass production maps.</p>
+<p align="center"><b><a href="https://www.fao.org/aquastat/py-wapor/">Documentation</a></b></p>
 <section id="installation">
 <h2>Installation<a class="headerlink" href="#installation" title="Link to this heading">¶</a></h2>
-<p>pywapor needs Python 3.12 or later. It is installed in two steps, the same on
-Windows, Linux and macOS: <a class="reference external" href="https://gdal.org">GDAL</a> and what is built on it with
-conda, then pywapor with pip.</p>
+<p>pyWaPOR works on Windows, macOS and Linux, and needs Python 3.12 or later. Choose one of these three ways to install it.</p>
+<section id="with-conda">
+<h3>With conda<a class="headerlink" href="#with-conda" title="Link to this heading">¶</a></h3>
+<p>The easiest way. It also installs <a class="reference external" href="https://gdal.org">GDAL</a>, which pyWaPOR uses to read the satellite and weather files.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>conda<span class="w"> </span>create<span class="w"> </span>-n<span class="w"> </span>pywapor<span class="w"> </span>-c<span class="w"> </span>conda-forge<span class="w"> </span>pywapor
+conda<span class="w"> </span>activate<span class="w"> </span>pywapor
+</pre></div>
+</div>
+</section>
+<section id="with-pip">
+<h3>With pip<a class="headerlink" href="#with-pip" title="Link to this heading">¶</a></h3>
+<p>pip cannot install GDAL. So let conda install GDAL and its dependencies, then use pip.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>conda<span class="w"> </span>create<span class="w"> </span>-n<span class="w"> </span>pywapor<span class="w"> </span>-c<span class="w"> </span>conda-forge<span class="w"> </span><span class="nv">python</span><span class="o">=</span><span class="m">3</span>.13<span class="w"> </span>gdal<span class="w"> </span>libgdal-jp2openjpeg<span class="w"> </span>libgdal-netcdf<span class="w"> </span>libgdal-hdf5<span class="w"> </span>h5py<span class="w"> </span>rasterio<span class="w"> </span>pyresample<span class="w"> </span>pykdtree
 conda<span class="w"> </span>activate<span class="w"> </span>pywapor
 pip<span class="w"> </span>install<span class="w"> </span>pywapor
 </pre></div>
 </div>
-<p>pip alone is not enough: PyPI has no ready-made GDAL. The three <code class="docutils literal notranslate"><span class="pre">libgdal-</span></code>
-packages let GDAL read the satellite and weather files (JPEG 2000, netCDF and
-HDF5), which conda’s <code class="docutils literal notranslate"><span class="pre">gdal</span></code> does not do by itself. <code class="docutils literal notranslate"><span class="pre">h5py</span></code> is in the list because
-on Windows pip’s version keeps GDAL from reading netCDF.</p>
-<p>Activate the environment before you start Python, a notebook too. Without that,
-<code class="docutils literal notranslate"><span class="pre">PROJ_DATA</span></code> can point to the map projections of another environment. pywapor then
-uses those of its own environment, and warns.</p>
-<p>The first project of a session looks on PyPI for a newer pywapor, and warns when
-there is one. Set the environment variable <code class="docutils literal notranslate"><span class="pre">PYWAPOR_NO_UPDATE_CHECK=1</span></code> to turn
-that off.</p>
-<section id="google-colab">
-<h3>Google Colab<a class="headerlink" href="#google-colab" title="Link to this heading">¶</a></h3>
-<p>Colab has GDAL already, so there pip is enough:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="o">%</span><span class="n">pip</span> <span class="n">install</span> <span class="s2">"pywapor @ git+https://github.com/un-fao/fao-wetl-pywapor.git@dev"</span>
+</section>
+<section id="on-google-colab">
+<h3>On Google Colab<a class="headerlink" href="#on-google-colab" title="Link to this heading">¶</a></h3>
+<p>GDAL is already installed there, so pip is enough.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="o">%</span><span class="n">pip</span> <span class="n">install</span> <span class="n">pywapor</span>
 </pre></div>
 </div>
-<p>pip may end with an error about dependency conflicts with <code class="docutils literal notranslate"><span class="pre">google-colab</span></code>
-(pandas) and <code class="docutils literal notranslate"><span class="pre">datasets</span></code> (fsspec). pywapor is installed all the same, and does not
-use either package. Restart the runtime if Colab asks for it.</p>
-<p><code class="docutils literal notranslate"><span class="pre">project.set_passwords()</span></code> asks for the logins in the notebook, but they are lost
-when Colab deletes the runtime. To keep them, save them as Colab secrets: click
-the key icon in the left sidebar, add the names below with their values, and turn
-on <em>Notebook access</em> for each. Secrets belong to your Google account and are not
-shared with the notebook.</p>
-<div class="table-wrapper colwidths-auto docutils container">
-<table class="docutils align-default">
-<thead>
-<tr class="row-odd"><th class="head"><p>Secret</p></th>
-<th class="head"><p>Where to get it</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ECMWF_DATASTORES_KEY</span></code></p></td>
-<td><p>the personal access token on your <a class="reference external" href="https://cds.climate.copernicus.eu/profile">Climate Data Store profile</a>. Also accept the licences of <a class="reference external" href="https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels?tab=download">ERA5</a> and <a class="reference external" href="https://cds.climate.copernicus.eu/datasets/sis-agrometeorological-indicators?tab=download">AgERA5</a>, at the bottom of each page</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">CDSE_S3_ACCESS_KEY</span></code>, <code class="docutils literal notranslate"><span class="pre">CDSE_S3_SECRET_KEY</span></code></p></td>
-<td><p>the <a class="reference external" href="https://eodata-s3keysmanager.dataspace.copernicus.eu/">Copernicus Data Space key manager</a>. The account also needs <a class="reference external" href="https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/ccm-how-to-register">access to the Copernicus DEM</a></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">LAADS_TOKEN</span></code></p></td>
-<td><p><em>Generate Token</em> on your <a class="reference external" href="https://urs.earthdata.nasa.gov/">NASA Earthdata profile</a>. Also approve <em>NASA GESDISC DATA ARCHIVE</em> there, under <em>Applications</em></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">LSASAF_USERNAME</span></code>, <code class="docutils literal notranslate"><span class="pre">LSASAF_PASSWORD</span></code></p></td>
-<td><p>your <a class="reference external" href="https://lsa-saf.eumetsat.int">LSA SAF</a> account</p></td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>Then run this in every new session, before <code class="docutils literal notranslate"><span class="pre">project.run()</span></code>:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">google.colab</span><span class="w"> </span><span class="kn">import</span> <span class="n">userdata</span>
-
-<span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"ECMWF_DATASTORES_KEY"</span><span class="p">,</span> <span class="s2">"CDSE_S3_ACCESS_KEY"</span><span class="p">,</span> <span class="s2">"CDSE_S3_SECRET_KEY"</span><span class="p">,</span>
-             <span class="s2">"LAADS_TOKEN"</span><span class="p">,</span> <span class="s2">"LSASAF_USERNAME"</span><span class="p">,</span> <span class="s2">"LSASAF_PASSWORD"</span><span class="p">]:</span>
-    <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">userdata</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
-</pre></div>
-</div>
-<p>The Earthdata token (60 days) and the Copernicus Data Space keys expire: replace
-the secret when they do. The project folder is deleted with the runtime too, so
-copy what you want to keep to Google Drive or download it.</p>
+<p>pip may end with an error about conflicts with <code class="docutils literal notranslate"><span class="pre">google-colab</span></code> or <code class="docutils literal notranslate"><span class="pre">datasets</span></code>. pyWaPOR is installed all the same. Restart the runtime if Colab asks for it.</p>
 </section>
 </section>
-<section id="a-first-run">
-<h2>A first run<a class="headerlink" href="#a-first-run" title="Link to this heading">¶</a></h2>
+<section id="example">
+<h2>Example<a class="headerlink" href="#example" title="Link to this heading">¶</a></h2>
+<p>Make WaPOR’s level 3 layers (20 m) for 2025, for an area in Awash, Ethiopia:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">pywapor</span>
 
-<span class="n">bb</span> <span class="o">=</span> <span class="p">[</span><span class="mf">37.30</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.76</span><span class="p">,</span> <span class="mf">37.38</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.68</span><span class="p">]</span>        <span class="c1"># west, south, east, north</span>
-<span class="n">period</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"2025-01-01"</span><span class="p">,</span> <span class="s2">"2025-01-10"</span><span class="p">]</span>
+<span class="n">folder</span> <span class="o">=</span> <span class="s2">"my_project"</span>                    <span class="c1"># downloads and results are kept here</span>
+<span class="n">bb</span> <span class="o">=</span> <span class="p">[</span><span class="mf">39.1</span><span class="p">,</span> <span class="mf">8.2</span><span class="p">,</span> <span class="mf">39.5</span><span class="p">,</span> <span class="mf">8.6</span><span class="p">]</span>              <span class="c1"># west, south, east, north</span>
+<span class="n">period</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"2025-01-01"</span><span class="p">,</span> <span class="s2">"2025-12-31"</span><span class="p">]</span>    <span class="c1"># first and last day</span>
 
-<span class="n">project</span> <span class="o">=</span> <span class="n">pywapor</span><span class="o">.</span><span class="n">Project</span><span class="p">(</span><span class="s2">"my_project"</span><span class="p">,</span> <span class="n">bb</span><span class="p">,</span> <span class="n">period</span><span class="p">)</span>
+<span class="n">project</span> <span class="o">=</span> <span class="n">pywapor</span><span class="o">.</span><span class="n">Project</span><span class="p">(</span><span class="n">folder</span><span class="p">,</span> <span class="n">bb</span><span class="p">,</span> <span class="n">period</span><span class="p">,</span> <span class="n">options</span><span class="o">=</span><span class="p">{</span><span class="s2">"memory_limit_gb"</span><span class="p">:</span> <span class="mi">10</span><span class="p">})</span>
 <span class="n">project</span><span class="o">.</span><span class="n">load_recipe_set</span><span class="p">(</span><span class="s2">"WaPOR3-L3-D"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">project</span><span class="p">)</span>
+
+<span class="n">project</span><span class="o">.</span><span class="n">set_passwords</span><span class="p">()</span>                  <span class="c1"># asks for the logins that are missing</span>
+<span class="n">project</span><span class="o">.</span><span class="n">live</span><span class="p">()</span>                           <span class="c1"># a page that follows the run; its address is printed</span>
 <span class="n">project</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
 
-<span class="n">transpiration</span> <span class="o">=</span> <span class="n">project</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">"L3-T-D"</span><span class="p">)</span>   <span class="c1"># an xarray.Dataset</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">project</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">"L3-AETI-D"</span><span class="p">))</span>         <span class="c1"># an xarray.Dataset, a value a dekad</span>
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">run</span></code> asks for the logins it needs and does not have yet. The first run of a
-new area takes long: the soil moisture is smoothed over time, so it also
-downloads the thermal images of the 60 days before the period and the 70 days
-after it. A run that stops goes on where it was, and a second period in the
-same folder reuses what overlaps.</p>
-<p>For those 70 days a recent period cannot be run yet. <code class="docutils literal notranslate"><span class="pre">run</span></code> looks this up before
-it downloads anything: if a source has no data for part of what is read, it stops
-with the dates of each such source and the periods that can be run.</p>
-<p>Every run writes a log file in the project folder, <code class="docutils literal notranslate"><span class="pre">my_project/logs</span></code>, with its
-steps, its warnings and every error in full. Send that file along when you report
-a problem. Your logins are masked in it, but do look it over before you post it
-in public: it has the area, the period and the folder names.</p>
-<p><code class="docutils literal notranslate"><span class="pre">examples/wapor_l3.py</span></code> is a fuller script, with a limit on the memory, a page
-that follows the run, and daily values.</p>
+<p>The first run of a new area takes long, because it downloads all the input data. For a first try, choose a smaller area and a shorter period. A run that stops goes on where it was when you start it again.</p>
 </section>
-<section id="models-recipes-and-layers">
-<h2>Models, recipes and layers<a class="headerlink" href="#models-recipes-and-layers" title="Link to this heading">¶</a></h2>
-<p><img alt="A project (a folder, an area and a period) plus a recipe set (WaPOR3-L3-D and its four recipes) is a plan; each recipe in the plan makes one or more layers." src="https://raw.githubusercontent.com/un-fao/fao-wetl-pywapor/main/docs/images/vocabulary.png" /></p>
-<div class="table-wrapper colwidths-auto docutils container">
-<table class="docutils align-default">
-<thead>
-<tr class="row-odd"><th class="head"><p>Word</p></th>
-<th class="head"><p>Meaning</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p>layer</p></td>
-<td><p>an output, by its WaPOR code: <code class="docutils literal notranslate"><span class="pre">L3-T-D</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p>recipe</p></td>
-<td><p>a model run on chosen data, and the layers that makes. <code class="docutils literal notranslate"><span class="pre">L3-etlook</span></code> runs ETLook at level 3 and makes <code class="docutils literal notranslate"><span class="pre">L3-E-D</span></code>, <code class="docutils literal notranslate"><span class="pre">L3-T-D</span></code>, <code class="docutils literal notranslate"><span class="pre">L3-I-D</span></code> and <code class="docutils literal notranslate"><span class="pre">L3-AETI-D</span></code></p></td>
-</tr>
-<tr class="row-even"><td><p>revision</p></td>
-<td><p>a recipe’s number, <code class="docutils literal notranslate"><span class="pre">L3-etlook&#64;1</span></code>. A revision never changes once released</p></td>
-</tr>
-<tr class="row-odd"><td><p>recipe set</p></td>
-<td><p>a group of recipes, without an area or period: <code class="docutils literal notranslate"><span class="pre">WaPOR3-L3-D</span></code></p></td>
-</tr>
-<tr class="row-even"><td><p>plan</p></td>
-<td><p>what a project builds: a recipe set over the project’s box and period</p></td>
-</tr>
-<tr class="row-odd"><td><p>project folder</p></td>
-<td><p>where the stores are. Several projects can share one</p></td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>A recipe is named after its level and its model, as <code class="docutils literal notranslate"><span class="pre">pywapor.models</span></code> has it.
-4.0.0 has these, together the recipe set <code class="docutils literal notranslate"><span class="pre">WaPOR3-L3-D</span></code> (20 m):</p>
-<div class="table-wrapper colwidths-auto docutils container">
-<table class="docutils align-default">
-<thead>
-<tr class="row-odd"><th class="head"><p>Recipe</p></th>
-<th class="head"><p>Model</p></th>
-<th class="head"><p>Layers</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">L3-se_root</span></code></p></td>
-<td><p>SE_root</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">L3-RSM-D</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">L3-etlook</span></code></p></td>
-<td><p>ETLook</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">L3-E-D</span></code>, <code class="docutils literal notranslate"><span class="pre">L3-T-D</span></code>, <code class="docutils literal notranslate"><span class="pre">L3-I-D</span></code>, <code class="docutils literal notranslate"><span class="pre">L3-AETI-D</span></code></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">L3-cfix</span></code></p></td>
-<td><p>C-Fix</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">L3-NPP-D</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">L3-ndvi_quality</span></code></p></td>
-<td><p>NDVI quality</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">L3-QUAL-NDVI-D</span></code></p></td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>A fifth recipe, <code class="docutils literal notranslate"><span class="pre">WaPOR3-L3-D-reference</span></code>, is in no set. It runs no model: it downloads the
-same layers as FAO publishes them, for the project’s box and period, where WaPOR
-has a level 3 area. Their names end in <code class="docutils literal notranslate"><span class="pre">-reference</span></code>:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">project</span><span class="o">.</span><span class="n">load_recipe_set</span><span class="p">(</span><span class="s2">"WaPOR3-L3-D"</span><span class="p">)</span>
-<span class="n">project</span><span class="o">.</span><span class="n">add_recipe</span><span class="p">(</span><span class="s2">"WaPOR3-L3-D-reference"</span><span class="p">)</span>
-<span class="n">project</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
-
-<span class="n">own</span><span class="p">,</span> <span class="n">wapor</span> <span class="o">=</span> <span class="n">project</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">"L3-T-D"</span><span class="p">),</span> <span class="n">project</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">"L3-T-D-reference"</span><span class="p">)</span>
-</pre></div>
-</div>
-<p>They stay on WaPOR’s grid, which is in the northern UTM zone everywhere. South of
-the equator, add 10 000 000 to their <code class="docutils literal notranslate"><span class="pre">y</span></code> to lay them on your own.</p>
-<p><code class="docutils literal notranslate"><span class="pre">project.remove_recipe(&quot;L3-ndvi_quality&quot;)</span></code> takes a recipe out of the plan, and every
-recipe that reads it.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">pywapor</span><span class="o">.</span><span class="n">recipe_sets</span><span class="p">()</span>                             <span class="c1"># WaPOR3-L3-D and its recipes</span>
-<span class="n">pywapor</span><span class="o">.</span><span class="n">recipes</span><span class="p">()</span>                                 <span class="c1"># model, revisions, layers, sources and logins of each recipe</span>
-
-<span class="n">recipes</span> <span class="o">=</span> <span class="n">pywapor</span><span class="o">.</span><span class="n">RecipeSet</span><span class="o">.</span><span class="n">from_name</span><span class="p">(</span><span class="s2">"WaPOR3-L3-D"</span><span class="p">)</span>
-<span class="n">recipes</span> <span class="o">=</span> <span class="n">pywapor</span><span class="o">.</span><span class="n">RecipeSet</span><span class="o">.</span><span class="n">from_layers</span><span class="p">([</span><span class="s2">"L3-T-D"</span><span class="p">])</span>        <span class="c1"># the recipe that makes it, and what that reads</span>
-<span class="n">recipes</span> <span class="o">=</span> <span class="n">pywapor</span><span class="o">.</span><span class="n">RecipeSet</span><span class="o">.</span><span class="n">from_recipes</span><span class="p">([</span><span class="s2">"L3-etlook"</span><span class="p">])</span>    <span class="c1"># the same, by the recipe's name</span>
-<span class="n">recipes</span><span class="o">.</span><span class="n">add_recipe</span><span class="p">(</span><span class="s2">"L3-ndvi_quality"</span><span class="p">)</span>
-<span class="n">recipes</span><span class="o">.</span><span class="n">remove_recipe</span><span class="p">(</span><span class="s2">"L3-etlook"</span><span class="p">)</span>                <span class="c1"># and every recipe that reads it</span>
-<span class="n">recipes</span><span class="o">.</span><span class="n">to_json</span><span class="p">(</span><span class="s2">"my_recipes.json"</span><span class="p">)</span>                <span class="c1"># pywapor.RecipeSet.from_json reads it back</span>
-
-<span class="n">project</span><span class="o">.</span><span class="n">load_recipe_set</span><span class="p">(</span><span class="n">recipes</span><span class="p">)</span>
-<span class="n">project</span><span class="o">.</span><span class="n">plan</span>                                      <span class="c1"># printed: what is on disk and what a run builds</span>
-<span class="n">project</span><span class="o">.</span><span class="n">plan</span><span class="o">.</span><span class="n">slots</span>                                <span class="c1"># every store of the plan, by name</span>
-<span class="n">project</span><span class="o">.</span><span class="n">plan</span><span class="o">.</span><span class="n">remove_slot</span><span class="p">(</span><span class="s2">"L3-se_root/overpasses/raw:viirs.snpp"</span><span class="p">)</span>   <span class="c1"># that slot and all that is made from it</span>
-<span class="n">project</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="s2">"L3-RSM-D"</span><span class="p">)</span>                           <span class="c1"># one layer and what it needs</span>
-</pre></div>
-</div>
-<p>Level 3 is made on Sentinel-2’s grid, anywhere. The extent is a bounding box.
-Levels 1 and 2 have no recipes yet.</p>
+<section id="contact">
+<h2>Contact<a class="headerlink" href="#contact" title="Link to this heading">¶</a></h2>
+<p>For technical questions or bug reports, please open an <a class="reference external" href="https://github.com/un-fao/fao-wetl-pywapor/issues">issue here</a>. For more general questions, please contact Bert Coerver at <a class="reference external" href="mailto:bert&#46;coerver&#37;&#52;&#48;fao&#46;org">bert<span>&#46;</span>coerver<span>&#64;</span>fao<span>&#46;</span>org</a> or the WaPOR team at <a class="reference external" href="mailto:wapor&#37;&#52;&#48;fao&#46;org">wapor<span>&#64;</span>fao<span>&#46;</span>org</a>.</p>
 </section>
-<section id="changing-a-parameter">
-<h2>Changing a parameter<a class="headerlink" href="#changing-a-parameter" title="Link to this heading">¶</a></h2>
-<p>Every parameter of a recipe is written in the recipe, its model’s defaults
-included. To change one:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">full_cover</span> <span class="o">=</span> <span class="s2">"normalized_difference_vegetation_index_at_full_vegetation"</span>
-<span class="n">recipes</span> <span class="o">=</span> <span class="n">pywapor</span><span class="o">.</span><span class="n">RecipeSet</span><span class="o">.</span><span class="n">from_recipes</span><span class="p">([</span><span class="s2">"L3-se_root"</span><span class="p">],</span> <span class="n">params</span><span class="o">=</span><span class="p">{</span><span class="s2">"L3-se_root"</span><span class="p">:</span> <span class="p">{</span><span class="n">full_cover</span><span class="p">:</span> <span class="mf">0.9</span><span class="p">}})</span>
-<span class="n">recipes</span><span class="o">.</span><span class="n">recipes</span>     <span class="c1"># {'L3-se_root': '1+custom.&lt;hash&gt;'}</span>
-</pre></div>
-</div>
-<p>That is a custom recipe. A name the recipe’s model does not take is refused, with
-the names it does take. Its layers get stores of their own, next to those
-of the released revision, and share its downloads. Removing a recipe or a
-slot does not make a recipe custom: what is left has the same values.</p>
-</section>
-<section id="the-same-numbers-later">
-<h2>The same numbers later<a class="headerlink" href="#the-same-numbers-later" title="Link to this heading">¶</a></h2>
+<section id="wapor-documentation">
+<h2>WaPOR documentation<a class="headerlink" href="#wapor-documentation" title="Link to this heading">¶</a></h2>
+<p><strong>WaPOR v3</strong></p>
 <ul class="simple">
-<li><p>A released revision is a file that is never edited, and a test checks its
-hash. A change to a recipe is a new revision.</p></li>
-<li><p>A project folder remembers the revision of each recipe it first used
-(<code class="docutils literal notranslate"><span class="pre">pywapor.json</span></code>). A later pywapor keeps building those revisions in that
-folder until you call <code class="docutils literal notranslate"><span class="pre">project.upgrade_recipes()</span></code>.</p></li>
-<li><p>A bug that is fixed is fixed for every revision. To get a version’s bugs
-back, install that version: a released pywapor pins the exact versions of
-the libraries it was made with.</p></li>
-<li><p>What <code class="docutils literal notranslate"><span class="pre">open</span></code> returns carries the recipe, revision, hash and custom
-parameters as attributes, and <code class="docutils literal notranslate"><span class="pre">pywapor.json</span></code> lists every run with the
-pywapor version that made it.</p></li>
-<li><p>pywapor cannot keep a source from changing or going away. The downloaded
-(<code class="docutils literal notranslate"><span class="pre">raw</span></code>) stores in the project folder are the only copy that stays the
-same, so keep them with the layers that matter.</p></li>
+<li><p><a class="reference external" href="https://github.com/un-fao/wapor-et-look/wiki">WaPOR-ETLook Online Manual (v3)</a></p></li>
+</ul>
+<p><strong>WaPOR v2</strong></p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://storage.googleapis.com/fao-cog-data/WAPOR_DOCS/FRAME_ET_v2_data_manual_finaldraft_v2.2.pdf">WaPOR-ETLook Data Manual (v2)</a></p></li>
+<li><p><a class="reference external" href="https://storage.googleapis.com/fao-cog-data/WAPOR_DOCS/FRAME_NPP_v2_data_manual_finaldraft_v2.2.pdf">WaPOR-Biomass Data Manual (v2)</a></p></li>
+</ul>
+<p><strong>WaPOR v1</strong></p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://storage.googleapis.com/fao-cog-data/WAPOR_DOCS/20190522_V1_WaPOR_v_1_Data_Manual_Evapotranspiration.pdf">WaPOR-ETLook Data Manual (v1)</a></p></li>
 </ul>
 </section>
-<section id="data-and-models-without-a-project">
-<h2>Data and models without a project<a class="headerlink" href="#data-and-models-without-a-project" title="Link to this heading">¶</a></h2>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">pywapor</span><span class="o">.</span><span class="n">collect</span><span class="o">.</span><span class="n">WAPOR3</span><span class="p">([</span><span class="s2">"L3-AETI-D"</span><span class="p">],</span> <span class="n">time_range</span><span class="o">=</span><span class="p">[</span><span class="s2">"2025-01-01"</span><span class="p">,</span> <span class="s2">"2025-01-31"</span><span class="p">],</span>
-                       <span class="n">x_range</span><span class="o">=</span><span class="p">[</span><span class="mf">37.30</span><span class="p">,</span> <span class="mf">37.38</span><span class="p">],</span> <span class="n">y_range</span><span class="o">=</span><span class="p">[</span><span class="o">-</span><span class="mf">0.76</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.68</span><span class="p">])</span><span class="o">.</span><span class="n">dataset</span>
-<span class="n">pywapor</span><span class="o">.</span><span class="n">collect</span><span class="o">.</span><span class="n">login</span><span class="p">(</span><span class="s2">"lsasaf"</span><span class="p">)</span>
-
-<span class="n">model</span> <span class="o">=</span> <span class="n">pywapor</span><span class="o">.</span><span class="n">models</span><span class="o">.</span><span class="n">etlook</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">version</span><span class="o">=</span><span class="s2">"v2"</span><span class="p">)</span>    <span class="c1"># also se_root, quality, cfix</span>
-<span class="n">model</span><span class="o">.</span><span class="n">apply_to</span><span class="p">(</span><span class="n">ds</span><span class="p">)</span>
-
-<span class="n">pywapor</span><span class="o">.</span><span class="n">browse</span><span class="p">(</span><span class="s2">"pywapor_data"</span><span class="p">)</span>                       <span class="c1"># a folder's stores and runs, in the browser</span>
-</pre></div>
-</div>
+<section id="acknowledgments">
+<h2>Acknowledgments<a class="headerlink" href="#acknowledgments" title="Link to this heading">¶</a></h2>
+<p>The methodology for WaPOR was developed by the FRAME1 consortium, consisting of eLEAF (lead), VITO, ITC, University of Twente and Waterwatch foundation, commissioned by and in partnership with the Land and Water Division of FAO. The method for calculating evapotranspiration is based on the ETLook model developed by eLEAF in 2010. The method for calculating total biomass production is based on the C-Fix model.</p>
+<p>The core physical functions in <code class="docutils literal notranslate"><span class="pre">pywapor.models.etlook</span></code> and <code class="docutils literal notranslate"><span class="pre">pywapor.models.cfix</span></code> are based on code written by Henk Pelgrum (eLEAF) and Rutger Kassies (eLEAF). The other parts of pyWaPOR have been developed by Bert Coerver (FAO), Tim Hessels (WaterSat), and, in the framework of the ESA-funded ET4FAO project, Radoslaw Guzinski (DHI-GRAS), Hector Nieto (Complutig) and Laust Faerch (DHI-GRAS).</p>
 <div class="toctree-wrapper compound">
 </div>
 </section>
@@ -534,16 +362,17 @@ same, so keep them with the layers that matter.</p></li>
         <div class="toc-tree-container">
           <div class="toc-tree">
             <ul>
-<li><a class="reference internal" href="#">pywapor</a><ul>
+<li><a class="reference internal" href="#">pyWaPOR</a><ul>
 <li><a class="reference internal" href="#installation">Installation</a><ul>
-<li><a class="reference internal" href="#google-colab">Google Colab</a></li>
+<li><a class="reference internal" href="#with-conda">With conda</a></li>
+<li><a class="reference internal" href="#with-pip">With pip</a></li>
+<li><a class="reference internal" href="#on-google-colab">On Google Colab</a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#a-first-run">A first run</a></li>
-<li><a class="reference internal" href="#models-recipes-and-layers">Models, recipes and layers</a></li>
-<li><a class="reference internal" href="#changing-a-parameter">Changing a parameter</a></li>
-<li><a class="reference internal" href="#the-same-numbers-later">The same numbers later</a></li>
-<li><a class="reference internal" href="#data-and-models-without-a-project">Data and models without a project</a></li>
+<li><a class="reference internal" href="#example">Example</a></li>
+<li><a class="reference internal" href="#contact">Contact</a></li>
+<li><a class="reference internal" href="#wapor-documentation">WaPOR documentation</a></li>
+<li><a class="reference internal" href="#acknowledgments">Acknowledgments</a></li>
 </ul>
 </li>
 </ul>
@@ -555,7 +384,7 @@ same, so keep them with the layers that matter.</p></li>
       
     </aside>
   </div>
-</div><script src="_static/documentation_options.js?v=df3fd939"></script>
+</div><script src="_static/documentation_options.js?v=e8c75353"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>
