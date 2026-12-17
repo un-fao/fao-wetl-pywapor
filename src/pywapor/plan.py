@@ -345,6 +345,41 @@ class Plan(RecipeSet):
                 wanted.append(stage_id)
         return wanted
 
+    def _inputs_without_values(self, layer: str) -> list[str]:
+        """The inputs of a layer that hold no value at all, ``"variable (source)"``, from what is on disk.
+
+        Those of the first stage that has any: the empty ones after it are made
+        from them. cubit keeps the share of valid pixels beside every aligned
+        slot, so no pixel is read. An input that a stand-in fills
+        (``fill_from``) is not one.
+        """
+        bound = self._binding()
+        name = self._maker(layer)
+        last = f"{name}.{bound.recipes[name].layers[layer]['stage']}"
+        needed = {last, *self._reads(last)}
+        for stage_id, plan in bound.plans.items():
+            if stage_id not in needed:
+                continue
+            empty = {}
+            for label in self._own(stage_id, bound):
+                kind, _, variable = label.partition(":")
+                if kind != "aligned" or not plan.is_cached(label):
+                    continue
+                share = plan[label].coords.get("valid_fraction")
+                if share is not None and share.size and not (share.values > 0).any():
+                    sources = [dep.partition(":")[2] for dep in plan.stages[label].deps
+                               if dep.startswith(("raw:", "stream:"))]
+                    empty[variable] = variable + (f" ({', '.join(sources)})" if sources else "")
+            recipe, _, stage = stage_id.partition(".")
+            for slot in bound.recipes[recipe].stage(stage).get("derive", ()):
+                for step in slot["steps"]:
+                    if step["step"] == "fill_from" and not set(step["variables"].values()) & set(empty):
+                        for variable in step["variables"]:
+                            empty.pop(variable, None)
+            if empty:
+                return list(empty.values())
+        return []
+
     def _kinds(self, stage_id: str) -> tuple[str, ...]:
         """The kinds of slot a run writes in a stage, where its recipe says: none is every slot.
 

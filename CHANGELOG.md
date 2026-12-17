@@ -29,6 +29,8 @@ The API of version 3 is gone.
 - Every run writes a log file in `<folder>/logs`: the versions, the steps, the
   warnings and every error in full, with logins masked. The last 20 are kept.
   `project.run()` returns its path as `.log`.
+- A run warns about layers that were built and have few or no values, and names
+  the inputs that have none. `project.run()` returns the layers as `.empty`.
 
 - `L3-se_root` reads WaPOR's global level 1 albedo maps too, and takes those
   where the level 2 maps have no values, as in Vietnam. Until 4.0.0rc5 the soil

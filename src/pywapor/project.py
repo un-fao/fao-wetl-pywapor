@@ -31,6 +31,9 @@ from .recipe_set import RecipeSet
 
 log = logging.getLogger(__name__)
 
+#: A dekad of a layer with values on less of the box than this is told of after a run.
+SPARSE = 0.1
+
 
 class NotBuilt(LookupError):
     """A layer that is opened before it was run."""
@@ -44,11 +47,17 @@ class RunResult(dict):
     those waiting on orders at the Climate Data Store. ``stages`` holds
     the result of each stage, and ``log`` is the path of the run's log file,
     with every error in full.
+
+    ``empty`` is ``{layer: what it lacks}``: the layers that were built and have
+    few or no values, in all or some of their dekads. A run that went well can
+    make them, from a source that has nothing there, so ``ok`` does not look at it.
     """
 
-    def __init__(self, layers: Mapping[str, bool], stages: Mapping[str, Any], log: str | None = None):
+    def __init__(self, layers: Mapping[str, bool], stages: Mapping[str, Any], log: str | None = None,
+                 empty: Mapping[str, str] | None = None):
         super().__init__(layers)
         self.log = log
+        self.empty: dict[str, str] = dict(empty or {})
         self.stages = dict(stages)
         self.failed: dict[str, str] = {}
         self.skipped: dict[str, str] = {}
@@ -73,12 +82,33 @@ class RunResult(dict):
         missing = [layer for layer, there in self.items() if not there]
         if missing:
             lines.append(f"not built: {', '.join(missing)}")
+        lines += [f"built, but {layer} has {what}" for layer, what in self.empty.items()]
         for what, entries in (("failed", self.failed), ("skipped", self.skipped),
                               ("waiting on orders", self.pending)):
             lines += [f"{what}: {slot} ({reason})" for slot, reason in entries.items()]
         if self.log and (self.failed or self.skipped):
             lines.append(f"details: {self.log}")
         return "\n".join(lines)
+
+
+def _lacks_values(layer) -> str | None:
+    """What a layer (a ``DataArray``) is short of, as the end of "it has ..."; None when it is filled.
+
+    Counted a dekad, over the box: one with values on less than :data:`SPARSE`
+    of it is short.
+    """
+    there = layer.notnull().mean([dim for dim in layer.dims if dim != "time"]).compute()
+    there = there.expand_dims("time") if "time" not in there.dims else there
+    few = there.values < SPARSE
+    if not few.any():
+        return None
+    if not there.values.any():
+        return "no values"
+    if few.all():
+        return f"values on {100 * float(there.mean()):.1f}% of the box"
+    days = [str(day)[:10] for day in there.time.values[few]]
+    more = f" and {len(days) - 5} more" if len(days) > 5 else ""
+    return f"few or no values in {len(days)} of its {few.size} dekads: {', '.join(days[:5])}{more}"
 
 
 def _day(value: Any) -> datetime.date:
@@ -286,6 +316,11 @@ class Project:
         Every run has a log file in the folder, ``logs/<when>_<process>.log``:
         the steps, the warnings and each error in full, without logins. It is
         the file to send with a question. The last 20 are kept.
+
+        A layer can be built and have nothing in it, where a source has no
+        values for the box. The layers of the run are looked at for that at its
+        end: a warning names them, and the first inputs that have no values
+        either. ``result.empty`` has the layers.
         """
         plan = self.plan
         plan._stages_of(layers)                # a layer there is not: say so before a log is made of it
@@ -299,6 +334,7 @@ class Project:
             made = plan._run(*layers)
             result = RunResult({layer: self._where(layer)[0].is_cached(self._where(layer)[1])
                                 for layer in (layers or plan.layers)}, made, log=path)
+            result.empty = self._empty([layer for layer, built in result.items() if built])
             pins.note(self.folder, "ran", {
                 "recipes": recipes,
                 "bb": list(self.bb), "period": list(self.period),
@@ -308,6 +344,28 @@ class Project:
         if path and (result.failed or result.skipped):
             log.warning("some of this run failed. Details: %s", path)
         return result
+
+    def _empty(self, layers: Sequence[str]) -> dict[str, str]:
+        """``{layer: what it lacks}`` of the built ``layers`` with few or no values, and a warning that says so.
+
+        Looking never stops a run: a layer that cannot be read is left out.
+        """
+        found: dict[str, str] = {}
+        inputs: dict[str, None] = {}
+        for layer in layers:
+            try:
+                what = _lacks_values(self.open(layer)[self._where(layer)[2]])
+                if what:
+                    found[layer] = what
+                    inputs.update(dict.fromkeys(self.plan._inputs_without_values(layer)))
+            except Exception:
+                log.info("%s could not be looked at for missing values", layer, exc_info=True)
+        if found:
+            text = "; ".join(f"{layer} has {what}" for layer, what in found.items())
+            why = (f" These inputs have no values for this box and period: {', '.join(inputs)}."
+                   if inputs else "")
+            log.warning("built, but with little or nothing in it: %s.%s", text, why)
+        return found
 
     def _where(self, layer: str, daily: bool = False) -> tuple[Any, str, str]:
         """``(cubit plan, slot label, variable)`` of a layer."""

@@ -439,3 +439,75 @@ def test_a_recipe_set_made_from_a_plan_is_not_the_plan(project, tmp_path):
         assert type(made) is RecipeSet
     assert type(project.plan) is Plan
     assert project.plan.recipes == before
+
+
+def layer_of(*shares):
+    """A layer with a dekad a share, filled over that part of its box."""
+    import numpy as np
+    import xarray as xr
+
+    values = np.full((len(shares), 10, 10), np.nan, "float32")
+    for step, share in zip(values, shares):
+        step.flat[:round(100 * share)] = 1.0
+    days = np.array(["2025-01-01", "2025-01-11", "2025-01-21", "2025-02-01", "2025-02-11", "2025-02-21",
+                     "2025-03-01"], "datetime64[ns]")[:len(shares)]
+    return xr.DataArray(values, dims=("time", "y", "x"), coords={"time": days})
+
+
+@pytest.mark.parametrize("shares, said", [
+    ((1.0, 0.98), None),
+    ((0.1,), None),
+    ((0.0, 0.0), "no values"),
+    ((0.03, 0.03), "values on 3.0% of the box"),
+    ((1.0, 0.0, 0.5), "few or no values in 1 of its 3 dekads: 2025-01-11"),
+    ((1.0,) + (0.0,) * 6, "few or no values in 6 of its 7 dekads: "
+                          "2025-01-11, 2025-01-21, 2025-02-01, 2025-02-11, 2025-02-21 and 1 more"),
+])
+def test_a_layer_short_of_values(shares, said):
+    from pywapor.project import _lacks_values
+
+    assert _lacks_values(layer_of(*shares)) == said
+
+
+def test_a_run_warns_about_empty_layers(project, monkeypatch, caplog):
+    plan = project.load_recipe_set(RecipeSet.from_layers(["L3-T-D"]))
+    stub(plan)
+    filled = {"L3-RSM-D": layer_of(0.0), "L3-E-D": layer_of(0.03), "L3-I-D": layer_of(1.0)}
+
+    def opened(layer, daily=False):
+        if layer not in filled:
+            raise OSError("cannot be read")                  # looking does not stop the run
+        return {project._where(layer)[2]: filled[layer]}
+
+    for made in plan._cubit.values():
+        monkeypatch.setattr(made, "is_cached", lambda label, **kwargs: label.startswith("derived:"))
+    monkeypatch.setattr(project, "open", opened)
+    monkeypatch.setattr(plan, "_inputs_without_values", lambda layer: ["surface_albedo (a.source)"])
+    result = project.run()
+    assert result.empty == {"L3-RSM-D": "no values", "L3-E-D": "values on 3.0% of the box"}
+    assert result.ok and "built, but L3-RSM-D has no values" in repr(result)
+    [said] = [r.getMessage() for r in caplog.records if r.levelname == "WARNING"]
+    assert "L3-RSM-D has no values; L3-E-D has values on 3.0% of the box" in said and "L3-I-D" not in said
+    assert said.count("surface_albedo (a.source)") == 1
+
+
+def test_the_inputs_without_values(project, monkeypatch):
+    import xarray as xr
+
+    plan = project.load_recipe_set(RecipeSet.from_layers(["L3-T-D"]))
+    bare, full = "surface_albedo_bare_soil", "surface_albedo_full_vegetation"
+    soil = "relative_root_zone_soil_moisture"
+    empty = {bare, full, soil}
+
+    for made in plan._cubit.values():
+        monkeypatch.setattr(made, "is_cached", lambda label, **kwargs: label.startswith("aligned:"))
+    monkeypatch.setattr(type(made), "__getitem__", lambda self, label: xr.Dataset(
+        coords={"valid_fraction": 0.0 if label.partition(":")[2] in empty else 0.9}))
+    # level 1 stands in for the two maps: the first that is empty is the soil moisture itself
+    assert plan._inputs_without_values("L3-T-D") == [soil]
+    empty |= {f"{bare}_level_1", f"{full}_level_1"}
+    said = plan._inputs_without_values("L3-T-D")             # the first stage's alone, with their sources
+    assert f"{bare} (wapor-3.pywapor-l2v3)" in said and f"{full}_level_1 (wapor-3.pywapor-l1v3)" in said
+    assert len(said) == 4
+    empty.clear()
+    assert plan._inputs_without_values("L3-T-D") == []
