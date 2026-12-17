@@ -1,0 +1,556 @@
+{
+ "format": 1,
+ "recipe": "L3-se_root",
+ "level": 3,
+ "model": "se_root",
+ "title": "Relative root zone soil moisture, 20 m, per dekad",
+ "comment": "The brightness temperature of Suomi NPP sharpened on Sentinel-2's 20 m grid, the weather and the NDVI at the overpasses, surflux's SE_root per overpass, a Whittaker smoother to the days weighted by viewing angle and distance to cloud, the dekad's mean cut off at 0.001. The albedo of the dry corners is FAO's level 2 map, and the global level 1 map where that one has no values.",
+ "grid": {
+  "kind": "utm"
+ },
+ "example": {
+  "name": "Mwea, Kenya",
+  "bb": [
+   37.255,
+   -0.806,
+   37.455,
+   -0.605
+  ],
+  "period": [
+   "2025-01-01",
+   "2025-03-31"
+  ]
+ },
+ "reads": {},
+ "rules": [],
+ "stages": [
+  {
+   "name": "overpasses",
+   "config": {
+    "masks": {
+     "comment": "Level 1's VIIRS mask, confident clear, the pixel itself ('confident'); the viewing angle is gridded by 'bilinear', whose four swath pixels around a grid pixel are the margin. For Sentinel-2 level 3's own mask: KappaMask's class clear, less the pixels within 40 m of one that is not, on the products of the day. The features of the sharpening are under it too; the wiki names no mask for them at level 3.",
+     "viirs.snpp": "confident",
+     "sentinel-2-aws.20m": "kappamask"
+    },
+    "ranges": {
+     "comment": "Step 1: every daytime overpass of Suomi NPP, whatever the viewing angle.",
+     "viirs.snpp": {
+      "sensor_zenith": [
+       0,
+       90
+      ]
+     }
+    },
+    "normalized_difference_vegetation_index": {
+     "comment": "Step 5, the grid of the cube and the frame of the sharpening: Sentinel-2's NDVI from bands 8 and 4 on its own 20 m grid, which is the layer's. Masked, then smoothed to the overpass times: Whittaker at 1000 on days (lmbda_days), lifted once after Chen et al. (2004) (lift upper: a plain fit, the passes under the curve moved onto it, the fit again). The lift is the NDVI's alone. The features of step 2 ride on this slot and are made the same way: without a gap fill a pixel has no sharpened temperature outside its span of clear scenes (the smoother does not extrapolate), so no soil moisture before its first or after its last. Gap fill: what the smoother leaves empty filled after Weiss et al. (2014) (cubit's \"when\": \"after\").",
+     "products": [
+      "sentinel-2-aws.20m"
+     ],
+     "space_dim": null,
+     "time_dim": {
+      "variable": "toa_brightness_temperature",
+      "method": {
+       "name": "whittaker",
+       "lmbda_days": 1000,
+       "lift": "upper",
+       "bounds": "valid_range"
+      }
+     },
+     "gapfill": {
+      "name": "weiss",
+      "calendar": 5,
+      "bounds": "valid_range",
+      "when": "after"
+     }
+    },
+    "toa_brightness_temperature": {
+     "comment": "Steps 1 and 2: band I5 of Suomi NPP alone, as level 1 takes it, one time step per file: the time axis of the cube. Which platforms WaPOR takes at levels 2 and 3 is not published. A second platform goes in as a second product here, 'viirs.jpss1' beside 'viirs.snpp', with a mask and a range each. 'dms' sharpens the brightness temperature of an overpass to the 20 m grid.",
+     "variable": "toa_brightness_temperature_i05",
+     "products": [
+      "viirs.snpp"
+     ],
+     "space_dim": {
+      "variable": "normalized_difference_vegetation_index",
+      "method": {
+       "name": "dms",
+       "sharpeners": [
+        "sentinel-2-aws.20m.surface_bidirectional_reflectance_blue",
+        "sentinel-2-aws.20m.surface_bidirectional_reflectance_nir",
+        "sentinel-2-aws.20m.modified_normalized_difference_water_index",
+        "sentinel-2-aws.20m.plant_senescence_reflectance_index",
+        "sentinel-2-aws.20m.normalized_multiband_drought_index",
+        "sentinel-2-aws.20m.visible_atmospherically_resistant_index_red_edge",
+        "sentinel-2-aws.20m.bare_index"
+       ],
+       "comment": "Step 2: one regression over the scene on Sentinel-2's features, from the swath, as cubit's dms does by default. The wiki describes pyDMS with terrain features, level 1's 300 m raster as the coarse image and local regressions in windows beside the one over the scene; with those the pattern inside a 300 m pixel comes out weaker than the published layer's, so they are not used."
+      }
+     },
+     "time_dim": null
+    },
+    "air_temperature": {
+     "comment": "Step 4: ERA5, lowered by 6 K per km above production's coarse elevation: the pixels' elevation averaged over lon/lat cells of 0.05 degree, their edges on whole multiples of it, brought to the pixel bilinearly ({'cells': 0.05}). ERA5 ordered from the CDS (era5.single-levels-cds: the same hourly fields, kept in the project folder and shared by every plan over the extent).",
+     "products": [
+      "era5.single-levels-cds"
+     ],
+     "space_dim": {
+      "variable": "normalized_difference_vegetation_index",
+      "method": {
+       "name": "lapse_rate",
+       "elevation": "surface_altitude",
+       "lapse_rate": -0.006,
+       "reference": {
+        "cells": 0.05
+       }
+      }
+     },
+     "time_dim": {
+      "variable": "toa_brightness_temperature",
+      "method": "linear"
+     }
+    },
+    "dew_point_temperature": {
+     "comment": "Step 4: ERA5, lowered by 2 K per km likewise.",
+     "products": [
+      "era5.single-levels-cds"
+     ],
+     "space_dim": {
+      "variable": "normalized_difference_vegetation_index",
+      "method": {
+       "name": "lapse_rate",
+       "elevation": "surface_altitude",
+       "lapse_rate": -0.002,
+       "reference": {
+        "cells": 0.05
+       }
+      }
+     },
+     "time_dim": {
+      "variable": "toa_brightness_temperature",
+      "method": "linear"
+     }
+    },
+    "wind_speed": {
+     "comment": "Step 4: at 10 m, as WaPOR's soil moisture model takes it.",
+     "variable": "wind_speed_at_10m",
+     "products": [
+      "era5.single-levels-cds"
+     ],
+     "space_dim": {
+      "variable": "normalized_difference_vegetation_index",
+      "method": {
+       "name": "reproject",
+       "resampling": "bilinear"
+      }
+     },
+     "time_dim": {
+      "variable": "toa_brightness_temperature",
+      "method": "linear"
+     }
+    },
+    "air_pressure_at_mean_sea_level": {
+     "comment": "Step 4: GEOS-5's, as WaPOR takes it. surflux brings it to the pixel's elevation.",
+     "products": [
+      "geos5.fp"
+     ],
+     "space_dim": {
+      "variable": "normalized_difference_vegetation_index",
+      "method": {
+       "name": "reproject",
+       "resampling": "bilinear"
+      }
+     },
+     "time_dim": {
+      "variable": "toa_brightness_temperature",
+      "method": "linear"
+     }
+    },
+    "atmosphere_mass_content_of_water_vapor": {
+     "comment": "Steps 3 and 4: GEOS-5's column water vapour, as WaPOR takes it.",
+     "products": [
+      "geos5.fp"
+     ],
+     "space_dim": {
+      "variable": "normalized_difference_vegetation_index",
+      "method": {
+       "name": "reproject",
+       "resampling": "bilinear"
+      }
+     },
+     "time_dim": {
+      "variable": "toa_brightness_temperature",
+      "method": "linear"
+     }
+    },
+    "aerosol_optical_thickness_at_550nm": {
+     "comment": "Step 4: GEOS-5's aerosol optical depth at 550 nm for the clear-sky radiation, where surflux takes a constant 0.01 without it. GMAO's analysis (aodana): the model's own 3-hour means are on the server from February 2026 only (geos5.fp-aerosol-mean).",
+     "products": [
+      "geos5.fp"
+     ],
+     "space_dim": {
+      "variable": "normalized_difference_vegetation_index",
+      "method": {
+       "name": "reproject",
+       "resampling": "bilinear"
+      }
+     },
+     "time_dim": {
+      "variable": "toa_brightness_temperature",
+      "method": "linear"
+     }
+    },
+    "surface_altitude": {
+     "comment": "The pixel's elevation: the 30 m model brought bilinearly to the 20 m pixel, GLO-30 as the wiki's 'Copernicus DEM' and 'Statics' have it for level 3.",
+     "products": [
+      "copernicus-dem.glo30"
+     ],
+     "space_dim": {
+      "variable": "normalized_difference_vegetation_index",
+      "method": {
+       "name": "reproject",
+       "resampling": "bilinear"
+      }
+     },
+     "time_dim": null
+    },
+    "surface_albedo_bare_soil": {
+     "comment": "Step 6: borrowed from level 2, WaPOR publishes none at level 3: PYWAPOR-L2V3-R0-BARE, the nearest of its lon/lat pixels.",
+     "products": [
+      "wapor-3.pywapor-l2v3"
+     ],
+     "space_dim": {
+      "variable": "normalized_difference_vegetation_index",
+      "method": {
+       "name": "reproject",
+       "resampling": "nearest"
+      }
+     },
+     "time_dim": null
+    },
+    "surface_albedo_bare_soil_level_1": {
+     "comment": "The stand-in where level 2's map has no values, as over the level 3 area VTM in Vietnam: PYWAPOR-L1V3-R0-BARE, which is global, the nearest of its 300 m pixels.",
+     "products": [
+      "wapor-3.pywapor-l1v3"
+     ],
+     "space_dim": {
+      "variable": "normalized_difference_vegetation_index",
+      "method": {
+       "name": "reproject",
+       "resampling": "nearest"
+      }
+     },
+     "time_dim": null
+    },
+    "surface_albedo_full_vegetation": {
+     "comment": "Step 6: borrowed from level 2, WaPOR publishes none at level 3: PYWAPOR-L2V3-R0-FULL, the nearest of its lon/lat pixels.",
+     "products": [
+      "wapor-3.pywapor-l2v3"
+     ],
+     "space_dim": {
+      "variable": "normalized_difference_vegetation_index",
+      "method": {
+       "name": "reproject",
+       "resampling": "nearest"
+      }
+     },
+     "time_dim": null
+    },
+    "surface_albedo_full_vegetation_level_1": {
+     "comment": "The stand-in where level 2's map has no values, as over the level 3 area VTM in Vietnam: PYWAPOR-L1V3-R0-FULL, which is global, the nearest of its 300 m pixels.",
+     "products": [
+      "wapor-3.pywapor-l1v3"
+     ],
+     "space_dim": {
+      "variable": "normalized_difference_vegetation_index",
+      "method": {
+       "name": "reproject",
+       "resampling": "nearest"
+      }
+     },
+     "time_dim": null
+    },
+    "sensor_zenith_angle": {
+     "comment": "Step 7, the smoother's first weight: where the sensor looked from, in degrees from straight down, between the four swath pixels around a grid pixel. On the temperature's overpasses.",
+     "products": [
+      "viirs.snpp"
+     ],
+     "space_dim": {
+      "variable": "normalized_difference_vegetation_index",
+      "method": "bilinear"
+     },
+     "time_dim": {
+      "variable": "toa_brightness_temperature",
+      "method": null
+     }
+    },
+    "distance_to_cloud": {
+     "comment": "Step 7, the smoother's second weight: metres from a grid pixel to the nearest swath pixel that is not confident clear, cut off at 20 km. 'mask' says which pixels those are, whatever mask the temperature is read with.",
+     "products": [
+      "viirs.snpp"
+     ],
+     "space_dim": {
+      "variable": "normalized_difference_vegetation_index",
+      "method": {
+       "name": "distance",
+       "mask": "confident"
+      }
+     },
+     "time_dim": {
+      "variable": "toa_brightness_temperature",
+      "method": null
+     }
+    }
+   },
+   "quality": true,
+   "period": {
+    "upstream_of": "days",
+    "slot": "se_root"
+   },
+   "derive": [
+    {
+     "name": "se_root",
+     "comment": "surflux makes the land surface temperature from the brightness temperature itself (the single-channel formula, with band I5's wavelength), and the surface pressure from the sea level pressure and the elevation. The smoother's weights travel with the overpass values.",
+     "variables": [
+      "relative_root_zone_soil_moisture",
+      "sensor_zenith_angle",
+      "distance_to_cloud"
+     ],
+     "quality_of": {
+      "sensor_zenith_angle": [
+       "sensor_zenith_angle"
+      ],
+      "distance_to_cloud": [
+       "distance_to_cloud"
+      ]
+     },
+     "steps": [
+      {
+       "step": "fill_from",
+       "comment": "Level 1's albedo in the pixels where either of level 2's two maps has no value.",
+       "variables": {
+        "surface_albedo_bare_soil": "surface_albedo_bare_soil_level_1",
+        "surface_albedo_full_vegetation": "surface_albedo_full_vegetation_level_1"
+       }
+      },
+      {
+       "step": "model",
+       "model": "se_root",
+       "args": {
+        "version": "v3"
+       },
+       "units": "convert",
+       "params": {
+        "wind_speed_observation_height": 10,
+        "normalized_difference_vegetation_index_at_full_vegetation": 0.85,
+        "sensor_band_central_radiation_wavelength": 11.5382752927963
+       }
+      },
+      {
+       "step": "keep",
+       "variables": [
+        "sensor_zenith_angle",
+        "distance_to_cloud"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "days",
+   "config": {
+    "time": {
+     "axis": "daily",
+     "hour": 12,
+     "clock": "local_solar",
+     "comment": "Step 7 goes to days: one step per date of the period, which is whole dekads."
+    },
+    "relative_root_zone_soil_moisture": {
+     "comment": "The overpass values of the first stage (its slot derived:se_root), smoothed to the days. It is its own grid.",
+     "products": [
+      {
+       "upstream": "se_root"
+      }
+     ],
+     "space_dim": {
+      "variable": null,
+      "method": null
+     },
+     "time_dim": {
+      "variable": "time",
+      "method": {
+       "name": "whittaker",
+       "lmbda_days": 370,
+       "bounds": "valid_range",
+       "weights": [
+        {
+         "variable": "sensor_zenith_angle",
+         "function": "cos",
+         "power": 3.5
+        },
+        {
+         "variable": "distance_to_cloud",
+         "function": "ramp",
+         "reach": 5000
+        }
+       ],
+       "per_day": "weighted_mean",
+       "lead_in_days": 60,
+       "look_ahead_days": 70,
+       "comment": "Step 7: a Whittaker smoother over the overpass values, each weighted by its viewing angle (the cosine to the power 3.5) and its distance to cloud (rising to 1 at 5 km). The strength and the weights are read off production's own daily series: a second-order Whittaker on a daily axis, one value a day, 370 on days, the ramp to 5 km; the power is the least certain (2.4 on the dry side, 4.1 on the wet side) and moves the level by 0.01 a unit. Both weights travel with the first stage's slot. lmbda_days is the strength as on a daily axis, whatever the overpasses and the days together count per day. per_day: the overpasses of a UTC day are one observation, their weighted mean with the larger weight. lead_in_days and look_ahead_days: the smoother reads from 60 days before the period to 70 after it, and no more: a dekad's final file is written 65 to 72 days after its last day, and a series needs two months of lead-in. The first stage has to cover that."
+      }
+     }
+    }
+   },
+   "quality": true,
+   "upstream": [
+    {
+     "stage": "overpasses",
+     "slot": "se_root"
+    }
+   ],
+   "derive": [
+    {
+     "name": "days",
+     "comment": "The daily series itself, which ETLook takes.",
+     "variables": [
+      "relative_root_zone_soil_moisture"
+     ],
+     "quality_of": {
+      "relative_root_zone_soil_moisture": [
+       "relative_root_zone_soil_moisture"
+      ]
+     },
+     "steps": [
+      {
+       "step": "select",
+       "variables": [
+        "relative_root_zone_soil_moisture"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dekads",
+   "config": {
+    "time": {
+     "axis": "dekadal",
+     "comment": "One step per dekad, at its first day."
+    },
+    "relative_root_zone_soil_moisture": {
+     "comment": "Step 8: the mean of a dekad's days.",
+     "products": [
+      {
+       "upstream": "days"
+      }
+     ],
+     "space_dim": {
+      "variable": null,
+      "method": null
+     },
+     "time_dim": {
+      "variable": "time",
+      "method": {
+       "name": "mean",
+       "over": "dekad"
+      }
+     }
+    }
+   },
+   "quality": true,
+   "upstream": [
+    {
+     "stage": "days",
+     "slot": "days"
+    }
+   ],
+   "derive": [
+    {
+     "name": "stored",
+     "comment": "As WaPOR stores it: cut off at 0.001.",
+     "variables": [
+      "relative_root_zone_soil_moisture"
+     ],
+     "quality_of": {
+      "relative_root_zone_soil_moisture": [
+       "relative_root_zone_soil_moisture"
+      ]
+     },
+     "steps": [
+      {
+       "step": "select",
+       "variables": [
+        "relative_root_zone_soil_moisture"
+       ]
+      },
+      {
+       "step": "floor",
+       "precision": 0.001
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "layers": {
+  "L3-RSM-D": {
+   "stage": "dekads",
+   "slot": "stored",
+   "variable": "relative_root_zone_soil_moisture",
+   "daily": {
+    "stage": "days",
+    "slot": "days",
+    "variable": "relative_root_zone_soil_moisture"
+   }
+  }
+ },
+ "registry": {
+  "products": {
+   "wapor-3.pywapor-l1v3": {
+    "surface_albedo_bare_soil_level_1": {
+     "recipe": "identity",
+     "bands": {
+      "value": "PYWAPOR-L1V3-R0-BARE"
+     },
+     "args": {},
+     "mask": null
+    },
+    "surface_albedo_full_vegetation_level_1": {
+     "recipe": "identity",
+     "bands": {
+      "value": "PYWAPOR-L1V3-R0-FULL"
+     },
+     "args": {},
+     "mask": null
+    }
+   }
+  },
+  "variable_info": {
+   "surface_albedo_bare_soil_level_1": {
+    "standard_name": "surface_albedo",
+    "short_name": "r0_bare_l1",
+    "long_name": "Dry bare soil surface albedo, level 1",
+    "units": "1",
+    "dtype": "float32",
+    "valid_range": [
+     0.0,
+     2.55
+    ],
+    "precision": 0.001
+   },
+   "surface_albedo_full_vegetation_level_1": {
+    "standard_name": "surface_albedo",
+    "short_name": "r0_full_l1",
+    "long_name": "Surface albedo under full vegetation cover, level 1",
+    "units": "1",
+    "dtype": "float32",
+    "valid_range": [
+     0.0,
+     2.55
+    ],
+    "precision": 0.001
+   }
+  }
+ }
+}

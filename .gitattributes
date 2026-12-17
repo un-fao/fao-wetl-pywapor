@@ -1,2 +1,5 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# A released recipe is checked by the sha256 of its file: no line ending may change
+src/pywapor/recipes/** -text

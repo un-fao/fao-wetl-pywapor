@@ -1,14 +1,9 @@
-include pywapor/collect/product/MODIS_tiles.geojson
-include pywapor/collect/product/SRTM30_tiles.geojson
-include pywapor/collect/product/GLO30.txt
-include pywapor/collect/product/GLO90.txt
-include pywapor/configs/all_in.json
-include pywapor/configs/nrt.json
-include pywapor/configs/WaPOR2_level_1.json
-include pywapor/configs/WaPOR2_level_2.json
-include pywapor/configs/WaPOR2_level_3.json
-include pywapor/configs/WaPOR3_level_2.json
-include pywapor/configs/WaPOR3_level_3.json
-prune tests/
-prune docs/
-prune examples/
+# The source archive holds what builds the package: src/, the README, the changelog and the licence.
+# setuptools-scm would put every tracked file in it, so the rest of the repository is named here.
+prune .github
+prune docs
+prune examples
+prune recipes-src
+prune tests
+prune tools
+exclude .gitattributes .gitignore CONTRIBUTING.md Makefile build_docs.sh tag_release.sh

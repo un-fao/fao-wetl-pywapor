@@ -1,86 +1,42 @@
-# Configuration file for the Sphinx documentation builder.
-#
-# This file only contains a selection of the most common options. For a full
-# list see the documentation:
-# https://www.sphinx-doc.org/en/master/usage/configuration.html
+"""Sphinx configuration: the README, the API from the docstrings, the example scripts.
 
-# -- Path setup --------------------------------------------------------------
+Built by ``build_docs.sh`` in the repository's root, which ``tag_release.sh``
+runs with the version it is about to tag (``PYWAPOR_DOCS_VERSION``).
+"""
 
-# If extensions (or modules to document with autodoc) are in another directory,
-# add these directories to sys.path here. If the directory is relative to the
-# documentation root, use os.path.abspath to make it absolute, like shown here.
-#
 import os
 import sys
-sys.path.insert(0, os.path.abspath('..'))
 
+sys.path.insert(0, os.path.abspath("../src"))
 
-# -- Project information -----------------------------------------------------
+project = "pywapor"
+author = "FAO"
+copyright = "2026, FAO"
+# The version is the one being tagged. A build outside a release has none to
+# show: the checkout's own is a guess until there is a tag.
+release = version = os.environ.get("PYWAPOR_DOCS_VERSION", "")
 
-project = 'pyWaPOR'
-copyright = '2022, FAO'
-author = 'FAO'
+extensions = ["sphinx.ext.autodoc", "myst_parser"]
+exclude_patterns = ["_build", ".venv", "requirements.txt"]
 
+# The API page: members in the order of the source, types beside the description.
+autodoc_member_order = "bysource"
+autodoc_typehints = "description"
+autodoc_class_signature = "mixed"
+# pywapor.collect hands on what lazy-dino has and looks there when its names are
+# listed. Only its own docstring is shown, so an empty stand-in does where
+# lazy-dino is not installed.
+try:
+    import lazy_dino  # noqa: F401
+except ImportError:
+    import types
 
-# -- General configuration ---------------------------------------------------
+    sys.modules["lazy_dino"] = types.ModuleType("lazy_dino")
+    sys.modules["lazy_dino.credentials"] = types.ModuleType("lazy_dino.credentials")
+    sys.modules["lazy_dino"].credentials = sys.modules["lazy_dino.credentials"]
 
-# Add any Sphinx extension module names here, as strings. They can be
-# extensions coming with Sphinx (named 'sphinx.ext.*') or your custom
-# ones.
-extensions = [
-    'nbsphinx',
-    'sphinx_copybutton',
-    'sphinx.ext.autodoc', 
-    # 'sphinx.ext.coverage', 
-    'sphinx.ext.napoleon',
-    'sphinxcontrib.bibtex',
-    # 'sphinx.ext.mathjax',
-    'sphinx_mdinclude',
-]
+# The README and the changelog are Markdown, with tables.
+myst_heading_anchors = 2
 
-# mathjax_path = "https://cdn.jsdelivr.net/npm/mathjax@3.0.1/es5/tex-mml-chtml.js"
-# mathjax_options = {"renderer": "chtml"}
-  
-bibtex_bibfiles = ['references.bib']
-
-source_suffix = ['.rst']
-
-# Add any paths that contain templates here, relative to this directory.
-templates_path = ['_templates']
-
-# List of patterns, relative to source directory, that match files and
-# directories to ignore when looking for source files.
-# This pattern also affects html_static_path and html_extra_path.
-exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store']
-
-nbsphinx_execute = 'never' # dont execute ipynb's
-
-add_module_names = False # dont add entire path to function names.
-autodoc_member_order = 'bysource'
-# -- Options for HTML output -------------------------------------------------
-
-# The theme to use for HTML and HTML Help pages.  See the documentation for
-# a list of builtin themes.
-#
-html_theme = 'sphinx_rtd_theme'
-html_logo = "logo.png"
-html_theme_options = {
-    'prev_next_buttons_location': 'bottom',
-    'style_nav_header_background': '#004747',
-    'style_external_links': False,
-}
-html_extra_path = ['et_look_v2_network.html', "network_style.css"]
-
-
-html_context = {
-    'display_bitbucket': True, 
-}
-
-# Add any paths that contain custom static files (such as style sheets) here,
-# relative to this directory. They are copied after the builtin static files,
-# so a file named "default.css" will overwrite the builtin "default.css".
-html_static_path = ['_static']
-
-html_css_files = [
-    'css/custom.css',
-]
+html_theme = "furo"
+html_title = f"pywapor {release}" if release else "pywapor (development version)"

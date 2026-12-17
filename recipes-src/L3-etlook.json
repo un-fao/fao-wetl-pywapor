@@ -1,0 +1,690 @@
+{
+ "format": 1,
+ "recipe": "L3-etlook",
+ "level": 3,
+ "model": "etlook",
+ "title": "Evaporation, transpiration, interception and their sum, 20 m, per dekad",
+ "comment": "The inputs per day on Sentinel-2's 20 m grid, ETLook as production runs it (surflux's version v2 with production's parameters) per day, the dekad's mean cut off at 0.1 mm/day, AETI the sum of the three stored numbers.",
+ "grid": {
+  "kind": "utm"
+ },
+ "example": {
+  "name": "Mwea, Kenya",
+  "bb": [
+   37.255,
+   -0.806,
+   37.455,
+   -0.605
+  ],
+  "period": [
+   "2025-01-01",
+   "2025-03-31"
+  ]
+ },
+ "reads": {
+  "L3-se_root": null
+ },
+ "rules": [
+  {
+   "name": "radiation outside MSG's 0 degree disc",
+   "comment": "The daily solar radiation is LSA SAF's where MSG's 0 degree disc sees and GEOS-5's hourly means elsewhere. The box is where this recipe takes the disc for seeing: within 60 degrees of 0 N 0 E either way. WaPOR's own limit is not published.",
+   "unless_inside": [
+    {
+     "x_range": [
+      -60,
+      60
+     ],
+     "y_range": [
+      -60,
+      60
+     ]
+    }
+   ],
+   "set": [
+    {
+     "stage": "daily",
+     "path": [
+      "daily_surface_downwelling_shortwave_flux_in_air",
+      "products"
+     ],
+     "value": [
+      "geos5.fp-radiation-mean"
+     ]
+    }
+   ]
+  }
+ ],
+ "stages": [
+  {
+   "name": "daily",
+   "config": {
+    "masks": {
+     "comment": "WaPOR's level 3 cloud mask: KappaMask's class clear, less the pixels within 40 m of one that is not, on the products of the day. For the NDVI and the albedo alike. MSG's radiation is not masked: LSA SAF fills the slots it missed and says how much; the flux's quality flag reads that.",
+     "sentinel-2-aws.20m": "kappamask"
+    },
+    "time": {
+     "axis": "daily",
+     "hour": 12,
+     "clock": "local_solar",
+     "comment": "ETLook runs per day: one step per date of the period, which is whole dekads, at local solar noon, as the days of L3-se_root. Local solar noon falls in the same UTC date everywhere, so IMERG's UTC day is that date's."
+    },
+    "normalized_difference_vegetation_index": {
+     "comment": "Step 2: Sentinel-2's bands 8 and 4 as the product of the day, masked, Whittaker at 1000 on days, lifted once after Chen et al. (2004) (lift upper: a plain fit, the passes under the curve moved onto it, the fit again). It reads 60 days before the period and 70 after, as a final run could and the soil moisture's smoother does; every variable read from sentinel-2-aws.20m has to read as far. Sentinel-2's own 20 m grid, which is WaPOR's: the grid of the cube. Gap fill: what the smoother leaves empty filled after Weiss et al. (2014) (cubit's \"when\": \"after\").",
+     "products": [
+      "sentinel-2-aws.20m"
+     ],
+     "space_dim": null,
+     "time_dim": {
+      "variable": "time",
+      "method": {
+       "name": "whittaker",
+       "lmbda_days": 1000,
+       "lift": "upper",
+       "bounds": "valid_range",
+       "lead_in_days": 60,
+       "look_ahead_days": 70
+      }
+     },
+     "gapfill": {
+      "name": "weiss",
+      "calendar": 5,
+      "bounds": "valid_range",
+      "when": "after"
+     }
+    },
+    "surface_albedo": {
+     "comment": "Step 3: the wiki's broadband albedo of Sentinel-2 (B2 0.171, B3 0.060, B4 0.334, B8 0.371, plus 0.018: cubit's weights are the wiki's), under the same mask, smoothed to the days by a plain Whittaker at 1000. The wiki has Weiss gap filling and a Whittaker for it; neither its strength nor WaPOR's albedo is published. The strength is the NDVI's, without the lean: assumed. Gap fill: what the smoother leaves empty filled after Weiss et al. (2014) (cubit's \"when\": \"after\").",
+     "products": [
+      "sentinel-2-aws.20m"
+     ],
+     "space_dim": {
+      "variable": "normalized_difference_vegetation_index",
+      "method": {
+       "name": "reproject",
+       "resampling": "nearest"
+      }
+     },
+     "time_dim": {
+      "variable": "time",
+      "method": {
+       "name": "whittaker",
+       "lmbda_days": 1000,
+       "bounds": "valid_range",
+       "lead_in_days": 60,
+       "look_ahead_days": 70
+      }
+     },
+     "gapfill": {
+      "name": "weiss",
+      "calendar": 5,
+      "bounds": "valid_range",
+      "when": "after"
+     }
+    },
+    "relative_root_zone_soil_moisture": {
+     "comment": "Step 4: the daily soil moisture of L3-se_root (its slot derived:days), the series whose dekads are L3-RSM-D. ETLook takes it for the root zone and the top soil alike. The same 20 m grid and the same days.",
+     "products": [
+      {
+       "upstream": "days"
+      }
+     ],
+     "space_dim": {
+      "variable": "normalized_difference_vegetation_index",
+      "method": {
+       "name": "reproject",
+       "resampling": "nearest"
+      }
+     },
+     "time_dim": {
+      "variable": "time",
+      "method": "linear"
+     }
+    },
+    "daily_mean_air_temperature": {
+     "comment": "Step 5: the day's mean air temperature: ERA5's hourly 2 m temperature, the mean of 00 to 23 UTC, which is what the published layers follow (the wiki says AgERA5). Lowered by 6 K per km above production's coarse elevation, as in L3-se_root ({'cells': 0.05}). ERA5 ordered from the CDS (era5.single-levels-cds: the same hourly fields, kept in the project folder and shared by every plan over the extent).",
+     "variable": "air_temperature",
+     "products": [
+      "era5.single-levels-cds"
+     ],
+     "space_dim": {
+      "variable": "normalized_difference_vegetation_index",
+      "method": {
+       "name": "lapse_rate",
+       "elevation": "surface_altitude",
+       "lapse_rate": -0.006,
+       "reference": {
+        "cells": 0.05
+       }
+      }
+     },
+     "time_dim": {
+      "variable": "time",
+      "method": {
+       "name": "daily",
+       "statistic": "mean",
+       "day": "utc"
+      }
+     }
+    },
+    "daily_dew_point_temperature": {
+     "comment": "Step 5: the day's mean dew point, ERA5's hourly over the UTC day, lowered by 2 K per km likewise. ETLook's vapour pressure is made from it.",
+     "variable": "dew_point_temperature",
+     "products": [
+      "era5.single-levels-cds"
+     ],
+     "space_dim": {
+      "variable": "normalized_difference_vegetation_index",
+      "method": {
+       "name": "lapse_rate",
+       "elevation": "surface_altitude",
+       "lapse_rate": -0.002,
+       "reference": {
+        "cells": 0.05
+       }
+      }
+     },
+     "time_dim": {
+      "variable": "time",
+      "method": {
+       "name": "daily",
+       "statistic": "mean",
+       "day": "utc"
+      }
+     }
+    },
+    "daily_wind_speed": {
+     "comment": "Step 5: the day's mean wind speed at 10 m: AgERA5's 24 hour mean, bilinear. Version 2.0, cubit's default: 1.1, which production took, holds the same wind and leaves the CDS at the end of 2026. One value per local day, each target taking its own date's. ETLook takes it as measured at 10 m for the wind at the blending height and as at 2 m for the resistances.",
+     "variable": "wind_speed_at_10m",
+     "products": [
+      "agera5.24h-mean"
+     ],
+     "space_dim": {
+      "variable": "normalized_difference_vegetation_index",
+      "method": {
+       "name": "reproject",
+       "resampling": "bilinear"
+      }
+     },
+     "time_dim": {
+      "variable": "time",
+      "method": {
+       "name": "daily",
+       "statistic": "mean",
+       "day": "utc"
+      }
+     }
+    },
+    "daily_air_pressure_at_mean_sea_level": {
+     "comment": "Step 5: GEOS-5's sea level pressure over the UTC day, in final runs too (the wiki's table): the mean of its three-hourly fields. At level 3 the source is stated, not tested: a hPa moves T by less than any layer shows. surflux brings it to the pixel's elevation.",
+     "variable": "air_pressure_at_mean_sea_level",
+     "products": [
+      "geos5.fp"
+     ],
+     "space_dim": {
+      "variable": "normalized_difference_vegetation_index",
+      "method": {
+       "name": "reproject",
+       "resampling": "bilinear"
+      }
+     },
+     "time_dim": {
+      "variable": "time",
+      "method": {
+       "name": "daily",
+       "statistic": "mean",
+       "day": "utc"
+      }
+     }
+    },
+    "daily_surface_downwelling_shortwave_flux_in_air": {
+     "comment": "Step 5: the day's solar radiation on a flat surface. WaPOR's level 3 takes MSG's where the 0 degree disc sees (LSA SAF, CM SAF and KNMI combined by the wiki; LSA SAF's daily flux is what the layers follow), GEOS-5's swgdn outside MSG's disc and east of 80 E. Here LSA SAF's daily integral (MDIDSSF, 0.05 degree) on the 0 degree disc, the UTC day's mean flux, bilinear to the 20 m pixels: one of the three. Which disc WaPOR takes where the Indian Ocean one sees as well is open. A day the product lacks empties its dekad, since the dekad mean keeps no NaN. Outside MSG's disc it has nothing. surflux makes the transmissivity from it.",
+     "variable": "surface_downwelling_shortwave_flux_in_air",
+     "products": [
+      "msg.lsasaf-mdidssf"
+     ],
+     "space_dim": {
+      "variable": "normalized_difference_vegetation_index",
+      "method": {
+       "name": "reproject",
+       "resampling": "bilinear"
+      }
+     },
+     "time_dim": {
+      "variable": "time",
+      "method": {
+       "name": "daily",
+       "statistic": "mean",
+       "day": "utc"
+      }
+     }
+    },
+    "daily_lwe_precipitation_rate": {
+     "comment": "Step 5, for interception and through it the net radiation: IMERG Late's microwave-only field of the UTC day, bilinear to the 20 m pixels.",
+     "variable": "lwe_precipitation_rate",
+     "products": [
+      "imerg.late-microwave"
+     ],
+     "space_dim": {
+      "variable": "normalized_difference_vegetation_index",
+      "method": {
+       "name": "reproject",
+       "resampling": "bilinear"
+      }
+     },
+     "time_dim": {
+      "variable": "time",
+      "method": {
+       "name": "daily",
+       "statistic": "mean",
+       "day": "utc"
+      }
+     }
+    },
+    "number_of_observations": {
+     "comment": "The half hours that rate is made from, for the dekads before 1 June 2024.",
+     "products": [
+      "imerg.late-microwave"
+     ],
+     "space_dim": {
+      "variable": "normalized_difference_vegetation_index",
+      "method": {
+       "name": "reproject",
+       "resampling": "bilinear"
+      }
+     },
+     "time_dim": {
+      "variable": "time",
+      "method": {
+       "name": "daily",
+       "statistic": "mean",
+       "day": "utc"
+      }
+     }
+    },
+    "surface_altitude": {
+     "comment": "The pixel's elevation: GLO-30, as the wiki has it for level 3, brought bilinearly to the 20 m pixel. For the lapse rates and the surface pressure. Slope and aspect, which the wiki's radiation turns the flux onto, are not made.",
+     "products": [
+      "copernicus-dem.glo30"
+     ],
+     "space_dim": {
+      "variable": "normalized_difference_vegetation_index",
+      "method": {
+       "name": "reproject",
+       "resampling": "bilinear"
+      }
+     },
+     "time_dim": null
+    },
+    "minimum_stomatal_resistance": {
+     "comment": "Step 7: the wiki's table on ESA WorldCover 2021, the pixel's most common class.",
+     "products": [
+      "esa-worldcover.10m"
+     ],
+     "space_dim": {
+      "variable": "normalized_difference_vegetation_index",
+      "method": {
+       "name": "reproject",
+       "resampling": "mode"
+      }
+     },
+     "time_dim": null
+    },
+    "maximum_obstacle_height": {
+     "comment": "Step 7: likewise.",
+     "products": [
+      "esa-worldcover.10m"
+     ],
+     "space_dim": {
+      "variable": "normalized_difference_vegetation_index",
+      "method": {
+       "name": "reproject",
+       "resampling": "mode"
+      }
+     },
+     "time_dim": null
+    },
+    "land_mask": {
+     "comment": "Step 7: likewise; 2 is open water, which ETLook gives the water's heat storage.",
+     "products": [
+      "esa-worldcover.10m"
+     ],
+     "space_dim": {
+      "variable": "normalized_difference_vegetation_index",
+      "method": {
+       "name": "reproject",
+       "resampling": "mode"
+      }
+     },
+     "time_dim": null
+    },
+    "yearly_air_temperature_amplitude": {
+     "comment": "Step 7: ETLook's statics as FAO publishes them (PYWAPOR-L0V3-*, 1/6 degree), bilinear, which is nearer to production's values than the nearest pixel.",
+     "products": [
+      "wapor-3.pywapor-l0v3"
+     ],
+     "space_dim": {
+      "variable": "normalized_difference_vegetation_index",
+      "method": {
+       "name": "reproject",
+       "resampling": "bilinear"
+      }
+     },
+     "time_dim": null
+    },
+    "optimum_air_temperature_for_plant_growth": {
+     "comment": "Step 7: likewise.",
+     "products": [
+      "wapor-3.pywapor-l0v3"
+     ],
+     "space_dim": {
+      "variable": "normalized_difference_vegetation_index",
+      "method": {
+       "name": "reproject",
+       "resampling": "bilinear"
+      }
+     },
+     "time_dim": null
+    },
+    "vapor_pressure_deficit_stress_slope": {
+     "comment": "Step 7: likewise.",
+     "products": [
+      "wapor-3.pywapor-l0v3"
+     ],
+     "space_dim": {
+      "variable": "normalized_difference_vegetation_index",
+      "method": {
+       "name": "reproject",
+       "resampling": "bilinear"
+      }
+     },
+     "time_dim": null
+    },
+    "longwave_transmissivity_term_slope": {
+     "comment": "Step 7: likewise.",
+     "products": [
+      "wapor-3.pywapor-l0v3"
+     ],
+     "space_dim": {
+      "variable": "normalized_difference_vegetation_index",
+      "method": {
+       "name": "reproject",
+       "resampling": "bilinear"
+      }
+     },
+     "time_dim": null
+    },
+    "longwave_transmissivity_term_offset": {
+     "comment": "Step 7: likewise.",
+     "products": [
+      "wapor-3.pywapor-l0v3"
+     ],
+     "space_dim": {
+      "variable": "normalized_difference_vegetation_index",
+      "method": {
+       "name": "reproject",
+       "resampling": "bilinear"
+      }
+     },
+     "time_dim": null
+    },
+    "water_soil_heat_flux_net_radiation_slope": {
+     "comment": "Step 7: likewise; for open water only.",
+     "products": [
+      "wapor-3.pywapor-l0v3"
+     ],
+     "space_dim": {
+      "variable": "normalized_difference_vegetation_index",
+      "method": {
+       "name": "reproject",
+       "resampling": "bilinear"
+      }
+     },
+     "time_dim": null
+    },
+    "water_soil_heat_flux_net_radiation_offset": {
+     "comment": "Step 7: likewise.",
+     "products": [
+      "wapor-3.pywapor-l0v3"
+     ],
+     "space_dim": {
+      "variable": "normalized_difference_vegetation_index",
+      "method": {
+       "name": "reproject",
+       "resampling": "bilinear"
+      }
+     },
+     "time_dim": null
+    }
+   },
+   "quality": true,
+   "upstream": [
+    {
+     "recipe": "L3-se_root",
+     "stage": "days",
+     "slot": "days"
+    }
+   ],
+   "read_from": {
+    "raw:sentinel-2-aws.20m": {
+     "recipe": "L3-se_root",
+     "stage": "overpasses"
+    },
+    "raw:era5.single-levels-cds": {
+     "recipe": "L3-se_root",
+     "stage": "overpasses"
+    }
+   },
+   "derive": [
+    {
+     "name": "et_look",
+     "comment": "Steps 6 and 7 on the daily cube: production's ETLook per day. Where it differs from surflux's defaults: nd_max 0.85 at levels 2 and 3, production's cap on the vegetation cover (a leaf area index of 7.649), the wiki's soil resistance exponent since February 2024, version 3's soil tenacity, the wind measured at 10 m for the blending height and taken as at 2 m for the resistances.",
+     "variables": [
+      "daily_evaporation",
+      "daily_transpiration",
+      "daily_interception"
+     ],
+     "steps": [
+      {
+       "step": "scale_by_count_before",
+       "variable": "daily_lwe_precipitation_rate",
+       "count": "number_of_observations",
+       "full": 48,
+       "before": "2024-06-01",
+       "comment": "Until 1 June 2024 the rain is the sum of the half hours with a microwave pass."
+      },
+      {
+       "step": "model",
+       "model": "etlook",
+       "args": {
+        "version": "v2"
+       },
+       "units": "convert",
+       "outputs": [
+        "daily_evaporation",
+        "daily_transpiration",
+        "daily_interception"
+       ],
+       "params": {
+        "normalized_difference_vegetation_index_at_full_vegetation": 0.85,
+        "vegetation_area_fraction_at_maximum_leaf_area_index": 0.968,
+        "soil_resistance_exponent": -1.5,
+        "soil_tenacity": 2.0,
+        "wind_speed_measurement_height": 10,
+        "wind_speed_observation_height": 2
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dekads",
+   "config": {
+    "time": {
+     "axis": "dekadal",
+     "comment": "Step 8: one step per dekad of the period, stamped at its first day, as WaPOR stamps its layers."
+    },
+    "daily_transpiration": {
+     "comment": "ETLook's T of each day (derived:et_look), the dekad's mean: a dekad with a day missing is empty, as WaPOR's would be. Not yet cut off at 0.1 mm/day: the stored slot does that. Its grid is the plan's: L3-se_root's 20 m, Sentinel-2's; the other variables of the slot are on it already, and 'nearest' keeps every pixel.",
+     "products": [
+      {
+       "upstream": "et_look"
+      }
+     ],
+     "space_dim": {
+      "variable": null,
+      "method": null
+     },
+     "time_dim": {
+      "variable": "time",
+      "method": {
+       "name": "mean",
+       "over": "dekad"
+      }
+     }
+    },
+    "daily_evaporation": {
+     "comment": "ETLook's E of each day, the dekad's mean, as T.",
+     "products": [
+      {
+       "upstream": "et_look"
+      }
+     ],
+     "space_dim": {
+      "variable": "daily_transpiration",
+      "method": {
+       "name": "reproject",
+       "resampling": "nearest"
+      }
+     },
+     "time_dim": {
+      "variable": "time",
+      "method": {
+       "name": "mean",
+       "over": "dekad"
+      }
+     }
+    },
+    "daily_interception": {
+     "comment": "ETLook's I of each day, the dekad's mean, as T.",
+     "products": [
+      {
+       "upstream": "et_look"
+      }
+     ],
+     "space_dim": {
+      "variable": "daily_transpiration",
+      "method": {
+       "name": "reproject",
+       "resampling": "nearest"
+      }
+     },
+     "time_dim": {
+      "variable": "time",
+      "method": {
+       "name": "mean",
+       "over": "dekad"
+      }
+     }
+    }
+   },
+   "quality": true,
+   "upstream": [
+    {
+     "stage": "daily",
+     "slot": "et_look"
+    }
+   ],
+   "derive": [
+    {
+     "name": "stored",
+     "comment": "As WaPOR stores them: E, T and I cut off at 0.1 mm/day, a negative mean as 0 (an unsigned layer holds no condensation: assumed), and AETI their sum.",
+     "variables": [
+      "daily_evaporation",
+      "daily_transpiration",
+      "daily_interception",
+      "daily_actual_evapotranspiration"
+     ],
+     "quality_of": {
+      "daily_evaporation": [
+       "daily_evaporation"
+      ],
+      "daily_transpiration": [
+       "daily_transpiration"
+      ],
+      "daily_interception": [
+       "daily_interception"
+      ],
+      "daily_actual_evapotranspiration": [
+       "daily_evaporation",
+       "daily_transpiration",
+       "daily_interception"
+      ]
+     },
+     "steps": [
+      {
+       "step": "select",
+       "variables": [
+        "daily_evaporation",
+        "daily_transpiration",
+        "daily_interception"
+       ]
+      },
+      {
+       "step": "floor",
+       "precision": 0.1,
+       "epsilon": 1e-09,
+       "clip_min": 0
+      },
+      {
+       "step": "sum",
+       "name": "daily_actual_evapotranspiration",
+       "of": [
+        "daily_evaporation",
+        "daily_transpiration",
+        "daily_interception"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "layers": {
+  "L3-E-D": {
+   "stage": "dekads",
+   "slot": "stored",
+   "variable": "daily_evaporation",
+   "daily": {
+    "stage": "daily",
+    "slot": "et_look",
+    "variable": "daily_evaporation"
+   }
+  },
+  "L3-T-D": {
+   "stage": "dekads",
+   "slot": "stored",
+   "variable": "daily_transpiration",
+   "daily": {
+    "stage": "daily",
+    "slot": "et_look",
+    "variable": "daily_transpiration"
+   }
+  },
+  "L3-I-D": {
+   "stage": "dekads",
+   "slot": "stored",
+   "variable": "daily_interception",
+   "daily": {
+    "stage": "daily",
+    "slot": "et_look",
+    "variable": "daily_interception"
+   }
+  },
+  "L3-AETI-D": {
+   "stage": "dekads",
+   "slot": "stored",
+   "variable": "daily_actual_evapotranspiration"
+  }
+ }
+}

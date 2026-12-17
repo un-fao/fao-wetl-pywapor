@@ -1,55 +1,61 @@
 [build-system]
-requires = ["setuptools>=61", "wheel"]
+requires = ["setuptools>=61.0", "setuptools-scm>=8"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "pywapor"
-version = "3.7.6"
-description = "Python implementation of the WaPOR algorithm for evaporation, transpiration and biomass production maps."
-readme = "README.md"
+dynamic = ["version", "readme"]
+description = "WaPOR's evaporation, transpiration, soil moisture and net primary production layers, for an area and period of your choice."
 requires-python = ">=3.12"
-license = { text = "Apache-2.0" }
 authors = [
-    { name = "FAO", email = "bert.coerver@fao.org" },
+    {name = "FAO", email = "bert.coerver@fao.org"}
 ]
+license = "Apache-2.0"
 classifiers = [
+    "Programming Language :: Python :: 3",
     "Operating System :: OS Independent",
-    "Programming Language :: Python :: 3.12",
-    "Programming Language :: Python :: 3.13",
 ]
+
+# Each library is pinned with ==, the five xr packages that cubit brings along
+# too, so that one pywapor version is one stack: `pip install pywapor==4.0.0`
+# is the way back to what 4.0.0 computed, bugs included. During development
+# the libraries are editable installs and pywapor runs from src/ (PYTHONPATH).
 dependencies = [
-    "netcdf4",
-    "gdal>=3,<4.0",
-    "xarray",
-    "numpy",
-    "pandas<3",
-    "requests",
-    "matplotlib",
-    "pyproj",
-    "scipy",
-    "pycurl",
-    "joblib",
-    "bs4",
-    "rasterio",
-    "bottleneck",
-    "tqdm",
-    "dask",
-    "rioxarray>=0.15.5",
-    "cryptography",
-    "cachetools",
-    "cdsapi>=0.7.0",
-    "shapely",
-    "lxml",
-    "scikit-learn",
-    "numba",
-    "xmltodict",
+    "xr-cubit[kappamask,cds]==1.2.3",
+    "lazy_dino[cds]==1.1.4",
+    "surflux[xarray]==1.0.2",
+    "xr_utils==1.1.3",
+    "xr_whittaker==1.0.2",
+    "xr_dms==1.0.3",
+    "xr-weiss==1.0.1",
+    "xr-kappamask==1.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "pytest-cov>=4.0",
+    "pytest-xdist>=3.0",
+    "ipython>=8.0",
+    "ipykernel>=6.0",
 ]
 
 [project.urls]
 Homepage = "https://www.fao.org/aquastat/py-wapor/"
 
-[tool.setuptools.packages.find]
-include = ["pywapor*"]
+[tool.pytest.ini_options]
+testpaths = ["tests"]
 
-[tool.setuptools]
-include-package-data = true
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.dynamic]
+# What PyPI shows. The changelog is in it for pywapor.updates, which reads there what a release brings.
+readme = {file = ["README.md", "CHANGELOG.md"], content-type = "text/markdown"}
+
+[tool.setuptools.package-data]
+# The recipes: an index and one JSON a revision.
+pywapor = ["recipes/*.json", "recipes/*/*.json"]
+
+[tool.setuptools_scm]
+fallback_version = "4.0.0.dev0"

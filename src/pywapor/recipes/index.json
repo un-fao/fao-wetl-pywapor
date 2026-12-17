@@ -1,0 +1,147 @@
+{
+ "format": 1,
+ "recipes": {
+  "L3-se_root": {
+   "revisions": {
+    "1": {
+     "sha256": "a3d8318fda308ad0126da192dae85749f29bf7076c0da7ab16c8b992850f8020",
+     "retired": null,
+     "sources": [
+      "copernicus-dem.glo30",
+      "era5.single-levels-cds",
+      "geos5.fp",
+      "sentinel-2-aws.20m",
+      "viirs.snpp",
+      "wapor-3.pywapor-l1v3",
+      "wapor-3.pywapor-l2v3"
+     ],
+     "logins": [
+      "cds",
+      "cdse_s3",
+      "laads_https"
+     ]
+    }
+   },
+   "level": 3,
+   "model": "se_root",
+   "title": "Relative root zone soil moisture, 20 m, per dekad",
+   "layers": [
+    "L3-RSM-D"
+   ]
+  },
+  "L3-etlook": {
+   "revisions": {
+    "1": {
+     "sha256": "db126376396ed1ee9c55533f9f0e119c64c8519997911b3eb5ba8e8ebc89fc0a",
+     "retired": null,
+     "sources": [
+      "agera5.24h-mean",
+      "copernicus-dem.glo30",
+      "era5.single-levels-cds",
+      "esa-worldcover.10m",
+      "geos5.fp",
+      "geos5.fp-radiation-mean",
+      "imerg.late-microwave",
+      "msg.lsasaf-mdidssf",
+      "sentinel-2-aws.20m",
+      "wapor-3.pywapor-l0v3"
+     ],
+     "logins": [
+      "cds",
+      "cdse_s3",
+      "laads_https",
+      "lsasaf"
+     ]
+    }
+   },
+   "level": 3,
+   "model": "etlook",
+   "title": "Evaporation, transpiration, interception and their sum, 20 m, per dekad",
+   "layers": [
+    "L3-AETI-D",
+    "L3-E-D",
+    "L3-I-D",
+    "L3-T-D"
+   ]
+  },
+  "L3-ndvi_quality": {
+   "revisions": {
+    "1": {
+     "sha256": "20a834d60249e4dc90b11f9047fa1d9421df03288068220c9a5b4fec1de36065",
+     "retired": null,
+     "sources": [
+      "sentinel-2-aws.20m"
+     ],
+     "logins": []
+    }
+   },
+   "level": 3,
+   "model": "quality",
+   "title": "Dekads since a pixel's NDVI was last seen, 20 m",
+   "layers": [
+    "L3-QUAL-NDVI-D"
+   ]
+  },
+  "L3-cfix": {
+   "revisions": {
+    "1": {
+     "sha256": "4a4608642a2d0c19245565521296ed392d5770e8bb1b9b31a8c7886239bde6c1",
+     "retired": null,
+     "sources": [
+      "agera5.24h-max",
+      "agera5.24h-min",
+      "copernicus-dem.glo30",
+      "era5.single-levels-cds",
+      "esa-worldcover.10m",
+      "geos5.fp-radiation-mean",
+      "msg.lsasaf-mdidssf",
+      "sentinel-2-aws.20m"
+     ],
+     "logins": [
+      "cds",
+      "cdse_s3",
+      "lsasaf"
+     ]
+    }
+   },
+   "level": 3,
+   "model": "cfix",
+   "title": "Net primary production, 20 m, per dekad",
+   "layers": [
+    "L3-NPP-D"
+   ]
+  },
+  "WaPOR3-L3-D-reference": {
+   "revisions": {
+    "1": {
+     "sha256": "03a5dd977dc7bc0f4cf8caf92b23edd56673a328e8868434b108e272bdf429ad",
+     "retired": null,
+     "sources": [
+      "wapor-3.l3-d"
+     ],
+     "logins": []
+    }
+   },
+   "level": 3,
+   "model": null,
+   "title": "WaPOR 3's own dekadal level 3 layers, as FAO publishes them",
+   "layers": [
+    "L3-AETI-D-reference",
+    "L3-E-D-reference",
+    "L3-I-D-reference",
+    "L3-NPP-D-reference",
+    "L3-QUAL-NDVI-D-reference",
+    "L3-RSM-D-reference",
+    "L3-T-D-reference"
+   ]
+  }
+ },
+ "recipe_sets": {
+  "WaPOR3-L3-D": [
+   "L3-se_root",
+   "L3-etlook",
+   "L3-cfix",
+   "L3-ndvi_quality"
+  ]
+ }
+}
