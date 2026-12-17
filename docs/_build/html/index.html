@@ -239,19 +239,11 @@
 <p align="center"><b><a href="https://www.fao.org/aquastat/py-wapor/">Documentation</a></b></p>
 <section id="installation">
 <h2>Installation<a class="headerlink" href="#installation" title="Link to this heading">¶</a></h2>
-<p>pyWaPOR works on Windows, macOS and Linux, and needs Python 3.12 or later. Choose one of these three ways to install it.</p>
+<p>pyWaPOR works on Windows, macOS and Linux, and needs Python 3.12 or later.</p>
 <p>Version 4 is a new package under the old name: scripts written for version 3 do not work with it. To stay on version 3, use <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;pywapor&lt;4&quot;</span></code>.</p>
-<section id="with-conda">
-<h3>With conda<a class="headerlink" href="#with-conda" title="Link to this heading">¶</a></h3>
-<p>The easiest way. It also installs <a class="reference external" href="https://gdal.org">GDAL</a>, which pyWaPOR uses to read the satellite and weather files.</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>conda<span class="w"> </span>create<span class="w"> </span>-n<span class="w"> </span>pywapor<span class="w"> </span>-c<span class="w"> </span>conda-forge<span class="w"> </span><span class="s2">"pywapor&gt;=4"</span>
-conda<span class="w"> </span>activate<span class="w"> </span>pywapor
-</pre></div>
-</div>
-</section>
 <section id="with-pip">
 <h3>With pip<a class="headerlink" href="#with-pip" title="Link to this heading">¶</a></h3>
-<p>pip cannot install GDAL. So let conda install GDAL and its dependencies, then use pip.</p>
+<p>pyWaPOR uses <a class="reference external" href="https://gdal.org">GDAL</a> to read the satellite and weather files, and pip cannot install that. So let conda install GDAL and its dependencies, then use pip.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>conda<span class="w"> </span>create<span class="w"> </span>-n<span class="w"> </span>pywapor<span class="w"> </span>-c<span class="w"> </span>conda-forge<span class="w"> </span><span class="nv">python</span><span class="o">=</span><span class="m">3</span>.13<span class="w"> </span>gdal<span class="w"> </span>libgdal-jp2openjpeg<span class="w"> </span>libgdal-netcdf<span class="w"> </span>libgdal-hdf5<span class="w"> </span>h5py<span class="w"> </span>rasterio<span class="w"> </span>pyresample<span class="w"> </span>pykdtree
 conda<span class="w"> </span>activate<span class="w"> </span>pywapor
 pip<span class="w"> </span>install<span class="w"> </span>pywapor
@@ -265,6 +257,10 @@ pip<span class="w"> </span>install<span class="w"> </span>pywapor
 </pre></div>
 </div>
 <p>pip may end with an error about conflicts with <code class="docutils literal notranslate"><span class="pre">google-colab</span></code> or <code class="docutils literal notranslate"><span class="pre">datasets</span></code>. pyWaPOR is installed all the same. Restart the runtime if Colab asks for it.</p>
+</section>
+<section id="with-conda">
+<h3>With conda<a class="headerlink" href="#with-conda" title="Link to this heading">¶</a></h3>
+<p>Coming soon: <code class="docutils literal notranslate"><span class="pre">conda</span> <span class="pre">install</span></code> does not have version 4 yet, only version 3. Until then, use pip as described above.</p>
 </section>
 </section>
 <section id="example">
@@ -365,9 +361,9 @@ pip<span class="w"> </span>install<span class="w"> </span>pywapor
             <ul>
 <li><a class="reference internal" href="#">pyWaPOR</a><ul>
 <li><a class="reference internal" href="#installation">Installation</a><ul>
-<li><a class="reference internal" href="#with-conda">With conda</a></li>
 <li><a class="reference internal" href="#with-pip">With pip</a></li>
 <li><a class="reference internal" href="#on-google-colab">On Google Colab</a></li>
+<li><a class="reference internal" href="#with-conda">With conda</a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#example">Example</a></li>
