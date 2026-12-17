@@ -8,22 +8,13 @@ This repository contains a Python implementation of the algorithm used to genera
 
 ## Installation
 
-pyWaPOR works on Windows, macOS and Linux, and needs Python 3.12 or later. Choose one of these three ways to install it.
+pyWaPOR works on Windows, macOS and Linux, and needs Python 3.12 or later.
 
 Version 4 is a new package under the old name: scripts written for version 3 do not work with it. To stay on version 3, use `pip install "pywapor<4"`.
 
-### With conda
-
-The easiest way. It also installs [GDAL](https://gdal.org), which pyWaPOR uses to read the satellite and weather files.
-
-```bash
-conda create -n pywapor -c conda-forge "pywapor>=4"
-conda activate pywapor
-```
-
 ### With pip
 
-pip cannot install GDAL. So let conda install GDAL and its dependencies, then use pip.
+pyWaPOR uses [GDAL](https://gdal.org) to read the satellite and weather files, and pip cannot install that. So let conda install GDAL and its dependencies, then use pip.
 
 ```bash
 conda create -n pywapor -c conda-forge python=3.13 gdal libgdal-jp2openjpeg libgdal-netcdf libgdal-hdf5 h5py rasterio pyresample pykdtree
@@ -40,6 +31,10 @@ GDAL is already installed there, so pip is enough.
 ```
 
 pip may end with an error about conflicts with `google-colab` or `datasets`. pyWaPOR is installed all the same. Restart the runtime if Colab asks for it.
+
+### With conda
+
+Coming soon: `conda install` does not have version 4 yet, only version 3. Until then, use pip as described above.
 
 ## Example
 
